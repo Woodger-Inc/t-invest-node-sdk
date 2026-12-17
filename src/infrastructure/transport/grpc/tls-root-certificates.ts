@@ -18,6 +18,10 @@ const bundledTlsRootCertificatesPath = resolve(
 
 let bundledTlsRootCertificates: Buffer | undefined;
 
+/**
+ * При первом вызове синхронно читает PEM из пакета. Возвращает общий буфер, который нельзя
+ * менять.
+ */
 export function loadBundledTlsRootCertificates(): Buffer {
   bundledTlsRootCertificates ??= readFileSync(
     bundledTlsRootCertificatesPath

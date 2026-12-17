@@ -125,6 +125,7 @@ export async function* runStreamRunSession(
   }
 }
 
+/** Выбирает метод по типу потока и связывает вызов с сигналом отмены текущей сессии. */
 function createStreamResponses(
   config: StreamRunConfig,
   sdk: StreamRunSdk,
@@ -169,6 +170,7 @@ function createStreamResponses(
   }
 }
 
+/** Передаёт начальные сообщения в порядке конфигурации и завершает входную часть потока. */
 async function* createInitialMarketDataRequestStream(
   requests: readonly MarketDataRequest[]
 ): AsyncIterable<MarketDataRequest> {
@@ -177,6 +179,10 @@ async function* createInitialMarketDataRequestStream(
   }
 }
 
+/**
+ * Сбрасывает таймер простоя при любом ответе, но учитывает в maxEvents только выведенные
+ * события.
+ */
 async function* formatStreamRunResponses(
   stream: StreamRunStreamName,
   responses: AsyncIterable<StreamRunResponse>,
@@ -276,6 +282,7 @@ async function closeStreamIterator(
   }
 }
 
+/** Выбирает ближайший срок из ограничений длительности сессии и простоя с последнего ответа. */
 function resolveNextTimeoutMs(
   startedAt: number,
   lastResponseAt: number,
@@ -299,6 +306,9 @@ function resolveNextTimeoutMs(
   return Math.min(...remainingTimeouts);
 }
 
+/**
+ * Ограничивает ожидание одного чтения. При таймауте отмену самого RPC выполняет владелец сессии.
+ */
 async function readNextWithTimeout<T>(
   next: Promise<IteratorResult<T>>,
   timeoutMs: number | undefined,
@@ -311,6 +321,7 @@ async function readNextWithTimeout<T>(
   const deadline = elapsedNow() + timeoutMs;
   let timeout: ReturnType<typeof setTimeout> | undefined;
   const timedOut = new Promise<typeof streamReadTimedOut>((resolve) => {
+    /** Делит длинное ожидание на интервалы, которые поддерживает таймер Node.js. */
     const schedule = () => {
       const remaining = deadline - elapsedNow();
 
@@ -336,6 +347,7 @@ async function readNextWithTimeout<T>(
   }
 }
 
+/** Дожидается завершения отменённого чтения, сохраняя первоначальную причину остановки. */
 async function settleCancelledRead<T>(read: Promise<IteratorResult<T>>): Promise<void> {
   try {
     await read;

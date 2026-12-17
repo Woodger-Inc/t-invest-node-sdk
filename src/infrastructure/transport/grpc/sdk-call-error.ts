@@ -90,6 +90,10 @@ const responseParsingFailurePrefix = 'Response message parsing error:';
 const receivedMessageLargerThanMaxPattern =
   /^Received message larger than max \((\d+) vs (\d+)\)$/;
 
+/**
+ * Переводит отмену и ошибки gRPC в SdkError, сохраняя причину. Остальные исключения передаёт без
+ * изменений.
+ */
 export function mapSdkCallError(
   error: unknown,
   path: string,
@@ -133,11 +137,16 @@ export function mapSdkCallError(
   return error;
 }
 
+/**
+ * Связывает ошибку с отменой только при сработавшем сигнале и совпадении причины или имени
+ * AbortError.
+ */
 export function isCallCancellation(error: unknown, signal: AbortSignal | undefined): boolean {
   return signal?.aborted === true
     && (error === signal.reason || errorName(error) === 'AbortError');
 }
 
+/** Берёт строковое сообщение из произвольной причины отказа или использует запасной текст. */
 export function errorMessage(error: unknown, fallback: string): string {
   if (typeof error !== 'object' || error === null) {
     return fallback;
@@ -148,6 +157,7 @@ export function errorMessage(error: unknown, fallback: string): string {
   return typeof message === 'string' ? message : fallback;
 }
 
+/** Задаёт имя AbortError для распознавания отмены в обработчике ошибок вызова. */
 export function createAbortError(): Error {
   const error = new Error('The operation was aborted');
 
@@ -156,6 +166,7 @@ export function createAbortError(): Error {
   return error;
 }
 
+/** Отделяет локальные ошибки SDK и TLS от ответов провайдера с тем же статусом gRPC. */
 function resolveClientErrorSource(
   error: ClientError,
   useSsl: boolean,
@@ -180,16 +191,21 @@ function resolveClientErrorSource(
   return 'grpc';
 }
 
+/** Для статуса INTERNAL проверяет признак сбоя кодирования запроса на стороне клиента. */
 function isLocalRequestSerializationError(error: ClientError): boolean {
   return error.code === Status.INTERNAL
     && error.details.startsWith(requestSerializationFailurePrefix);
 }
 
+/** Распознаёт локальный сбой декодирования по статусу и префиксу сообщения клиента. */
 function isLocalResponseParsingError(error: ClientError): boolean {
   return error.code === Status.INTERNAL
     && error.details.startsWith(responseParsingFailurePrefix);
 }
 
+/**
+ * Сверяет размер с лимитом канала, чтобы отличить слишком большой ответ от исчерпания квоты API.
+ */
 function isLocalReceiveMessageLimitError(
   error: ClientError,
   maxReceiveMessageLength: number | undefined
@@ -218,6 +234,7 @@ function isLocalReceiveMessageLimitError(
     === `Received message that decompresses to a size larger than ${maxReceiveMessageLength}`;
 }
 
+/** Ищет признаки ошибки сертификата только при недоступности соединения с включённым TLS. */
 function isTlsCertificateError(error: ClientError, useSsl: boolean): boolean {
   if (!useSsl || error.code !== Status.UNAVAILABLE) {
     return false;
@@ -243,6 +260,7 @@ function isTlsCertificateError(error: ClientError, useSsl: boolean): boolean {
     || tlsCertificateErrorMessages.some((message) => normalizedDetails.includes(message));
 }
 
+/** Читает строковое имя причины отмены без привязки к конкретному классу исключений. */
 function errorName(error: unknown): string | undefined {
   if (typeof error !== 'object' || error === null) {
     return undefined;

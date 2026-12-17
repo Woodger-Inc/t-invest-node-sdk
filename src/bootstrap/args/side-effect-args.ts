@@ -23,6 +23,7 @@ export const sideEffectConfirmationOptionsSchema = {
   }
 } as const;
 
+/** Прерывает изменяющую данные команду до вызова SDK, если настройки требуют --confirm. */
 export function assertSideEffectConfirmed(
   confirm: boolean | undefined,
   requireConfirmation: boolean = defaultConfig.requireSideEffectConfirmation
@@ -34,6 +35,7 @@ export function assertSideEffectConfirmed(
   }
 }
 
+/** Разбирает положительное число с точностью до девяти знаков после точки без округления. */
 export function parsePositiveQuotationOption(value: string, name: string): Quotation {
   if (!/^(?:0|[1-9]\d*)(?:\.\d{1,9})?$/.test(value)) {
     throw new CliUsageError(decimalErrorMessage(name));
@@ -53,6 +55,7 @@ export function parsePositiveQuotationOption(value: string, name: string): Quota
   };
 }
 
+/** Оставляет цену незаданной при пропуске опции. Явный ноль считается ошибкой. */
 export function parseOptionalPositiveQuotationOption(
   value: string | undefined,
   name: string
@@ -62,6 +65,7 @@ export function parseOptionalPositiveQuotationOption(
     : parsePositiveQuotationOption(value, name);
 }
 
+/** Указывает имя опции и допустимую точность, не выводя переданное значение. */
 function decimalErrorMessage(name: string): string {
   return `Expected '--${name}' as decimal greater than 0 with up to ${quotationFractionDigits} fractional digits`;
 }

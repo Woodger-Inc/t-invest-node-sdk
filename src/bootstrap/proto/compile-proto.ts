@@ -32,6 +32,7 @@ const pluginExecutable = process.platform === 'win32'
   : 'protoc-gen-ts_proto';
 const pluginPath = path.join(pfs.pwd, 'node_modules', '.bin', pluginExecutable);
 
+/** Перезаписывает TypeScript-контракты локальным protoc. Пустой набор .proto считается ошибкой. */
 export function compileProtoContracts(): void {
   const paths = loadProtoGenerationPaths();
 
@@ -46,6 +47,7 @@ export function compileProtoContracts(): void {
   runProtoCompiler(protoFiles, paths);
 }
 
+/** Читает contracts/upstream.json и разрешает оба пути относительно корня проекта. */
 export function loadProtoGenerationPaths(projectRoot: string = pfs.pwd): ProtoGenerationPaths {
   const manifestPath = path.join(projectRoot, 'contracts', 'upstream.json');
   let manifestSource: string;
@@ -93,6 +95,10 @@ export function loadProtoGenerationPaths(projectRoot: string = pfs.pwd): ProtoGe
   };
 }
 
+/**
+ * Обходит вложенные каталоги в стабильном порядке, чтобы вход protoc не зависел от файловой
+ * системы.
+ */
 function collectProtoFiles(dir: string): string[] {
   return pfs.readdir(dir, { sync: true })
     .sort()
@@ -107,6 +113,7 @@ function collectProtoFiles(dir: string): string[] {
     });
 }
 
+/** Проверяет наличие контрактов и плагина, затем пробным запуском проверяет локальный protoc. */
 function assertProtoCompilerReady(contractsDir: string): void {
   if (!pfs.test(contractsDir, { sync: true })) {
     throw new Error(`Missing contracts directory at ${contractsDir}`);
@@ -129,6 +136,7 @@ function assertProtoCompilerReady(contractsDir: string): void {
   });
 }
 
+/** Запускает ts-proto синхронно и передаёт диагностику компилятора в терминал. */
 function runProtoCompiler(protoFiles: readonly string[], paths: ProtoGenerationPaths): void {
   execFileSync(process.execPath, [
     compilerLauncherPath,
@@ -147,6 +155,7 @@ function runProtoCompiler(protoFiles: readonly string[], paths: ProtoGenerationP
   });
 }
 
+/** Отбрасывает внешние пробелы и отклоняет пустой путь до его разрешения относительно корня. */
 function requireManifestPath(
   local: Record<string, unknown>,
   name: 'rawContractsPath' | 'generatedPath',
@@ -163,6 +172,7 @@ function requireManifestPath(
   return value.trim();
 }
 
+/** Допускает к чтению именованных полей манифеста только объекты JSON, исключая массивы. */
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }

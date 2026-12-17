@@ -18,6 +18,7 @@ import type {
 type UnaryLimitRules = Readonly<Record<string, TInvestUnaryLimit>>;
 type UnaryLimitBuckets = Readonly<Record<string, string>>;
 
+/** Ищет квоту в готовых правилах. Точное совпадение пути имеет приоритет над правилом сервиса. */
 export class UnaryLimitResolver {
   constructor(
     private readonly limits: UnaryLimitRules,

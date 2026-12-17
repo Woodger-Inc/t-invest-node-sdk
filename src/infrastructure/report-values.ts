@@ -13,10 +13,12 @@ type DecimalValue = {
   nano: number;
 };
 
+/** Для отчёта переводит дату в ISO 8601 по UTC, а пропуск оставляет пустой строкой. */
 export function formatReportDate(value: Date | undefined): string {
   return value?.toISOString() ?? '';
 }
 
+/** Складывает целую и дробную части в наноединицах и убирает конечные нули дроби без округления. */
 export function formatReportDecimal(value: DecimalValue | undefined): string {
   if (value === undefined) {
     return '';
@@ -42,6 +44,7 @@ export function formatReportDecimal(value: DecimalValue | undefined): string {
   return `${sign}${units}.${fraction}`;
 }
 
+/** Сохраняет валюту и точную строку суммы. Пропущенную сумму отличает от нуля по значению null. */
 export function toReportMoney(value: MoneyValue): ReportMoney;
 export function toReportMoney(value: MoneyValue | undefined): ReportMoney | null;
 export function toReportMoney(value: MoneyValue | undefined): ReportMoney | null {
@@ -55,6 +58,7 @@ export function toReportMoney(value: MoneyValue | undefined): ReportMoney | null
   };
 }
 
+/** Для таблицы оставляет пустую ячейку без суммы и опускает разделитель при пустом коде валюты. */
 export function formatReportMoneyText(value: ReportMoney | null | undefined): string {
   if (value == null) {
     return '';
@@ -65,6 +69,7 @@ export function formatReportMoneyText(value: ReportMoney | null | undefined): st
     : `${value.amount} ${value.currency}`;
 }
 
+/** Передаёт котировку без валюты в десятичном формате отчёта, а пропуск — пустой строкой. */
 export function formatReportQuotation(value: Quotation | undefined): string {
   return formatReportDecimal(value);
 }

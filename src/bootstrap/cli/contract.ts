@@ -33,6 +33,7 @@ export const command: Pick<typeof builder, 'registry' | 'run'> & {
   define: defineCliCommand
 };
 
+/** Добавляет псевдонимы до регистрации обработчика. Основной путь остаётся в поле path. */
 function defineCliCommand<
   const TSchema extends OptionsSchema,
   const TPath extends CommandPath,

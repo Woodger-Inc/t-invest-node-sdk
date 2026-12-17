@@ -95,6 +95,7 @@ const deprecatedFigiOptionCommandNames = new Set<string>(
   ]
 );
 
+/** Предупреждает о --figi только для команд, где пользователь явно передал устаревшую опцию. */
 export function resolveCommandWarnings(
   commandName: string,
   provided: Readonly<Record<string, boolean>>

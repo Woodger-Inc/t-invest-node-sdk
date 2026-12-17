@@ -11,6 +11,10 @@
 import { Metadata } from 'nice-grpc';
 import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 
+/**
+ * Готовит заголовок авторизации для всех вызовов и добавляет x-app-name только при наличии
+ * имени.
+ */
 export function createSdkMetadata(options: TInvestOptions) {
   const init: Record<string, string> = {
     Authorization: `Bearer ${options.token}`

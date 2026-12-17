@@ -23,6 +23,7 @@ export type SdkCommandOptions = {
   insecure?: boolean | undefined;
 };
 
+/** Считает пустую переменную окружения пропущенной, остальные значения возвращает без изменений. */
 function stringFromEnv(env: NodeJS.ProcessEnv, name: string): string | undefined {
   const value = env[name];
 
@@ -33,6 +34,9 @@ function stringFromEnv(env: NodeJS.ProcessEnv, name: string): string | undefined
   return value;
 }
 
+/**
+ * Обращается к окружению только при пропуске опции. Явно заданная пустая строка вызывает ошибку.
+ */
 function requiredCliOrEnvValue(
   cliValue: string | undefined,
   env: NodeJS.ProcessEnv,
@@ -48,6 +52,7 @@ function requiredCliOrEnvValue(
   return value;
 }
 
+/** Требует токен и адрес из CLI или окружения. Отключает TLS только при явном --insecure. */
 export function resolveSdkOptionsFromCommandOptions(
   options: SdkCommandOptions,
   env: NodeJS.ProcessEnv = process.env

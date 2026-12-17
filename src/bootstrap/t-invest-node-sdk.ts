@@ -65,6 +65,7 @@ type ServiceDefinition =
   | typeof StopOrdersServiceDefinition
   | typeof UsersServiceDefinition;
 
+/** Сервисы создаются при первом обращении и используют общий канал до вызова close(). */
 export class TInvestNodeSDK {
   private readonly options: ResolvedTInvestOptions;
   private readonly clientsByServiceDefinition: Map<ServiceDefinition, unknown> =

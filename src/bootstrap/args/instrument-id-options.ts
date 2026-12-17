@@ -31,16 +31,19 @@ export const instrumentIdWithDeprecatedFigiOptionsSchema = {
   }
 } as const;
 
+/** Требует один идентификатор инструмента и принимает прежнее имя --figi. */
 export function resolveInstrumentIdOption(options: InstrumentIdAliasOptions): string {
   return resolveInstrumentId(options, true) ?? '';
 }
 
+/** Разрешает запрос без фильтра и отклоняет одновременную передачу двух имён фильтра. */
 export function resolveOptionalInstrumentIdOption(
   options: InstrumentIdAliasOptions
 ): string | undefined {
   return resolveInstrumentId(options, false);
 }
 
+/** Проверяет конфликт --instrument-id и --figi даже при совпадении их значений. */
 function resolveInstrumentId(
   options: InstrumentIdAliasOptions,
   required: boolean

@@ -70,12 +70,14 @@ export const positiveInt32Option = {
   max: maxInt32
 } as const;
 
+/** Добавляет общие параметры подключения к схемам команды до разбора аргументов. */
 export function withSdkOptions<const TSchemas extends readonly OptionsSchema[]>(
   ...schemas: TSchemas
 ): MergeOptionsSchemas<readonly [typeof sdkOptionsSchema, ...TSchemas]> {
   return mergeOptionsSchema(sdkOptionsSchema, ...schemas);
 }
 
+/** Убирает пробелы вокруг значений и отклоняет пустые элементы, включая завершающую запятую. */
 export function parseCommaSeparatedStringListOption(value: string, name: string): string[] {
   const values = value.split(',').map((item) => item.trim());
 
@@ -86,6 +88,7 @@ export function parseCommaSeparatedStringListOption(value: string, name: string)
   return values;
 }
 
+/** Требует явный часовой пояс и проверяет календарную дату до преобразования в Date. */
 export function parseDateTimeOption(value: string, name: string): Date {
   const match = rfc3339DateTimePattern.exec(value);
 
@@ -110,6 +113,7 @@ export function parseDateTimeOption(value: string, name: string): Date {
   return date;
 }
 
+/** Отличает пропущенный аргумент от переданной строки. Содержимое проверяет вызывающая команда. */
 export function requireStringOption(value: string | undefined, name: string): string {
   if (value === undefined) {
     throw new CliUsageError(`Expected required argument '--${name}'`);
@@ -118,10 +122,12 @@ export function requireStringOption(value: string | undefined, name: string): st
   return value;
 }
 
+/** Отдельно сообщает о пропущенном аргументе и о неверном формате даты. */
 export function parseRequiredDateTimeOption(value: string | undefined, name: string): Date {
   return parseDateTimeOption(requireStringOption(value, name), name);
 }
 
+/** Принимает только цифры в диапазоне от 0 до максимума int32. Пропуск сохраняет как undefined. */
 export function parseOptionalNonNegativeInt32Option(
   value: string | undefined,
   name: string
@@ -156,6 +162,10 @@ export function parseOptionalNonNegativeInt32Option(
 const rfc3339DateTimePattern =
   /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?(?:Z|[+-](\d{2}):(\d{2}))$/;
 
+/**
+ * Проверяет календарь, время и смещение до того, как Date сможет перенести лишние дни в
+ * следующий месяц.
+ */
 function hasValidDateTimeParts(match: RegExpExecArray): boolean {
   const year = Number(match[1]);
   const month = Number(match[2]);
@@ -177,6 +187,7 @@ function hasValidDateTimeParts(match: RegExpExecArray): boolean {
     && offsetMinute <= maxDateTimeMinuteOrSecond;
 }
 
+/** Учитывает високосный февраль. Для номера месяца вне диапазона 1–12 возвращает undefined. */
 function resolveDaysInMonth(year: number, month: number): number | undefined {
   const daysInGregorianMonth = [
     31,
@@ -198,6 +209,7 @@ function resolveDaysInMonth(year: number, month: number): number | undefined {
     : undefined;
 }
 
+/** Применяет григорианское правило для столетий при проверке 29 февраля. */
 function isGregorianLeapYear(year: number): boolean {
   return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
 }

@@ -53,6 +53,7 @@ export function createSdkMiddleware(
     errorClassification
   );
 
+  // Привязка к экземпляру сохраняет общие настройки для всех вызовов этого клиента.
   return <Request, Response>(
     call: ClientMiddlewareCall<Request, Response, CallOptions>,
     options: CallOptions
@@ -74,6 +75,10 @@ class SdkMiddleware {
     private readonly errorClassification?: SdkCallErrorClassificationOptions
   ) {}
 
+  /**
+   * Для одиночных запросов ожидает квоту до обращения к транспорту. Ошибки обработчиков
+   * сохраняет.
+   */
   async *handle<Request, Response>(
     call: ClientMiddlewareCall<Request, Response, CallOptions>,
     options: CallOptions

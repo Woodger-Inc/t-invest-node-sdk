@@ -20,10 +20,12 @@ export const cliName =
   't-invest-node-sdk' satisfies keyof typeof packageJson.bin;
 export const cliVersion = packageJson.version;
 
+/** Учитывает только включённый флаг версии после разбора его короткой и длинной форм. */
 export function isVersionRequested(options: VersionOptions): boolean {
   return options.version === true;
 }
 
+/** Формирует единственную строку с именем исполняемого файла и версией установленного пакета. */
 export function renderVersionInfo(): string {
   return `${cliName} ${cliVersion}\n`;
 }

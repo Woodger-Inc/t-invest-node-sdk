@@ -45,6 +45,7 @@ const bootstrapOptionNames = Object.keys(bootstrapOptionsSchema);
 // не загружая API-команды и транспорт SDK.
 const bootstrapCommands = command.registry([helpCommand, versionCommand]);
 
+/** Проверяет общие флаги до загрузки команд и сохраняет остальные опции для их собственных схем. */
 export function parseCliInput(argv: readonly string[]) {
   const parsedArgv = parseArgv(argv, bootstrapOptionsSchema);
 
@@ -55,6 +56,7 @@ export function parseCliInput(argv: readonly string[]) {
   return parsedArgv;
 }
 
+/** Отклоняет запись коротких флагов с двумя дефисами и подсказывает допустимые варианты. */
 function rejectUndocumentedLongAliases(options: Record<string, RawOptionValue>): void {
   const replacements: Readonly<Record<string, string>> = {
     h: "'--help' or '-h'",
@@ -72,6 +74,10 @@ function rejectUndocumentedLongAliases(options: Record<string, RawOptionValue>):
   }
 }
 
+/**
+ * Направляет сообщения в переданные потоки вывода и возвращает код завершения, не завершая
+ * процесс.
+ */
 export async function runCli(
   argv: readonly string[] = [],
   io: Output = createOutput()
@@ -195,6 +201,7 @@ function moveCommandPathToStart(
   return [...args, '--', ...positionals];
 }
 
+/** Отклоняет опции команд при запросе версии или запуске без пути команды. */
 function rejectUnsupportedShortcutOptions(
   positionals: readonly string[],
   options: Record<string, RawOptionValue>

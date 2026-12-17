@@ -78,6 +78,7 @@ export const instrumentStatusOptionsSchema = {
   }
 } as const;
 
+/** При поиске по тикеру требует код класса, чтобы различать одноимённые инструменты. */
 export function createInstrumentLookupRequestFromOptions(
   options: {
     id?: string | undefined;
@@ -112,6 +113,7 @@ export function createInstrumentLookupRequestFromOptions(
   };
 }
 
+/** Переводит проверенное схемой имя статуса в значение перечисления T-Invest. */
 export function createInstrumentsRequestFromOptions(
   options: { 'instrument-status': InstrumentStatusName }
 ): InstrumentsRequest {
@@ -120,6 +122,10 @@ export function createInstrumentsRequestFromOptions(
   };
 }
 
+/**
+ * Пропускает отсутствующие параметры, чтобы icore применил значения по умолчанию и проверил
+ * обязательные поля.
+ */
 function toDefinedRawOptionValues(
   options: Record<string, RawOptionValue | undefined>
 ): Record<string, RawOptionValue> {
