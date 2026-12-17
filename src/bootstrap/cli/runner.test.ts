@@ -311,6 +311,26 @@ describe('bootstrap cli runner', () => {
       }
     );
 
+    test('validates options before and within a command path', async () => {
+      const formatError = "Expected '--format' as one of: json, table";
+
+      for (const [args, message] of [
+        [['--format', 'xml', 'users', 'get-accounts'], formatError],
+        [['account', '--format=xml', 'list'], formatError],
+        [['--raw', 'stream', 'run'], "Expected required argument '--config'"],
+        [
+          ['--insecure', 'users', 'get-accounts', '--', '--format=json'],
+          "Unexpected positional argument for 'users get-accounts': --format=json"
+        ]
+      ] as const) {
+        const { io, read } = createIo();
+        const exitCode = await runCli(args, io);
+
+        assert.equal(exitCode, cliExitCodes.usageError);
+        assert.deepEqual(read(), { stdout: '', stderr: `${message}\n` });
+      }
+    });
+
     for (
       const { args, option } of [
         {

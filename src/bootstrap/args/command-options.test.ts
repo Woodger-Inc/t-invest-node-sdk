@@ -72,15 +72,13 @@ describe('command options', () => {
       );
     });
 
-    test('rejects fractional values', () => {
-      assert.throws(
-        () =>
-          parseOptions(
-            { quantity: positiveSafeIntegerOption },
-            { quantity: '1.5' }
-          ),
-        /Expected '--quantity' as integer/
-      );
+    test('rejects fractions even when Number rounds them to an integer', () => {
+      for (const quantity of ['1.5', '1.0000000000000001']) {
+        assert.throws(
+          () => parseOptions({ quantity: positiveSafeIntegerOption }, { quantity }),
+          /Expected '--quantity' as a safe integer/
+        );
+      }
     });
 
     test('rejects positive integers outside the safe number range', () => {
@@ -90,9 +88,7 @@ describe('command options', () => {
             { quantity: positiveSafeIntegerOption },
             { quantity: String(9_007_199_254_740_992) }
           ),
-        new RegExp(
-          `Expected '--quantity' to be less than or equal to 9007199254740991`
-        )
+        /Expected '--quantity' as a safe integer/
       );
     });
   });

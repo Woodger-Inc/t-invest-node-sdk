@@ -82,15 +82,6 @@ import { userTariffCommand } from '../commands/user-tariff/cli';
 import { versionCommand } from '../commands/version/cli';
 import { withdrawLimitsCommand } from '../commands/withdraw-limits/cli';
 import { command } from './contract';
-import type { CommandPath } from 'icore';
-import { commandPathAliases } from './domains';
-
-type CliCommandDefinition = ReturnType<typeof command.define>;
-type CliCommandDefinitionPath = Pick<CliCommandDefinition, 'path'>;
-
-type WithCompatibilityAliases<TDefinition> = Omit<TDefinition, 'aliases'> & {
-  aliases: readonly CommandPath[];
-};
 
 const deprecatedFigiOptionCommandNames = new Set<string>(
   [
@@ -122,89 +113,76 @@ export function resolveCommandWarnings(
 
 export const commandLineCommands = command.registry(
   [
-    defineCommandLineCommand(accountsCommand),
-    defineCommandLineCommand(userInfoCommand),
-    defineCommandLineCommand(marginAttributesCommand),
-    defineCommandLineCommand(userTariffCommand),
-    defineCommandLineCommand(candlesCommand),
-    defineCommandLineCommand(ordersCommand),
-    defineCommandLineCommand(orderStateCommand),
-    defineCommandLineCommand(postOrderCommand),
-    defineCommandLineCommand(cancelOrderCommand),
-    defineCommandLineCommand(replaceOrderCommand),
-    defineCommandLineCommand(stopOrdersCommand),
-    defineCommandLineCommand(postStopOrderCommand),
-    defineCommandLineCommand(cancelStopOrderCommand),
-    defineCommandLineCommand(sandboxOpenAccountCommand),
-    defineCommandLineCommand(sandboxAccountsCommand),
-    defineCommandLineCommand(sandboxCloseAccountCommand),
-    defineCommandLineCommand(sandboxPostOrderCommand),
-    defineCommandLineCommand(sandboxReplaceOrderCommand),
-    defineCommandLineCommand(sandboxOrdersCommand),
-    defineCommandLineCommand(sandboxCancelOrderCommand),
-    defineCommandLineCommand(sandboxOrderStateCommand),
-    defineCommandLineCommand(sandboxPositionsCommand),
-    defineCommandLineCommand(sandboxOperationsCommand),
-    defineCommandLineCommand(sandboxOperationsByCursorCommand),
-    defineCommandLineCommand(sandboxPortfolioCommand),
-    defineCommandLineCommand(sandboxPayInCommand),
-    defineCommandLineCommand(sandboxWithdrawLimitsCommand),
-    defineCommandLineCommand(closePricesCommand),
-    defineCommandLineCommand(lastPricesCommand),
-    defineCommandLineCommand(lastTradesCommand),
-    defineCommandLineCommand(orderBookCommand),
-    defineCommandLineCommand(tradingStatusCommand),
-    defineCommandLineCommand(tradingStatusesCommand),
-    defineCommandLineCommand(operationsCommand),
-    defineCommandLineCommand(operationsByCursorCommand),
-    defineCommandLineCommand(brokerReportCommand),
-    defineCommandLineCommand(dividendsForeignIssuerCommand),
-    defineCommandLineCommand(portfolioCommand),
-    defineCommandLineCommand(positionsCommand),
-    defineCommandLineCommand(withdrawLimitsCommand),
-    defineCommandLineCommand(brandsCommand),
-    defineCommandLineCommand(countriesCommand),
-    defineCommandLineCommand(currenciesCommand),
-    defineCommandLineCommand(bondsCommand),
-    defineCommandLineCommand(etfsCommand),
-    defineCommandLineCommand(futuresCommand),
-    defineCommandLineCommand(sharesCommand),
-    defineCommandLineCommand(bondCommand),
-    defineCommandLineCommand(etfCommand),
-    defineCommandLineCommand(futureCommand),
-    defineCommandLineCommand(shareCommand),
-    defineCommandLineCommand(assetCommand),
-    defineCommandLineCommand(brandCommand),
-    defineCommandLineCommand(currencyCommand),
-    defineCommandLineCommand(instrumentCommand),
-    defineCommandLineCommand(optionCommand),
-    defineCommandLineCommand(assetsCommand),
-    defineCommandLineCommand(favoritesCommand),
-    defineCommandLineCommand(editFavoritesCommand),
-    defineCommandLineCommand(findInstrumentCommand),
-    defineCommandLineCommand(futuresMarginCommand),
-    defineCommandLineCommand(optionsByCommand),
-    defineCommandLineCommand(accruedInterestsCommand),
-    defineCommandLineCommand(bondCouponsCommand),
-    defineCommandLineCommand(dividendsCommand),
-    defineCommandLineCommand(tradingSchedulesCommand),
-    defineCommandLineCommand(streamRunCommand),
-    defineCommandLineCommand(mcpServeCommand),
-    defineCommandLineCommand(compileProtoCommand),
-    defineCommandLineCommand(helpCommand),
-    defineCommandLineCommand(versionCommand)
+    accountsCommand,
+    userInfoCommand,
+    marginAttributesCommand,
+    userTariffCommand,
+    candlesCommand,
+    ordersCommand,
+    orderStateCommand,
+    postOrderCommand,
+    cancelOrderCommand,
+    replaceOrderCommand,
+    stopOrdersCommand,
+    postStopOrderCommand,
+    cancelStopOrderCommand,
+    sandboxOpenAccountCommand,
+    sandboxAccountsCommand,
+    sandboxCloseAccountCommand,
+    sandboxPostOrderCommand,
+    sandboxReplaceOrderCommand,
+    sandboxOrdersCommand,
+    sandboxCancelOrderCommand,
+    sandboxOrderStateCommand,
+    sandboxPositionsCommand,
+    sandboxOperationsCommand,
+    sandboxOperationsByCursorCommand,
+    sandboxPortfolioCommand,
+    sandboxPayInCommand,
+    sandboxWithdrawLimitsCommand,
+    closePricesCommand,
+    lastPricesCommand,
+    lastTradesCommand,
+    orderBookCommand,
+    tradingStatusCommand,
+    tradingStatusesCommand,
+    operationsCommand,
+    operationsByCursorCommand,
+    brokerReportCommand,
+    dividendsForeignIssuerCommand,
+    portfolioCommand,
+    positionsCommand,
+    withdrawLimitsCommand,
+    brandsCommand,
+    countriesCommand,
+    currenciesCommand,
+    bondsCommand,
+    etfsCommand,
+    futuresCommand,
+    sharesCommand,
+    bondCommand,
+    etfCommand,
+    futureCommand,
+    shareCommand,
+    assetCommand,
+    brandCommand,
+    currencyCommand,
+    instrumentCommand,
+    optionCommand,
+    assetsCommand,
+    favoritesCommand,
+    editFavoritesCommand,
+    findInstrumentCommand,
+    futuresMarginCommand,
+    optionsByCommand,
+    accruedInterestsCommand,
+    bondCouponsCommand,
+    dividendsCommand,
+    tradingSchedulesCommand,
+    streamRunCommand,
+    mcpServeCommand,
+    compileProtoCommand,
+    helpCommand,
+    versionCommand
   ]
 );
-
-function defineCommandLineCommand<
-  const TDefinition extends CliCommandDefinitionPath
->(
-  definition: TDefinition
-): WithCompatibilityAliases<TDefinition> {
-  const [, ...aliases] = commandPathAliases(definition.path);
-
-  return {
-    ...definition,
-    aliases
-  };
-}

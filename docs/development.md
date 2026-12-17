@@ -26,7 +26,7 @@ npm run cli -- dev compile-proto
 
 Контракты и производный сгенерированный код распространяются по [Apache License 2.0](../LICENSE-APACHE-2.0). Происхождение компонентов и необходимые уведомления приведены в [`NOTICE`](../NOTICE).
 
-Вспомогательные `google/protobuf/descriptor.proto` и `google/protobuf/timestamp.proto` взяты из официального выпуска protobuf `v32.1`; тот же manifest хранит их источник. `package.json` закрепляет версию компилятора, сейчас это `protoc 36.2`.
+Вспомогательные `google/protobuf/descriptor.proto` и `google/protobuf/timestamp.proto` взяты из официального выпуска protobuf `v32.1`; тот же manifest хранит их источник. `package.json` закрепляет версию компилятора, сейчас это `protoc 37.0`.
 
 CLI использует собранные файлы из `dist`, поэтому перед первым запуском после изменений в bootstrap TypeScript-коде нужно выполнить:
 

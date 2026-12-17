@@ -91,9 +91,7 @@ describe('post-order command', () => {
             ],
             undefined
           ),
-        new RegExp(
-          `Expected '--quantity' to be less than or equal to 9007199254740991`
-        )
+        /Expected '--quantity' as a safe integer/
       );
       assert.equal(sdkCreated, false);
     });
