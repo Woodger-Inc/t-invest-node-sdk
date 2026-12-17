@@ -11,7 +11,7 @@
  */
 
 import type { CancelOrderRequest, CancelOrderResponse } from '../../../generated/orders';
-import { sdkCommand } from '../../cli/contract';
+import { defineSdkCommand } from '../../cli/contract';
 import { withSdkOptions } from '../../args/command-options';
 import { createCancelOrderRequest } from '../cancel-order/request.mapper';
 import { cancelOrderFormats, formatCancelOrder } from '../cancel-order/reporter';
@@ -24,10 +24,9 @@ type SandboxCancelOrderSdk = {
   sandbox: {
     cancelSandboxOrder(request: CancelOrderRequest): Promise<CancelOrderResponse>;
   };
-  close(): void;
 };
 
-export const sandboxCancelOrderCommand = sdkCommand<SandboxCancelOrderSdk>().define(
+export const sandboxCancelOrderCommand = defineSdkCommand(
   {
     path: ['sandbox', 'order', 'cancel'],
     options: withSdkOptions({
@@ -52,11 +51,9 @@ export const sandboxCancelOrderCommand = sdkCommand<SandboxCancelOrderSdk>().def
       return createCancelOrderRequest(options);
     }
   },
-  {
-    async handle({ context: sdk, payload: request, options: { format } }) {
-      const response = await sdk.sandbox.cancelSandboxOrder(request);
+  async (sdk: SandboxCancelOrderSdk, request, { format }) => {
+    const response = await sdk.sandbox.cancelSandboxOrder(request);
 
-      return formatCancelOrder(response, format);
-    }
+    return formatCancelOrder(response, format);
   }
 );

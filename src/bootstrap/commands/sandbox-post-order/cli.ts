@@ -11,7 +11,7 @@
  */
 
 import type { PostOrderRequest, PostOrderResponse } from '../../../generated/orders';
-import { sdkCommand } from '../../cli/contract';
+import { defineSdkCommand } from '../../cli/contract';
 import { positiveSafeIntegerOption, withSdkOptions } from '../../args/command-options';
 import { createPostOrderRequest } from '../post-order/request.mapper';
 import { formatPostOrder, postOrderFormats } from '../post-order/reporter';
@@ -24,10 +24,9 @@ type SandboxPostOrderSdk = {
   sandbox: {
     postSandboxOrder(request: PostOrderRequest): Promise<PostOrderResponse>;
   };
-  close(): void;
 };
 
-export const sandboxPostOrderCommand = sdkCommand<SandboxPostOrderSdk>().define(
+export const sandboxPostOrderCommand = defineSdkCommand(
   {
     path: ['sandbox', 'order', 'place'],
     options: withSdkOptions({
@@ -73,11 +72,9 @@ export const sandboxPostOrderCommand = sdkCommand<SandboxPostOrderSdk>().define(
       return createPostOrderRequest(options);
     }
   },
-  {
-    async handle({ context: sdk, payload: request, options: { format } }) {
-      const response = await sdk.sandbox.postSandboxOrder(request);
+  async (sdk: SandboxPostOrderSdk, request, { format }) => {
+    const response = await sdk.sandbox.postSandboxOrder(request);
 
-      return formatPostOrder(response, format);
-    }
+    return formatPostOrder(response, format);
   }
 );

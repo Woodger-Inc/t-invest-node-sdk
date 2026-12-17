@@ -21,7 +21,7 @@ import {
   type PostStopOrderResponse
 } from '../../../generated/stoporders';
 import { CliUsageError, type InferOptions } from 'icore';
-import { sdkCommand } from '../../cli/contract';
+import { defineSdkCommand } from '../../cli/contract';
 import type { CommandRequestOptions } from '../../args/command-options';
 import {
   parseDateTimeOption,
@@ -40,7 +40,6 @@ type PostStopOrderSdk = {
   stopOrders: {
     postStopOrder(request: PostStopOrderRequest): Promise<PostStopOrderResponse>;
   };
-  close(): void;
 };
 
 type StopOrderDirectionName = keyof typeof stopOrderDirections;
@@ -137,7 +136,7 @@ const postStopOrderOptionsSchema = withSdkOptions({
   }
 });
 
-export const postStopOrderCommand = sdkCommand<PostStopOrderSdk>().define(
+export const postStopOrderCommand = defineSdkCommand(
   {
     path: ['stop-order', 'place'],
     options: postStopOrderOptionsSchema,
@@ -147,12 +146,10 @@ export const postStopOrderCommand = sdkCommand<PostStopOrderSdk>().define(
       return createPostStopOrderRequest(options);
     }
   },
-  {
-    async handle({ context: sdk, payload: request, options: { format } }) {
-      const response = await sdk.stopOrders.postStopOrder(request);
+  async (sdk: PostStopOrderSdk, request, { format }) => {
+    const response = await sdk.stopOrders.postStopOrder(request);
 
-      return formatPostStopOrder(response, format);
-    }
+    return formatPostStopOrder(response, format);
   }
 );
 

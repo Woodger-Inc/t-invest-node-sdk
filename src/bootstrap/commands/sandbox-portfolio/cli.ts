@@ -11,7 +11,7 @@
  */
 
 import type { PortfolioRequest, PortfolioResponse } from '../../../generated/operations';
-import { sdkCommand } from '../../cli/contract';
+import { defineSdkCommand } from '../../cli/contract';
 import { withSdkOptions } from '../../args/command-options';
 import { createPortfolioRequest } from '../portfolio/request.mapper';
 import { formatPortfolio, portfolioFormats } from '../portfolio/reporter';
@@ -20,10 +20,9 @@ type SandboxPortfolioSdk = {
   sandbox: {
     getSandboxPortfolio(request: PortfolioRequest): Promise<PortfolioResponse>;
   };
-  close(): void;
 };
 
-export const sandboxPortfolioCommand = sdkCommand<SandboxPortfolioSdk>().define(
+export const sandboxPortfolioCommand = defineSdkCommand(
   {
     path: ['sandbox', 'portfolio'],
     options: withSdkOptions({
@@ -46,11 +45,9 @@ export const sandboxPortfolioCommand = sdkCommand<SandboxPortfolioSdk>().define(
       return createPortfolioRequest(options);
     }
   },
-  {
-    async handle({ context: sdk, payload: request, options: { format } }) {
-      const response = await sdk.sandbox.getSandboxPortfolio(request);
+  async (sdk: SandboxPortfolioSdk, request, { format }) => {
+    const response = await sdk.sandbox.getSandboxPortfolio(request);
 
-      return formatPortfolio(response, format);
-    }
+    return formatPortfolio(response, format);
   }
 );

@@ -15,7 +15,7 @@ import {
   type GetFuturesMarginResponse
 } from '../../../generated/instruments';
 import type { InferOptions } from 'icore';
-import { sdkCommand } from '../../cli/contract';
+import { defineSdkCommand } from '../../cli/contract';
 import type { CommandRequestOptions } from '../../args/command-options';
 import { withSdkOptions } from '../../args/command-options';
 import {
@@ -28,7 +28,6 @@ type FuturesMarginSdk = {
   instruments: {
     getFuturesMargin(request: GetFuturesMarginRequest): Promise<GetFuturesMarginResponse>;
   };
-  close(): void;
 };
 
 type FuturesMarginOptions = InferOptions<typeof futuresMarginOptionsSchema>;
@@ -46,7 +45,7 @@ const futuresMarginOptionsSchema = withSdkOptions({
   }
 });
 
-export const futuresMarginCommand = sdkCommand<FuturesMarginSdk>().define(
+export const futuresMarginCommand = defineSdkCommand(
   {
     path: ['instrument', 'future', 'margin'],
     options: futuresMarginOptionsSchema,
@@ -54,12 +53,10 @@ export const futuresMarginCommand = sdkCommand<FuturesMarginSdk>().define(
       return createFuturesMarginRequest(options);
     }
   },
-  {
-    async handle({ context: sdk, payload: request, options: { format } }) {
-      const response = await sdk.instruments.getFuturesMargin(request);
+  async (sdk: FuturesMarginSdk, request, { format }) => {
+    const response = await sdk.instruments.getFuturesMargin(request);
 
-      return formatFuturesMargin(response, format);
-    }
+    return formatFuturesMargin(response, format);
   }
 );
 

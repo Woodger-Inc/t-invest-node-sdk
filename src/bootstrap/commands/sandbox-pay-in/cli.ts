@@ -12,7 +12,7 @@
 
 import type { SandboxPayInRequest, SandboxPayInResponse } from '../../../generated/sandbox';
 import { CliUsageError, type InferOptions } from 'icore';
-import { sdkCommand } from '../../cli/contract';
+import { defineSdkCommand } from '../../cli/contract';
 import type { CommandRequestOptions } from '../../args/command-options';
 import { withSdkOptions } from '../../args/command-options';
 import {
@@ -26,7 +26,6 @@ type SandboxPayInSdk = {
   sandbox: {
     sandboxPayIn(request: SandboxPayInRequest): Promise<SandboxPayInResponse>;
   };
-  close(): void;
 };
 
 type SandboxPayInOptions = InferOptions<typeof sandboxPayInOptionsSchema>;
@@ -59,7 +58,7 @@ const sandboxPayInOptionsSchema = withSdkOptions({
   }
 });
 
-export const sandboxPayInCommand = sdkCommand<SandboxPayInSdk>().define(
+export const sandboxPayInCommand = defineSdkCommand(
   {
     path: ['sandbox', 'pay-in'],
     options: sandboxPayInOptionsSchema,
@@ -69,12 +68,10 @@ export const sandboxPayInCommand = sdkCommand<SandboxPayInSdk>().define(
       return createSandboxPayInRequest(options);
     }
   },
-  {
-    async handle({ context: sdk, payload: request, options: { format } }) {
-      const response = await sdk.sandbox.sandboxPayIn(request);
+  async (sdk: SandboxPayInSdk, request, { format }) => {
+    const response = await sdk.sandbox.sandboxPayIn(request);
 
-      return formatSandboxPayIn(response, format);
-    }
+    return formatSandboxPayIn(response, format);
   }
 );
 

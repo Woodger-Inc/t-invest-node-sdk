@@ -14,7 +14,7 @@ import type {
   GetOperationsByCursorRequest,
   GetOperationsByCursorResponse
 } from '../../../generated/operations';
-import { sdkCommand } from '../../cli/contract';
+import { defineSdkCommand } from '../../cli/contract';
 import { withSdkOptions } from '../../args/command-options';
 import { createOperationsByCursorRequest } from '../operations-by-cursor/request.mapper';
 import {
@@ -28,10 +28,9 @@ type SandboxOperationsByCursorSdk = {
       request: GetOperationsByCursorRequest
     ): Promise<GetOperationsByCursorResponse>;
   };
-  close(): void;
 };
 
-export const sandboxOperationsByCursorCommand = sdkCommand<SandboxOperationsByCursorSdk>().define(
+export const sandboxOperationsByCursorCommand = defineSdkCommand(
   {
     path: ['sandbox', 'operation', 'page'],
     options: withSdkOptions({
@@ -84,11 +83,9 @@ export const sandboxOperationsByCursorCommand = sdkCommand<SandboxOperationsByCu
       return createOperationsByCursorRequest(options);
     }
   },
-  {
-    async handle({ context: sdk, payload: request, options: { format } }) {
-      const response = await sdk.sandbox.getSandboxOperationsByCursor(request);
+  async (sdk: SandboxOperationsByCursorSdk, request, { format }) => {
+    const response = await sdk.sandbox.getSandboxOperationsByCursor(request);
 
-      return formatOperationsByCursor(response, format);
-    }
+    return formatOperationsByCursor(response, format);
   }
 );

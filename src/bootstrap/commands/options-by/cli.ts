@@ -12,7 +12,7 @@
 
 import type { FilterOptionsRequest, OptionsResponse } from '../../../generated/instruments';
 import type { InferOptions } from 'icore';
-import { sdkCommand } from '../../cli/contract';
+import { defineSdkCommand } from '../../cli/contract';
 import type { CommandRequestOptions } from '../../args/command-options';
 import { withSdkOptions } from '../../args/command-options';
 import { formatOptionsBy, optionsByFormats } from './reporter';
@@ -21,7 +21,6 @@ type OptionsBySdk = {
   instruments: {
     optionsBy(request: FilterOptionsRequest): Promise<OptionsResponse>;
   };
-  close(): void;
 };
 
 type OptionsByOptions = InferOptions<typeof optionsByOptionsSchema>;
@@ -45,7 +44,7 @@ const optionsByOptionsSchema = withSdkOptions({
   }
 });
 
-export const optionsByCommand = sdkCommand<OptionsBySdk>().define(
+export const optionsByCommand = defineSdkCommand(
   {
     path: ['instrument', 'option', 'list'],
     options: optionsByOptionsSchema,
@@ -53,12 +52,10 @@ export const optionsByCommand = sdkCommand<OptionsBySdk>().define(
       return createOptionsByRequest(options);
     }
   },
-  {
-    async handle({ context: sdk, payload: request, options: { format } }) {
-      const response = await sdk.instruments.optionsBy(request);
+  async (sdk: OptionsBySdk, request, { format }) => {
+    const response = await sdk.instruments.optionsBy(request);
 
-      return formatOptionsBy(response.instruments, format);
-    }
+    return formatOptionsBy(response.instruments, format);
   }
 );
 

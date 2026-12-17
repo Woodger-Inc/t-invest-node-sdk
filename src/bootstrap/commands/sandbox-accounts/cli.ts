@@ -11,7 +11,7 @@
  */
 
 import type { GetAccountsRequest, GetAccountsResponse } from '../../../generated/users';
-import { sdkCommand } from '../../cli/contract';
+import { defineSdkCommand } from '../../cli/contract';
 import { withSdkOptions } from '../../args/command-options';
 import { accountsFormats, formatAccounts } from '../accounts/reporter';
 
@@ -19,10 +19,9 @@ type SandboxAccountsSdk = {
   sandbox: {
     getSandboxAccounts(request: GetAccountsRequest): Promise<GetAccountsResponse>;
   };
-  close(): void;
 };
 
-export const sandboxAccountsCommand = sdkCommand<SandboxAccountsSdk>().define(
+export const sandboxAccountsCommand = defineSdkCommand(
   {
     path: ['sandbox', 'account', 'list'],
     options: withSdkOptions({
@@ -36,11 +35,9 @@ export const sandboxAccountsCommand = sdkCommand<SandboxAccountsSdk>().define(
       return {};
     }
   },
-  {
-    async handle({ context: sdk, payload: request, options: { format } }) {
-      const response = await sdk.sandbox.getSandboxAccounts(request);
+  async (sdk: SandboxAccountsSdk, request, { format }) => {
+    const response = await sdk.sandbox.getSandboxAccounts(request);
 
-      return formatAccounts(response.accounts, format);
-    }
+    return formatAccounts(response.accounts, format);
   }
 );

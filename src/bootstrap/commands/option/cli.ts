@@ -11,7 +11,7 @@
  */
 
 import type { InstrumentRequest, OptionResponse } from '../../../generated/instruments';
-import { sdkCommand } from '../../cli/contract';
+import { defineSdkCommand } from '../../cli/contract';
 import { withSdkOptions } from '../../args/command-options';
 import {
   createInstrumentLookupRequestFromOptions,
@@ -23,10 +23,9 @@ type OptionSdk = {
   instruments: {
     optionBy(request: InstrumentRequest): Promise<OptionResponse>;
   };
-  close(): void;
 };
 
-export const optionCommand = sdkCommand<OptionSdk>().define(
+export const optionCommand = defineSdkCommand(
   {
     path: ['instrument', 'option', 'show'],
     options: withSdkOptions({
@@ -41,11 +40,9 @@ export const optionCommand = sdkCommand<OptionSdk>().define(
       return createInstrumentLookupRequestFromOptions(options);
     }
   },
-  {
-    async handle({ context: sdk, payload: request, options: { format } }) {
-      const response = await sdk.instruments.optionBy(request);
+  async (sdk: OptionSdk, request, { format }) => {
+    const response = await sdk.instruments.optionBy(request);
 
-      return formatOption(response, format);
-    }
+    return formatOption(response, format);
   }
 );

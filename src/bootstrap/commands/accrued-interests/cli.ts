@@ -15,7 +15,7 @@ import {
   type GetAccruedInterestsResponse
 } from '../../../generated/instruments';
 import { CliUsageError, type InferOptions } from 'icore';
-import { sdkCommand } from '../../cli/contract';
+import { defineSdkCommand } from '../../cli/contract';
 import type { CommandRequestOptions } from '../../args/command-options';
 import { parseDateTimeOption, withSdkOptions } from '../../args/command-options';
 import {
@@ -28,7 +28,6 @@ type AccruedInterestsSdk = {
   instruments: {
     getAccruedInterests(request: GetAccruedInterestsRequest): Promise<GetAccruedInterestsResponse>;
   };
-  close(): void;
 };
 
 type AccruedInterestsOptions = InferOptions<typeof accruedInterestsOptionsSchema>;
@@ -54,7 +53,7 @@ const accruedInterestsOptionsSchema = withSdkOptions({
   }
 });
 
-export const accruedInterestsCommand = sdkCommand<AccruedInterestsSdk>().define(
+export const accruedInterestsCommand = defineSdkCommand(
   {
     path: ['instrument', 'bond', 'accrued'],
     options: accruedInterestsOptionsSchema,
@@ -62,12 +61,10 @@ export const accruedInterestsCommand = sdkCommand<AccruedInterestsSdk>().define(
       return createAccruedInterestsRequest(options);
     }
   },
-  {
-    async handle({ context: sdk, payload: request, options: { format } }) {
-      const response = await sdk.instruments.getAccruedInterests(request);
+  async (sdk: AccruedInterestsSdk, request, { format }) => {
+    const response = await sdk.instruments.getAccruedInterests(request);
 
-      return formatAccruedInterests(response.accruedInterests, format);
-    }
+    return formatAccruedInterests(response.accruedInterests, format);
   }
 );
 

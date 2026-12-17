@@ -16,7 +16,7 @@ import {
   LastPriceType
 } from '../../../generated/marketdata';
 import type { InferOptions } from 'icore';
-import { sdkCommand } from '../../cli/contract';
+import { defineSdkCommand } from '../../cli/contract';
 import type { CommandRequestOptions } from '../../args/command-options';
 import { parseCommaSeparatedStringListOption, withSdkOptions } from '../../args/command-options';
 import { formatLastPrices, lastPricesFormats } from './reporter';
@@ -25,7 +25,6 @@ type LastPricesSdk = {
   marketData: {
     getLastPrices(request: GetLastPricesRequest): Promise<GetLastPricesResponse>;
   };
-  close(): void;
 };
 
 type LastPricesOptions = InferOptions<typeof lastPricesOptionsSchema>;
@@ -43,7 +42,7 @@ const lastPricesOptionsSchema = withSdkOptions({
   }
 });
 
-export const lastPricesCommand = sdkCommand<LastPricesSdk>().define(
+export const lastPricesCommand = defineSdkCommand(
   {
     path: ['market', 'last-prices'],
     options: lastPricesOptionsSchema,
@@ -51,12 +50,10 @@ export const lastPricesCommand = sdkCommand<LastPricesSdk>().define(
       return createLastPricesRequest(options);
     }
   },
-  {
-    async handle({ context: sdk, payload: request, options: { format } }) {
-      const response = await sdk.marketData.getLastPrices(request);
+  async (sdk: LastPricesSdk, request, { format }) => {
+    const response = await sdk.marketData.getLastPrices(request);
 
-      return formatLastPrices(response.lastPrices, format);
-    }
+    return formatLastPrices(response.lastPrices, format);
   }
 );
 

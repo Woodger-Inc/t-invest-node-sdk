@@ -11,7 +11,7 @@
  */
 
 import type { GetCountriesRequest, GetCountriesResponse } from '../../../generated/instruments';
-import { sdkCommand } from '../../cli/contract';
+import { defineSdkCommand } from '../../cli/contract';
 import { withSdkOptions } from '../../args/command-options';
 import { countriesFormats, formatCountries } from './reporter';
 
@@ -19,10 +19,9 @@ type CountriesSdk = {
   instruments: {
     getCountries(request: GetCountriesRequest): Promise<GetCountriesResponse>;
   };
-  close(): void;
 };
 
-export const countriesCommand = sdkCommand<CountriesSdk>().define(
+export const countriesCommand = defineSdkCommand(
   {
     path: ['instrument', 'country', 'list'],
     options: withSdkOptions({
@@ -36,11 +35,9 @@ export const countriesCommand = sdkCommand<CountriesSdk>().define(
       return {};
     }
   },
-  {
-    async handle({ context: sdk, payload: request, options: { format } }) {
-      const response = await sdk.instruments.getCountries(request);
+  async (sdk: CountriesSdk, request, { format }) => {
+    const response = await sdk.instruments.getCountries(request);
 
-      return formatCountries(response.countries, format);
-    }
+    return formatCountries(response.countries, format);
   }
 );

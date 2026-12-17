@@ -11,7 +11,7 @@
  */
 
 import type { GetUserTariffResponse } from '../../../generated/users';
-import { sdkCommand } from '../../cli/contract';
+import { defineSdkCommand } from '../../cli/contract';
 import { withSdkOptions } from '../../args/command-options';
 import { formatUserTariff, userTariffFormats } from './reporter';
 
@@ -19,10 +19,9 @@ type UserTariffSdk = {
   users: {
     getUserTariff(request: Record<string, never>): Promise<GetUserTariffResponse>;
   };
-  close(): void;
 };
 
-export const userTariffCommand = sdkCommand<UserTariffSdk>().define(
+export const userTariffCommand = defineSdkCommand(
   {
     path: ['account', 'tariff'],
     options: withSdkOptions({
@@ -36,11 +35,9 @@ export const userTariffCommand = sdkCommand<UserTariffSdk>().define(
       return {};
     }
   },
-  {
-    async handle({ context: sdk, payload: request, options: { format } }) {
-      const response = await sdk.users.getUserTariff(request);
+  async (sdk: UserTariffSdk, request, { format }) => {
+    const response = await sdk.users.getUserTariff(request);
 
-      return formatUserTariff(response, format);
-    }
+    return formatUserTariff(response, format);
   }
 );

@@ -16,7 +16,7 @@ import {
   type GetLastTradesResponse
 } from '../../../generated/marketdata';
 import { CliUsageError, type InferOptions } from 'icore';
-import { sdkCommand } from '../../cli/contract';
+import { defineSdkCommand } from '../../cli/contract';
 import type { CommandRequestOptions } from '../../args/command-options';
 import { parseDateTimeOption, withSdkOptions } from '../../args/command-options';
 import { formatLastTrades, lastTradesFormats } from './reporter';
@@ -25,7 +25,6 @@ type LastTradesSdk = {
   marketData: {
     getLastTrades(request: GetLastTradesRequest): Promise<GetLastTradesResponse>;
   };
-  close(): void;
 };
 
 type LastTradesOptions = InferOptions<typeof lastTradesOptionsSchema>;
@@ -54,7 +53,7 @@ const lastTradesOptionsSchema = withSdkOptions({
   }
 });
 
-export const lastTradesCommand = sdkCommand<LastTradesSdk>().define(
+export const lastTradesCommand = defineSdkCommand(
   {
     path: ['market', 'trades'],
     options: lastTradesOptionsSchema,
@@ -62,12 +61,10 @@ export const lastTradesCommand = sdkCommand<LastTradesSdk>().define(
       return createLastTradesRequest(options);
     }
   },
-  {
-    async handle({ context: sdk, payload: request, options: { format } }) {
-      const response = await sdk.marketData.getLastTrades(request);
+  async (sdk: LastTradesSdk, request, { format }) => {
+    const response = await sdk.marketData.getLastTrades(request);
 
-      return formatLastTrades(response.trades, format);
-    }
+    return formatLastTrades(response.trades, format);
   }
 );
 

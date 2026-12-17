@@ -11,7 +11,7 @@
  */
 
 import { type PostOrderResponse, type ReplaceOrderRequest } from '../../../generated/orders';
-import { sdkCommand } from '../../cli/contract';
+import { defineSdkCommand } from '../../cli/contract';
 import { positiveSafeIntegerOption, withSdkOptions } from '../../args/command-options';
 import {
   assertSideEffectConfirmed,
@@ -24,12 +24,11 @@ type ReplaceOrderSdk = {
   orders: {
     replaceOrder(request: ReplaceOrderRequest): Promise<PostOrderResponse>;
   };
-  close(): void;
 };
 
 const replaceOrderPriceTypeNames = ['point', 'currency'] as const;
 
-export const replaceOrderCommand = sdkCommand<ReplaceOrderSdk>().define(
+export const replaceOrderCommand = defineSdkCommand(
   {
     path: ['order', 'replace'],
     options: withSdkOptions({
@@ -71,11 +70,9 @@ export const replaceOrderCommand = sdkCommand<ReplaceOrderSdk>().define(
       return createReplaceOrderRequest(options);
     }
   },
-  {
-    async handle({ context: sdk, payload: request, options: { format } }) {
-      const response = await sdk.orders.replaceOrder(request);
+  async (sdk: ReplaceOrderSdk, request, { format }) => {
+    const response = await sdk.orders.replaceOrder(request);
 
-      return formatReplaceOrder(response, format);
-    }
+    return formatReplaceOrder(response, format);
   }
 );

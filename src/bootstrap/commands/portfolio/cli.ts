@@ -11,7 +11,7 @@
  */
 
 import type { PortfolioRequest, PortfolioResponse } from '../../../generated/operations';
-import { sdkCommand } from '../../cli/contract';
+import { defineSdkCommand } from '../../cli/contract';
 import { withSdkOptions } from '../../args/command-options';
 import { formatPortfolio, portfolioFormats } from './reporter';
 import { createPortfolioRequest } from './request.mapper';
@@ -20,12 +20,11 @@ type PortfolioSdk = {
   operations: {
     getPortfolio(request: PortfolioRequest): Promise<PortfolioResponse>;
   };
-  close(): void;
 };
 
 const portfolioCurrencyNames = ['rub', 'usd', 'eur'] as const;
 
-export const portfolioCommand = sdkCommand<PortfolioSdk>().define(
+export const portfolioCommand = defineSdkCommand(
   {
     path: ['operation', 'portfolio'],
     options: withSdkOptions({
@@ -48,11 +47,9 @@ export const portfolioCommand = sdkCommand<PortfolioSdk>().define(
       return createPortfolioRequest(options);
     }
   },
-  {
-    async handle({ context: sdk, payload: request, options: { format } }) {
-      const response = await sdk.operations.getPortfolio(request);
+  async (sdk: PortfolioSdk, request, { format }) => {
+    const response = await sdk.operations.getPortfolio(request);
 
-      return formatPortfolio(response, format);
-    }
+    return formatPortfolio(response, format);
   }
 );

@@ -11,7 +11,7 @@
  */
 
 import type { FuturesResponse, InstrumentsRequest } from '../../../generated/instruments';
-import { sdkCommand } from '../../cli/contract';
+import { defineSdkCommand } from '../../cli/contract';
 import { withSdkOptions } from '../../args/command-options';
 import {
   createInstrumentsRequestFromOptions,
@@ -23,10 +23,9 @@ type FuturesSdk = {
   instruments: {
     futures(request: InstrumentsRequest): Promise<FuturesResponse>;
   };
-  close(): void;
 };
 
-export const futuresCommand = sdkCommand<FuturesSdk>().define(
+export const futuresCommand = defineSdkCommand(
   {
     path: ['instrument', 'future', 'list'],
     options: withSdkOptions({
@@ -41,11 +40,9 @@ export const futuresCommand = sdkCommand<FuturesSdk>().define(
       return createInstrumentsRequestFromOptions(options);
     }
   },
-  {
-    async handle({ context: sdk, payload: request, options: { format } }) {
-      const response = await sdk.instruments.futures(request);
+  async (sdk: FuturesSdk, request, { format }) => {
+    const response = await sdk.instruments.futures(request);
 
-      return formatFutures(response.instruments, format);
-    }
+    return formatFutures(response.instruments, format);
   }
 );

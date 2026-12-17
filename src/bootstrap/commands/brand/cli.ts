@@ -12,7 +12,7 @@
 
 import type { Brand, GetBrandRequest } from '../../../generated/instruments';
 import type { InferOptions } from 'icore';
-import { sdkCommand } from '../../cli/contract';
+import { defineSdkCommand } from '../../cli/contract';
 import type { CommandRequestOptions } from '../../args/command-options';
 import { withSdkOptions } from '../../args/command-options';
 import { brandFormats, formatBrand } from './reporter';
@@ -21,7 +21,6 @@ type BrandSdk = {
   instruments: {
     getBrandBy(request: GetBrandRequest): Promise<Brand>;
   };
-  close(): void;
 };
 
 type BrandOptions = InferOptions<typeof brandOptionsSchema>;
@@ -39,7 +38,7 @@ const brandOptionsSchema = withSdkOptions({
   }
 });
 
-export const brandCommand = sdkCommand<BrandSdk>().define(
+export const brandCommand = defineSdkCommand(
   {
     path: ['instrument', 'brand', 'show'],
     options: brandOptionsSchema,
@@ -47,12 +46,10 @@ export const brandCommand = sdkCommand<BrandSdk>().define(
       return createBrandRequest(options);
     }
   },
-  {
-    async handle({ context: sdk, payload: request, options: { format } }) {
-      const response = await sdk.instruments.getBrandBy(request);
+  async (sdk: BrandSdk, request, { format }) => {
+    const response = await sdk.instruments.getBrandBy(request);
 
-      return formatBrand(response, format);
-    }
+    return formatBrand(response, format);
   }
 );
 

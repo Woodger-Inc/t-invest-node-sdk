@@ -11,7 +11,7 @@
  */
 
 import type { WithdrawLimitsRequest, WithdrawLimitsResponse } from '../../../generated/operations';
-import { sdkCommand } from '../../cli/contract';
+import { defineSdkCommand } from '../../cli/contract';
 import { withSdkOptions } from '../../args/command-options';
 import { createWithdrawLimitsRequest } from '../withdraw-limits/request.mapper';
 import { formatWithdrawLimits, withdrawLimitsFormats } from '../withdraw-limits/reporter';
@@ -20,10 +20,9 @@ type SandboxWithdrawLimitsSdk = {
   sandbox: {
     getSandboxWithdrawLimits(request: WithdrawLimitsRequest): Promise<WithdrawLimitsResponse>;
   };
-  close(): void;
 };
 
-export const sandboxWithdrawLimitsCommand = sdkCommand<SandboxWithdrawLimitsSdk>().define(
+export const sandboxWithdrawLimitsCommand = defineSdkCommand(
   {
     path: ['sandbox', 'withdraw-limits'],
     options: withSdkOptions({
@@ -41,11 +40,9 @@ export const sandboxWithdrawLimitsCommand = sdkCommand<SandboxWithdrawLimitsSdk>
       return createWithdrawLimitsRequest(options);
     }
   },
-  {
-    async handle({ context: sdk, payload: request, options: { format } }) {
-      const response = await sdk.sandbox.getSandboxWithdrawLimits(request);
+  async (sdk: SandboxWithdrawLimitsSdk, request, { format }) => {
+    const response = await sdk.sandbox.getSandboxWithdrawLimits(request);
 
-      return formatWithdrawLimits(response, format);
-    }
+    return formatWithdrawLimits(response, format);
   }
 );

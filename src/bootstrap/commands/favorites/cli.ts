@@ -11,7 +11,7 @@
  */
 
 import type { GetFavoritesRequest, GetFavoritesResponse } from '../../../generated/instruments';
-import { sdkCommand } from '../../cli/contract';
+import { defineSdkCommand } from '../../cli/contract';
 import { withSdkOptions } from '../../args/command-options';
 import { favoritesFormats, formatFavorites } from './reporter';
 
@@ -19,10 +19,9 @@ type FavoritesSdk = {
   instruments: {
     getFavorites(request: GetFavoritesRequest): Promise<GetFavoritesResponse>;
   };
-  close(): void;
 };
 
-export const favoritesCommand = sdkCommand<FavoritesSdk>().define(
+export const favoritesCommand = defineSdkCommand(
   {
     path: ['instrument', 'favorite', 'list'],
     options: withSdkOptions({
@@ -36,11 +35,9 @@ export const favoritesCommand = sdkCommand<FavoritesSdk>().define(
       return {};
     }
   },
-  {
-    async handle({ context: sdk, payload: request, options: { format } }) {
-      const response = await sdk.instruments.getFavorites(request);
+  async (sdk: FavoritesSdk, request, { format }) => {
+    const response = await sdk.instruments.getFavorites(request);
 
-      return formatFavorites(response.favoriteInstruments, format);
-    }
+    return formatFavorites(response.favoriteInstruments, format);
   }
 );

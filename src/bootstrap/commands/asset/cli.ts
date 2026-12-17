@@ -12,7 +12,7 @@
 
 import type { AssetRequest, AssetResponse } from '../../../generated/instruments';
 import type { InferOptions } from 'icore';
-import { sdkCommand } from '../../cli/contract';
+import { defineSdkCommand } from '../../cli/contract';
 import type { CommandRequestOptions } from '../../args/command-options';
 import { withSdkOptions } from '../../args/command-options';
 import { assetFormats, formatAsset } from './reporter';
@@ -21,7 +21,6 @@ type AssetSdk = {
   instruments: {
     getAssetBy(request: AssetRequest): Promise<AssetResponse>;
   };
-  close(): void;
 };
 
 type AssetOptions = InferOptions<typeof assetOptionsSchema>;
@@ -39,7 +38,7 @@ const assetOptionsSchema = withSdkOptions({
   }
 });
 
-export const assetCommand = sdkCommand<AssetSdk>().define(
+export const assetCommand = defineSdkCommand(
   {
     path: ['instrument', 'asset', 'show'],
     options: assetOptionsSchema,
@@ -47,12 +46,10 @@ export const assetCommand = sdkCommand<AssetSdk>().define(
       return createAssetRequest(options);
     }
   },
-  {
-    async handle({ context: sdk, payload: request, options: { format } }) {
-      const response = await sdk.instruments.getAssetBy(request);
+  async (sdk: AssetSdk, request, { format }) => {
+    const response = await sdk.instruments.getAssetBy(request);
 
-      return formatAsset(response, format);
-    }
+    return formatAsset(response, format);
   }
 );
 

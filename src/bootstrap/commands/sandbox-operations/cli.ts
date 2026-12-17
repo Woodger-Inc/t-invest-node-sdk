@@ -11,7 +11,7 @@
  */
 
 import type { OperationsRequest, OperationsResponse } from '../../../generated/operations';
-import { sdkCommand } from '../../cli/contract';
+import { defineSdkCommand } from '../../cli/contract';
 import { withSdkOptions } from '../../args/command-options';
 import { instrumentIdWithDeprecatedFigiOptionsSchema } from '../../args/instrument-id-options';
 import { createOperationsRequest } from '../operations/request.mapper';
@@ -21,10 +21,9 @@ type SandboxOperationsSdk = {
   sandbox: {
     getSandboxOperations(request: OperationsRequest): Promise<OperationsResponse>;
   };
-  close(): void;
 };
 
-export const sandboxOperationsCommand = sdkCommand<SandboxOperationsSdk>().define(
+export const sandboxOperationsCommand = defineSdkCommand(
   {
     path: ['sandbox', 'operation', 'list'],
     options: withSdkOptions({
@@ -56,11 +55,9 @@ export const sandboxOperationsCommand = sdkCommand<SandboxOperationsSdk>().defin
       return createOperationsRequest(options);
     }
   },
-  {
-    async handle({ context: sdk, payload: request, options: { format } }) {
-      const response = await sdk.sandbox.getSandboxOperations(request);
+  async (sdk: SandboxOperationsSdk, request, { format }) => {
+    const response = await sdk.sandbox.getSandboxOperations(request);
 
-      return formatOperations(response.operations, format);
-    }
+    return formatOperations(response.operations, format);
   }
 );

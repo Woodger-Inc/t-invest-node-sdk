@@ -15,7 +15,7 @@ import type {
   GetMarginAttributesResponse
 } from '../../../generated/users';
 import type { InferOptions } from 'icore';
-import { sdkCommand } from '../../cli/contract';
+import { defineSdkCommand } from '../../cli/contract';
 import type { CommandRequestOptions } from '../../args/command-options';
 import { withSdkOptions } from '../../args/command-options';
 import { formatMarginAttributes, marginAttributesFormats } from './reporter';
@@ -24,7 +24,6 @@ type MarginAttributesSdk = {
   users: {
     getMarginAttributes(request: GetMarginAttributesRequest): Promise<GetMarginAttributesResponse>;
   };
-  close(): void;
 };
 
 type MarginAttributesOptions = InferOptions<typeof marginAttributesOptionsSchema>;
@@ -42,7 +41,7 @@ const marginAttributesOptionsSchema = withSdkOptions({
   }
 });
 
-export const marginAttributesCommand = sdkCommand<MarginAttributesSdk>().define(
+export const marginAttributesCommand = defineSdkCommand(
   {
     path: ['account', 'margin'],
     options: marginAttributesOptionsSchema,
@@ -50,12 +49,10 @@ export const marginAttributesCommand = sdkCommand<MarginAttributesSdk>().define(
       return createMarginAttributesRequest(options);
     }
   },
-  {
-    async handle({ context: sdk, payload: request, options: { format } }) {
-      const response = await sdk.users.getMarginAttributes(request);
+  async (sdk: MarginAttributesSdk, request, { format }) => {
+    const response = await sdk.users.getMarginAttributes(request);
 
-      return formatMarginAttributes(response, format);
-    }
+    return formatMarginAttributes(response, format);
   }
 );
 

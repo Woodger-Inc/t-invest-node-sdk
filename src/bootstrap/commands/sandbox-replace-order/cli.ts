@@ -11,7 +11,7 @@
  */
 
 import type { PostOrderResponse, ReplaceOrderRequest } from '../../../generated/orders';
-import { sdkCommand } from '../../cli/contract';
+import { defineSdkCommand } from '../../cli/contract';
 import { positiveSafeIntegerOption, withSdkOptions } from '../../args/command-options';
 import { createReplaceOrderRequest } from '../replace-order/request.mapper';
 import { formatReplaceOrder, replaceOrderFormats } from '../replace-order/reporter';
@@ -24,10 +24,9 @@ type SandboxReplaceOrderSdk = {
   sandbox: {
     replaceSandboxOrder(request: ReplaceOrderRequest): Promise<PostOrderResponse>;
   };
-  close(): void;
 };
 
-export const sandboxReplaceOrderCommand = sdkCommand<SandboxReplaceOrderSdk>().define(
+export const sandboxReplaceOrderCommand = defineSdkCommand(
   {
     path: ['sandbox', 'order', 'replace'],
     options: withSdkOptions({
@@ -69,11 +68,9 @@ export const sandboxReplaceOrderCommand = sdkCommand<SandboxReplaceOrderSdk>().d
       return createReplaceOrderRequest(options);
     }
   },
-  {
-    async handle({ context: sdk, payload: request, options: { format } }) {
-      const response = await sdk.sandbox.replaceSandboxOrder(request);
+  async (sdk: SandboxReplaceOrderSdk, request, { format }) => {
+    const response = await sdk.sandbox.replaceSandboxOrder(request);
 
-      return formatReplaceOrder(response, format);
-    }
+    return formatReplaceOrder(response, format);
   }
 );

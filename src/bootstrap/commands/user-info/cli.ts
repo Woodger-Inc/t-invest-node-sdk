@@ -11,7 +11,7 @@
  */
 
 import type { GetInfoResponse } from '../../../generated/users';
-import { sdkCommand } from '../../cli/contract';
+import { defineSdkCommand } from '../../cli/contract';
 import { withSdkOptions } from '../../args/command-options';
 import { formatUserInfo, userInfoFormats } from './reporter';
 
@@ -19,10 +19,9 @@ type UserInfoSdk = {
   users: {
     getInfo(request: Record<string, never>): Promise<GetInfoResponse>;
   };
-  close(): void;
 };
 
-export const userInfoCommand = sdkCommand<UserInfoSdk>().define(
+export const userInfoCommand = defineSdkCommand(
   {
     path: ['account', 'info'],
     options: withSdkOptions({
@@ -36,11 +35,9 @@ export const userInfoCommand = sdkCommand<UserInfoSdk>().define(
       return {};
     }
   },
-  {
-    async handle({ context: sdk, payload: request, options: { format } }) {
-      const response = await sdk.users.getInfo(request);
+  async (sdk: UserInfoSdk, request, { format }) => {
+    const response = await sdk.users.getInfo(request);
 
-      return formatUserInfo(response, format);
-    }
+    return formatUserInfo(response, format);
   }
 );

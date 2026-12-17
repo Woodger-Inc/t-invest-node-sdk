@@ -15,7 +15,7 @@ import type {
   TradingSchedulesResponse
 } from '../../../generated/instruments';
 import { CliUsageError, type InferOptions } from 'icore';
-import { sdkCommand } from '../../cli/contract';
+import { defineSdkCommand } from '../../cli/contract';
 import type { CommandRequestOptions } from '../../args/command-options';
 import { parseDateTimeOption, withSdkOptions } from '../../args/command-options';
 import { formatTradingSchedules, tradingSchedulesFormats } from './reporter';
@@ -24,7 +24,6 @@ type TradingSchedulesSdk = {
   instruments: {
     tradingSchedules(request: TradingSchedulesRequest): Promise<TradingSchedulesResponse>;
   };
-  close(): void;
 };
 
 type TradingSchedulesOptions = InferOptions<typeof tradingSchedulesOptionsSchema>;
@@ -52,7 +51,7 @@ const tradingSchedulesOptionsSchema = withSdkOptions({
   }
 });
 
-export const tradingSchedulesCommand = sdkCommand<TradingSchedulesSdk>().define(
+export const tradingSchedulesCommand = defineSdkCommand(
   {
     path: ['instrument', 'schedules'],
     options: tradingSchedulesOptionsSchema,
@@ -60,12 +59,10 @@ export const tradingSchedulesCommand = sdkCommand<TradingSchedulesSdk>().define(
       return createTradingSchedulesRequest(options);
     }
   },
-  {
-    async handle({ context: sdk, payload: request, options: { format } }) {
-      const response = await sdk.instruments.tradingSchedules(request);
+  async (sdk: TradingSchedulesSdk, request, { format }) => {
+    const response = await sdk.instruments.tradingSchedules(request);
 
-      return formatTradingSchedules(response.exchanges, format);
-    }
+    return formatTradingSchedules(response.exchanges, format);
   }
 );
 

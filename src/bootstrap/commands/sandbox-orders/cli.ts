@@ -11,7 +11,7 @@
  */
 
 import type { GetOrdersRequest, GetOrdersResponse } from '../../../generated/orders';
-import { sdkCommand } from '../../cli/contract';
+import { defineSdkCommand } from '../../cli/contract';
 import { withSdkOptions } from '../../args/command-options';
 import { createOrdersRequest } from '../orders/request.mapper';
 import { formatOrders, ordersFormats } from '../orders/reporter';
@@ -20,10 +20,9 @@ type SandboxOrdersSdk = {
   sandbox: {
     getSandboxOrders(request: GetOrdersRequest): Promise<GetOrdersResponse>;
   };
-  close(): void;
 };
 
-export const sandboxOrdersCommand = sdkCommand<SandboxOrdersSdk>().define(
+export const sandboxOrdersCommand = defineSdkCommand(
   {
     path: ['sandbox', 'order', 'list'],
     options: withSdkOptions({
@@ -41,11 +40,9 @@ export const sandboxOrdersCommand = sdkCommand<SandboxOrdersSdk>().define(
       return createOrdersRequest(options);
     }
   },
-  {
-    async handle({ context: sdk, payload: request, options: { format } }) {
-      const response = await sdk.sandbox.getSandboxOrders(request);
+  async (sdk: SandboxOrdersSdk, request, { format }) => {
+    const response = await sdk.sandbox.getSandboxOrders(request);
 
-      return formatOrders(response, format);
-    }
+    return formatOrders(response, format);
   }
 );

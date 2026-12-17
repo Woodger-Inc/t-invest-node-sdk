@@ -11,7 +11,7 @@
  */
 
 import { type OperationsRequest, type OperationsResponse } from '../../../generated/operations';
-import { sdkCommand } from '../../cli/contract';
+import { defineSdkCommand } from '../../cli/contract';
 import { withSdkOptions } from '../../args/command-options';
 import { instrumentIdWithDeprecatedFigiOptionsSchema } from '../../args/instrument-id-options';
 import { formatOperations, operationsFormats } from './reporter';
@@ -21,7 +21,6 @@ type OperationsSdk = {
   operations: {
     getOperations(request: OperationsRequest): Promise<OperationsResponse>;
   };
-  close(): void;
 };
 
 const operationStateNames = [
@@ -31,7 +30,7 @@ const operationStateNames = [
   'progress'
 ] as const;
 
-export const operationsCommand = sdkCommand<OperationsSdk>().define(
+export const operationsCommand = defineSdkCommand(
   {
     path: ['operation', 'list'],
     options: withSdkOptions({
@@ -63,11 +62,9 @@ export const operationsCommand = sdkCommand<OperationsSdk>().define(
       return createOperationsRequest(options);
     }
   },
-  {
-    async handle({ context: sdk, payload: request, options: { format } }) {
-      const response = await sdk.operations.getOperations(request);
+  async (sdk: OperationsSdk, request, { format }) => {
+    const response = await sdk.operations.getOperations(request);
 
-      return formatOperations(response.operations, format);
-    }
+    return formatOperations(response.operations, format);
   }
 );

@@ -15,7 +15,7 @@ import type {
   GetDividendsForeignIssuerResponse
 } from '../../../generated/operations';
 import { CliUsageError, type InferOptions } from 'icore';
-import { sdkCommand } from '../../cli/contract';
+import { defineSdkCommand } from '../../cli/contract';
 import type { CommandRequestOptions } from '../../args/command-options';
 import {
   parseOptionalNonNegativeInt32Option,
@@ -31,7 +31,6 @@ type DividendsForeignIssuerSdk = {
       request: GetDividendsForeignIssuerRequest
     ): Promise<GetDividendsForeignIssuerResponse>;
   };
-  close(): void;
 };
 
 type DividendsForeignIssuerOptions = InferOptions<typeof dividendsForeignIssuerOptionsSchema>;
@@ -114,7 +113,7 @@ export function createDividendsForeignIssuerRequest(
   };
 }
 
-export const dividendsForeignIssuerCommand = sdkCommand<DividendsForeignIssuerSdk>().define(
+export const dividendsForeignIssuerCommand = defineSdkCommand(
   {
     path: ['operation', 'foreign-dividends-report'],
     options: dividendsForeignIssuerOptionsSchema,
@@ -122,11 +121,9 @@ export const dividendsForeignIssuerCommand = sdkCommand<DividendsForeignIssuerSd
       return createDividendsForeignIssuerRequest(options);
     }
   },
-  {
-    async handle({ context: sdk, payload: request, options: { format } }) {
-      const response = await sdk.operations.getDividendsForeignIssuer(request);
+  async (sdk: DividendsForeignIssuerSdk, request, { format }) => {
+    const response = await sdk.operations.getDividendsForeignIssuer(request);
 
-      return formatDividendsForeignIssuer(response, format);
-    }
+    return formatDividendsForeignIssuer(response, format);
   }
 );

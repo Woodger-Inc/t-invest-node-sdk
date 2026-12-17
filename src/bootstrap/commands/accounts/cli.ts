@@ -10,7 +10,7 @@
  * contracts.
  */
 
-import { sdkCommand } from '../../cli/contract';
+import { defineSdkCommand } from '../../cli/contract';
 import { withSdkOptions } from '../../args/command-options';
 import type { GetAccountsResponse } from '../../../generated/users';
 import { accountsFormats, formatAccounts } from './reporter';
@@ -19,10 +19,9 @@ type AccountsSdk = {
   users: {
     getAccounts(request: Record<string, never>): Promise<GetAccountsResponse>;
   };
-  close(): void;
 };
 
-export const accountsCommand = sdkCommand<AccountsSdk>().define(
+export const accountsCommand = defineSdkCommand(
   {
     path: ['account', 'list'],
     options: withSdkOptions({
@@ -36,11 +35,9 @@ export const accountsCommand = sdkCommand<AccountsSdk>().define(
       return {};
     }
   },
-  {
-    async handle({ context: sdk, payload: request, options: { format } }) {
-      const response = await sdk.users.getAccounts(request);
+  async (sdk: AccountsSdk, request, { format }) => {
+    const response = await sdk.users.getAccounts(request);
 
-      return formatAccounts(response.accounts, format);
-    }
+    return formatAccounts(response.accounts, format);
   }
 );

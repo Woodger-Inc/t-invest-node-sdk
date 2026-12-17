@@ -16,7 +16,7 @@ import {
   type EditFavoritesResponse
 } from '../../../generated/instruments';
 import type { InferOptions } from 'icore';
-import { sdkCommand } from '../../cli/contract';
+import { defineSdkCommand } from '../../cli/contract';
 import type { CommandRequestOptions } from '../../args/command-options';
 import { parseCommaSeparatedStringListOption, withSdkOptions } from '../../args/command-options';
 import {
@@ -33,7 +33,6 @@ type EditFavoritesSdk = {
   instruments: {
     editFavorites(request: EditFavoritesRequest): Promise<EditFavoritesResponse>;
   };
-  close(): void;
 };
 
 type EditFavoritesActionName = keyof typeof editFavoriteActions;
@@ -68,7 +67,7 @@ const editFavoritesOptionsSchema = withSdkOptions({
   }
 });
 
-export const editFavoritesCommand = sdkCommand<EditFavoritesSdk>().define(
+export const editFavoritesCommand = defineSdkCommand(
   {
     path: ['instrument', 'favorite', 'edit'],
     options: editFavoritesOptionsSchema,
@@ -78,12 +77,10 @@ export const editFavoritesCommand = sdkCommand<EditFavoritesSdk>().define(
       return createEditFavoritesRequest(options);
     }
   },
-  {
-    async handle({ context: sdk, payload: request, options: { format } }) {
-      const response = await sdk.instruments.editFavorites(request);
+  async (sdk: EditFavoritesSdk, request, { format }) => {
+    const response = await sdk.instruments.editFavorites(request);
 
-      return formatEditFavorites(response, format);
-    }
+    return formatEditFavorites(response, format);
   }
 );
 

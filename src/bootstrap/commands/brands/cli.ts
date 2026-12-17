@@ -11,7 +11,7 @@
  */
 
 import type { GetBrandsRequest, GetBrandsResponse } from '../../../generated/instruments';
-import { sdkCommand } from '../../cli/contract';
+import { defineSdkCommand } from '../../cli/contract';
 import { withSdkOptions } from '../../args/command-options';
 import { brandsFormats, formatBrands } from './reporter';
 
@@ -19,10 +19,9 @@ type BrandsSdk = {
   instruments: {
     getBrands(request: GetBrandsRequest): Promise<GetBrandsResponse>;
   };
-  close(): void;
 };
 
-export const brandsCommand = sdkCommand<BrandsSdk>().define(
+export const brandsCommand = defineSdkCommand(
   {
     path: ['instrument', 'brand', 'list'],
     options: withSdkOptions({
@@ -36,11 +35,9 @@ export const brandsCommand = sdkCommand<BrandsSdk>().define(
       return { paging: undefined };
     }
   },
-  {
-    async handle({ context: sdk, payload: request, options: { format } }) {
-      const response = await sdk.instruments.getBrands(request);
+  async (sdk: BrandsSdk, request, { format }) => {
+    const response = await sdk.instruments.getBrands(request);
 
-      return formatBrands(response.brands, format);
-    }
+    return formatBrands(response.brands, format);
   }
 );

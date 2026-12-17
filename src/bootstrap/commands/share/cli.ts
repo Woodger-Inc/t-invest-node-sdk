@@ -11,7 +11,7 @@
  */
 
 import { type InstrumentRequest, type ShareResponse } from '../../../generated/instruments';
-import { sdkCommand } from '../../cli/contract';
+import { defineSdkCommand } from '../../cli/contract';
 import { withSdkOptions } from '../../args/command-options';
 import {
   createInstrumentLookupRequestFromOptions,
@@ -23,10 +23,9 @@ type ShareSdk = {
   instruments: {
     shareBy(request: InstrumentRequest): Promise<ShareResponse>;
   };
-  close(): void;
 };
 
-export const shareCommand = sdkCommand<ShareSdk>().define(
+export const shareCommand = defineSdkCommand(
   {
     path: ['instrument', 'share', 'show'],
     options: withSdkOptions({
@@ -41,11 +40,9 @@ export const shareCommand = sdkCommand<ShareSdk>().define(
       return createInstrumentLookupRequestFromOptions(options);
     }
   },
-  {
-    async handle({ context: sdk, payload: request, options: { format } }) {
-      const response = await sdk.instruments.shareBy(request);
+  async (sdk: ShareSdk, request, { format }) => {
+    const response = await sdk.instruments.shareBy(request);
 
-      return formatShare(response, format);
-    }
+    return formatShare(response, format);
   }
 );

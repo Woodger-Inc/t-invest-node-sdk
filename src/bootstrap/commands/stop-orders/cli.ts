@@ -16,7 +16,7 @@ import {
   type GetStopOrdersResponse
 } from '../../../generated/stoporders';
 import type { InferOptions } from 'icore';
-import { sdkCommand } from '../../cli/contract';
+import { defineSdkCommand } from '../../cli/contract';
 import type { CommandRequestOptions } from '../../args/command-options';
 import { withSdkOptions } from '../../args/command-options';
 import { formatStopOrders, stopOrdersFormats } from './reporter';
@@ -25,7 +25,6 @@ type StopOrdersSdk = {
   stopOrders: {
     getStopOrders(request: GetStopOrdersRequest): Promise<GetStopOrdersResponse>;
   };
-  close(): void;
 };
 
 type StopOrdersOptions = InferOptions<typeof stopOrdersOptionsSchema>;
@@ -43,7 +42,7 @@ const stopOrdersOptionsSchema = withSdkOptions({
   }
 });
 
-export const stopOrdersCommand = sdkCommand<StopOrdersSdk>().define(
+export const stopOrdersCommand = defineSdkCommand(
   {
     path: ['stop-order', 'list'],
     options: stopOrdersOptionsSchema,
@@ -51,12 +50,10 @@ export const stopOrdersCommand = sdkCommand<StopOrdersSdk>().define(
       return createStopOrdersRequest(options);
     }
   },
-  {
-    async handle({ context: sdk, payload: request, options: { format } }) {
-      const response = await sdk.stopOrders.getStopOrders(request);
+  async (sdk: StopOrdersSdk, request, { format }) => {
+    const response = await sdk.stopOrders.getStopOrders(request);
 
-      return formatStopOrders(response, format);
-    }
+    return formatStopOrders(response, format);
   }
 );
 

@@ -14,7 +14,7 @@ import type {
   OpenSandboxAccountRequest,
   OpenSandboxAccountResponse
 } from '../../../generated/sandbox';
-import { sdkCommand } from '../../cli/contract';
+import { defineSdkCommand } from '../../cli/contract';
 import { withSdkOptions } from '../../args/command-options';
 import {
   assertSideEffectConfirmed,
@@ -26,10 +26,9 @@ type SandboxOpenAccountSdk = {
   sandbox: {
     openSandboxAccount(request: OpenSandboxAccountRequest): Promise<OpenSandboxAccountResponse>;
   };
-  close(): void;
 };
 
-export const sandboxOpenAccountCommand = sdkCommand<SandboxOpenAccountSdk>().define(
+export const sandboxOpenAccountCommand = defineSdkCommand(
   {
     path: ['sandbox', 'account', 'open'],
     options: withSdkOptions({
@@ -46,11 +45,9 @@ export const sandboxOpenAccountCommand = sdkCommand<SandboxOpenAccountSdk>().def
       return {};
     }
   },
-  {
-    async handle({ context: sdk, payload: request, options: { format } }) {
-      const response = await sdk.sandbox.openSandboxAccount(request);
+  async (sdk: SandboxOpenAccountSdk, request, { format }) => {
+    const response = await sdk.sandbox.openSandboxAccount(request);
 
-      return formatOpenSandboxAccount(response, format);
-    }
+    return formatOpenSandboxAccount(response, format);
   }
 );

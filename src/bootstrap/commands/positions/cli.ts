@@ -11,7 +11,7 @@
  */
 
 import type { PositionsRequest, PositionsResponse } from '../../../generated/operations';
-import { sdkCommand } from '../../cli/contract';
+import { defineSdkCommand } from '../../cli/contract';
 import { withSdkOptions } from '../../args/command-options';
 import { formatPositions, positionsFormats } from './reporter';
 import { createPositionsRequest } from './request.mapper';
@@ -20,10 +20,9 @@ type PositionsSdk = {
   operations: {
     getPositions(request: PositionsRequest): Promise<PositionsResponse>;
   };
-  close(): void;
 };
 
-export const positionsCommand = sdkCommand<PositionsSdk>().define(
+export const positionsCommand = defineSdkCommand(
   {
     path: ['operation', 'positions'],
     options: withSdkOptions({
@@ -41,11 +40,9 @@ export const positionsCommand = sdkCommand<PositionsSdk>().define(
       return createPositionsRequest(options);
     }
   },
-  {
-    async handle({ context: sdk, payload: request, options: { format } }) {
-      const response = await sdk.operations.getPositions(request);
+  async (sdk: PositionsSdk, request, { format }) => {
+    const response = await sdk.operations.getPositions(request);
 
-      return formatPositions(response, format);
-    }
+    return formatPositions(response, format);
   }
 );

@@ -11,7 +11,7 @@
  */
 
 import type { BondsResponse, InstrumentsRequest } from '../../../generated/instruments';
-import { sdkCommand } from '../../cli/contract';
+import { defineSdkCommand } from '../../cli/contract';
 import { withSdkOptions } from '../../args/command-options';
 import {
   createInstrumentsRequestFromOptions,
@@ -23,10 +23,9 @@ type BondsSdk = {
   instruments: {
     bonds(request: InstrumentsRequest): Promise<BondsResponse>;
   };
-  close(): void;
 };
 
-export const bondsCommand = sdkCommand<BondsSdk>().define(
+export const bondsCommand = defineSdkCommand(
   {
     path: ['instrument', 'bond', 'list'],
     options: withSdkOptions({
@@ -41,11 +40,9 @@ export const bondsCommand = sdkCommand<BondsSdk>().define(
       return createInstrumentsRequestFromOptions(options);
     }
   },
-  {
-    async handle({ context: sdk, payload: request, options: { format } }) {
-      const response = await sdk.instruments.bonds(request);
+  async (sdk: BondsSdk, request, { format }) => {
+    const response = await sdk.instruments.bonds(request);
 
-      return formatBonds(response.instruments, format);
-    }
+    return formatBonds(response.instruments, format);
   }
 );

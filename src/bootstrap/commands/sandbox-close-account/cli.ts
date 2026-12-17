@@ -15,7 +15,7 @@ import type {
   CloseSandboxAccountResponse
 } from '../../../generated/sandbox';
 import type { InferOptions } from 'icore';
-import { sdkCommand } from '../../cli/contract';
+import { defineSdkCommand } from '../../cli/contract';
 import type { CommandRequestOptions } from '../../args/command-options';
 import { withSdkOptions } from '../../args/command-options';
 import {
@@ -28,7 +28,6 @@ type SandboxCloseAccountSdk = {
   sandbox: {
     closeSandboxAccount(request: CloseSandboxAccountRequest): Promise<CloseSandboxAccountResponse>;
   };
-  close(): void;
 };
 
 type SandboxCloseAccountOptions = InferOptions<typeof sandboxCloseAccountOptionsSchema>;
@@ -50,7 +49,7 @@ const sandboxCloseAccountOptionsSchema = withSdkOptions({
   }
 });
 
-export const sandboxCloseAccountCommand = sdkCommand<SandboxCloseAccountSdk>().define(
+export const sandboxCloseAccountCommand = defineSdkCommand(
   {
     path: ['sandbox', 'account', 'close'],
     options: sandboxCloseAccountOptionsSchema,
@@ -60,12 +59,10 @@ export const sandboxCloseAccountCommand = sdkCommand<SandboxCloseAccountSdk>().d
       return createSandboxCloseAccountRequest(options);
     }
   },
-  {
-    async handle({ context: sdk, payload: request, options: { format } }) {
-      await sdk.sandbox.closeSandboxAccount(request);
+  async (sdk: SandboxCloseAccountSdk, request, { format }) => {
+    await sdk.sandbox.closeSandboxAccount(request);
 
-      return formatCloseSandboxAccount(request.accountId, format);
-    }
+    return formatCloseSandboxAccount(request.accountId, format);
   }
 );
 

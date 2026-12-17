@@ -15,7 +15,7 @@ import {
   type GetTradingStatusResponse
 } from '../../../generated/marketdata';
 import type { InferOptions } from 'icore';
-import { sdkCommand } from '../../cli/contract';
+import { defineSdkCommand } from '../../cli/contract';
 import type { CommandRequestOptions } from '../../args/command-options';
 import { withSdkOptions } from '../../args/command-options';
 import { formatTradingStatus, tradingStatusFormats } from './reporter';
@@ -24,7 +24,6 @@ type TradingStatusSdk = {
   marketData: {
     getTradingStatus(request: GetTradingStatusRequest): Promise<GetTradingStatusResponse>;
   };
-  close(): void;
 };
 
 type TradingStatusOptions = InferOptions<typeof tradingStatusOptionsSchema>;
@@ -42,7 +41,7 @@ const tradingStatusOptionsSchema = withSdkOptions({
   }
 });
 
-export const tradingStatusCommand = sdkCommand<TradingStatusSdk>().define(
+export const tradingStatusCommand = defineSdkCommand(
   {
     path: ['market', 'status'],
     options: tradingStatusOptionsSchema,
@@ -50,12 +49,10 @@ export const tradingStatusCommand = sdkCommand<TradingStatusSdk>().define(
       return createTradingStatusRequest(options);
     }
   },
-  {
-    async handle({ context: sdk, payload: request, options: { format } }) {
-      const response = await sdk.marketData.getTradingStatus(request);
+  async (sdk: TradingStatusSdk, request, { format }) => {
+    const response = await sdk.marketData.getTradingStatus(request);
 
-      return formatTradingStatus(response, format);
-    }
+    return formatTradingStatus(response, format);
   }
 );
 

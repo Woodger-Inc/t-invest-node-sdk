@@ -12,7 +12,7 @@
 
 import type { BrokerReportRequest, BrokerReportResponse } from '../../../generated/operations';
 import { CliUsageError, type InferOptions } from 'icore';
-import { sdkCommand } from '../../cli/contract';
+import { defineSdkCommand } from '../../cli/contract';
 import type { CommandRequestOptions } from '../../args/command-options';
 import {
   parseOptionalNonNegativeInt32Option,
@@ -26,7 +26,6 @@ type BrokerReportSdk = {
   operations: {
     getBrokerReport(request: BrokerReportRequest): Promise<BrokerReportResponse>;
   };
-  close(): void;
 };
 
 type BrokerReportOptions = InferOptions<typeof brokerReportOptionsSchema>;
@@ -109,7 +108,7 @@ export function createBrokerReportRequest(
   };
 }
 
-export const brokerReportCommand = sdkCommand<BrokerReportSdk>().define(
+export const brokerReportCommand = defineSdkCommand(
   {
     path: ['operation', 'broker-report'],
     options: brokerReportOptionsSchema,
@@ -117,11 +116,9 @@ export const brokerReportCommand = sdkCommand<BrokerReportSdk>().define(
       return createBrokerReportRequest(options);
     }
   },
-  {
-    async handle({ context: sdk, payload: request, options: { format } }) {
-      const response = await sdk.operations.getBrokerReport(request);
+  async (sdk: BrokerReportSdk, request, { format }) => {
+    const response = await sdk.operations.getBrokerReport(request);
 
-      return formatBrokerReport(response, format);
-    }
+    return formatBrokerReport(response, format);
   }
 );

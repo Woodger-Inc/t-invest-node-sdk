@@ -11,7 +11,7 @@
  */
 
 import type { CancelOrderRequest, CancelOrderResponse } from '../../../generated/orders';
-import { sdkCommand } from '../../cli/contract';
+import { defineSdkCommand } from '../../cli/contract';
 import { withSdkOptions } from '../../args/command-options';
 import {
   assertSideEffectConfirmed,
@@ -24,10 +24,9 @@ type CancelOrderSdk = {
   orders: {
     cancelOrder(request: CancelOrderRequest): Promise<CancelOrderResponse>;
   };
-  close(): void;
 };
 
-export const cancelOrderCommand = sdkCommand<CancelOrderSdk>().define(
+export const cancelOrderCommand = defineSdkCommand(
   {
     path: ['order', 'cancel'],
     options: withSdkOptions({
@@ -52,11 +51,9 @@ export const cancelOrderCommand = sdkCommand<CancelOrderSdk>().define(
       return createCancelOrderRequest(options);
     }
   },
-  {
-    async handle({ context: sdk, payload: request, options: { format } }) {
-      const response = await sdk.orders.cancelOrder(request);
+  async (sdk: CancelOrderSdk, request, { format }) => {
+    const response = await sdk.orders.cancelOrder(request);
 
-      return formatCancelOrder(response, format);
-    }
+    return formatCancelOrder(response, format);
   }
 );

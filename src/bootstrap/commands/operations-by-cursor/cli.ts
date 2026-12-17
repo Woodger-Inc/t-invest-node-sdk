@@ -14,7 +14,7 @@ import {
   type GetOperationsByCursorRequest,
   type GetOperationsByCursorResponse
 } from '../../../generated/operations';
-import { sdkCommand } from '../../cli/contract';
+import { defineSdkCommand } from '../../cli/contract';
 import { withSdkOptions } from '../../args/command-options';
 import { formatOperationsByCursor, operationsByCursorFormats } from './reporter';
 import { createOperationsByCursorRequest } from './request.mapper';
@@ -25,7 +25,6 @@ type OperationsByCursorSdk = {
       request: GetOperationsByCursorRequest
     ): Promise<GetOperationsByCursorResponse>;
   };
-  close(): void;
 };
 
 const operationStateNames = [
@@ -35,7 +34,7 @@ const operationStateNames = [
   'progress'
 ] as const;
 
-export const operationsByCursorCommand = sdkCommand<OperationsByCursorSdk>().define(
+export const operationsByCursorCommand = defineSdkCommand(
   {
     path: ['operation', 'page'],
     options: withSdkOptions({
@@ -88,11 +87,9 @@ export const operationsByCursorCommand = sdkCommand<OperationsByCursorSdk>().def
       return createOperationsByCursorRequest(options);
     }
   },
-  {
-    async handle({ context: sdk, payload: request, options: { format } }) {
-      const response = await sdk.operations.getOperationsByCursor(request);
+  async (sdk: OperationsByCursorSdk, request, { format }) => {
+    const response = await sdk.operations.getOperationsByCursor(request);
 
-      return formatOperationsByCursor(response, format);
-    }
+    return formatOperationsByCursor(response, format);
   }
 );

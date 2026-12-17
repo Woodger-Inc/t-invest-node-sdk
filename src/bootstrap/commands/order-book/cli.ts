@@ -12,7 +12,7 @@
 
 import { GetOrderBookRequest, type GetOrderBookResponse } from '../../../generated/marketdata';
 import type { InferOptions } from 'icore';
-import { sdkCommand } from '../../cli/contract';
+import { defineSdkCommand } from '../../cli/contract';
 import type { CommandRequestOptions } from '../../args/command-options';
 import { positiveInt32Option, withSdkOptions } from '../../args/command-options';
 import { formatOrderBook, orderBookFormats } from './reporter';
@@ -21,7 +21,6 @@ type OrderBookSdk = {
   marketData: {
     getOrderBook(request: GetOrderBookRequest): Promise<GetOrderBookResponse>;
   };
-  close(): void;
 };
 
 type OrderBookOptions = InferOptions<typeof orderBookOptionsSchema>;
@@ -43,7 +42,7 @@ const orderBookOptionsSchema = withSdkOptions({
   }
 });
 
-export const orderBookCommand = sdkCommand<OrderBookSdk>().define(
+export const orderBookCommand = defineSdkCommand(
   {
     path: ['market', 'order-book'],
     options: orderBookOptionsSchema,
@@ -51,12 +50,10 @@ export const orderBookCommand = sdkCommand<OrderBookSdk>().define(
       return createOrderBookRequest(options);
     }
   },
-  {
-    async handle({ context: sdk, payload: request, options: { format } }) {
-      const response = await sdk.marketData.getOrderBook(request);
+  async (sdk: OrderBookSdk, request, { format }) => {
+    const response = await sdk.marketData.getOrderBook(request);
 
-      return formatOrderBook(response, format);
-    }
+    return formatOrderBook(response, format);
   }
 );
 

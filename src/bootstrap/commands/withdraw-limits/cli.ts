@@ -11,7 +11,7 @@
  */
 
 import type { WithdrawLimitsRequest, WithdrawLimitsResponse } from '../../../generated/operations';
-import { sdkCommand } from '../../cli/contract';
+import { defineSdkCommand } from '../../cli/contract';
 import { withSdkOptions } from '../../args/command-options';
 import { formatWithdrawLimits, withdrawLimitsFormats } from './reporter';
 import { createWithdrawLimitsRequest } from './request.mapper';
@@ -20,10 +20,9 @@ type WithdrawLimitsSdk = {
   operations: {
     getWithdrawLimits(request: WithdrawLimitsRequest): Promise<WithdrawLimitsResponse>;
   };
-  close(): void;
 };
 
-export const withdrawLimitsCommand = sdkCommand<WithdrawLimitsSdk>().define(
+export const withdrawLimitsCommand = defineSdkCommand(
   {
     path: ['operation', 'withdraw-limits'],
     // icore проверяет опции команды вместе с общими настройками SDK.
@@ -42,11 +41,9 @@ export const withdrawLimitsCommand = sdkCommand<WithdrawLimitsSdk>().define(
       return createWithdrawLimitsRequest(options);
     }
   },
-  {
-    async handle({ context: sdk, payload: request, options: { format } }) {
-      const response = await sdk.operations.getWithdrawLimits(request);
+  async (sdk: WithdrawLimitsSdk, request, { format }) => {
+    const response = await sdk.operations.getWithdrawLimits(request);
 
-      return formatWithdrawLimits(response, format);
-    }
+    return formatWithdrawLimits(response, format);
   }
 );

@@ -12,7 +12,7 @@
 
 import { readFile } from 'node:fs/promises';
 import type { InferOptions, InferProvidedOptions } from 'icore';
-import { sdkCommand } from '../../cli/contract';
+import { defineSdkCommand } from '../../cli/contract';
 import { positiveSafeIntegerOption, withSdkOptions } from '../../args/command-options';
 import { parseStreamRunConfig, type StreamRunRuntime } from './config';
 import { streamRunFormats } from './reporter';
@@ -70,7 +70,7 @@ export function createStreamRunCommand(dependencies: StreamRunDependencies = {})
   const now = dependencies.now ?? (() => new Date());
   const elapsedNow = dependencies.elapsedNow ?? (() => performance.now());
 
-  return sdkCommand<StreamRunSdk>().define(
+  return defineSdkCommand(
     {
       path: ['stream', 'run'],
       options: streamRunOptionsSchema,
@@ -81,11 +81,8 @@ export function createStreamRunCommand(dependencies: StreamRunDependencies = {})
         return { config, runtime };
       }
     },
-    {
-      handle({ context: sdk, payload: { config, runtime } }) {
-        return runStreamRunSession(config, runtime, sdk, { now, elapsedNow });
-      }
-    }
+    (sdk: StreamRunSdk, { config, runtime }) =>
+      runStreamRunSession(config, runtime, sdk, { now, elapsedNow })
   );
 }
 

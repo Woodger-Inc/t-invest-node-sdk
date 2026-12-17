@@ -18,7 +18,6 @@ interface TestSdkOverrides {
   readonly portfolioStream?:
     StreamRunSdk['operationsStream']['portfolioStream'];
   readonly tradesStream?: StreamRunSdk['ordersStream']['tradesStream'];
-  readonly close?: () => void;
 }
 
 async function collectOutput(output: AsyncIterable<string>): Promise<string> {
@@ -93,10 +92,7 @@ function createTestSdk(overrides: TestSdkOverrides): StreamRunSdk {
     },
     ordersStream: {
       tradesStream: overrides.tradesStream ?? createUnusedStream('tradesStream')
-    },
-    close: overrides.close ?? (() => {
-      // Тестовый SDK не владеет ресурсами.
-    })
+    }
   };
 }
 
@@ -392,7 +388,7 @@ describe('runStreamRunSession', () => {
     }
   });
 
-  test('отменяет поток при ошибке итератора и оставляет закрытие SDK вызывающему коду', async () => {
+  test('отменяет поток при ошибке завершения итератора', async () => {
     const failure = new Error('iterator failed to close');
     const events: string[] = [];
     const iterator: AsyncIterator<TradesStreamResponse> = {
@@ -409,9 +405,6 @@ describe('runStreamRunSession', () => {
         options?.signal?.addEventListener('abort', () => events.push('abort'));
 
         return { [Symbol.asyncIterator]: () => iterator };
-      },
-      close() {
-        events.push('close');
       }
     });
     const config: StreamRunConfig = {

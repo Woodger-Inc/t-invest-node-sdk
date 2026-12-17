@@ -30,10 +30,7 @@ import {
 } from './request.mapper';
 import { formatStreamRunResponse, type StreamRunResponse } from './reporter';
 
-/**
- * Контракт SDK для потоковой сессии, включающий используемые потоки и закрытие
- * соединения.
- */
+/** Методы подписки, которые потоковая сессия вызывает через SDK. */
 export type StreamRunSdk = {
   marketdataStream: {
     marketDataStream(
@@ -61,7 +58,6 @@ export type StreamRunSdk = {
       options?: TInvestCallOptions
     ): AsyncIterable<TradesStreamResponse>;
   };
-  close(): void;
 };
 
 /** Календарное время для метки receivedAt у события потока. */

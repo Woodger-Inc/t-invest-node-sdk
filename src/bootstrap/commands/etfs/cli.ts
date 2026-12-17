@@ -11,7 +11,7 @@
  */
 
 import type { EtfsResponse, InstrumentsRequest } from '../../../generated/instruments';
-import { sdkCommand } from '../../cli/contract';
+import { defineSdkCommand } from '../../cli/contract';
 import { withSdkOptions } from '../../args/command-options';
 import {
   createInstrumentsRequestFromOptions,
@@ -23,10 +23,9 @@ type EtfsSdk = {
   instruments: {
     etfs(request: InstrumentsRequest): Promise<EtfsResponse>;
   };
-  close(): void;
 };
 
-export const etfsCommand = sdkCommand<EtfsSdk>().define(
+export const etfsCommand = defineSdkCommand(
   {
     path: ['instrument', 'etf', 'list'],
     options: withSdkOptions({
@@ -41,11 +40,9 @@ export const etfsCommand = sdkCommand<EtfsSdk>().define(
       return createInstrumentsRequestFromOptions(options);
     }
   },
-  {
-    async handle({ context: sdk, payload: request, options: { format } }) {
-      const response = await sdk.instruments.etfs(request);
+  async (sdk: EtfsSdk, request, { format }) => {
+    const response = await sdk.instruments.etfs(request);
 
-      return formatEtfs(response.instruments, format);
-    }
+    return formatEtfs(response.instruments, format);
   }
 );

@@ -11,7 +11,7 @@
  */
 
 import { type InstrumentRequest, type InstrumentResponse } from '../../../generated/instruments';
-import { sdkCommand } from '../../cli/contract';
+import { defineSdkCommand } from '../../cli/contract';
 import { withSdkOptions } from '../../args/command-options';
 import {
   createInstrumentLookupRequestFromOptions,
@@ -23,10 +23,9 @@ type InstrumentSdk = {
   instruments: {
     getInstrumentBy(request: InstrumentRequest): Promise<InstrumentResponse>;
   };
-  close(): void;
 };
 
-export const instrumentCommand = sdkCommand<InstrumentSdk>().define(
+export const instrumentCommand = defineSdkCommand(
   {
     path: ['instrument', 'show'],
     options: withSdkOptions({
@@ -41,11 +40,9 @@ export const instrumentCommand = sdkCommand<InstrumentSdk>().define(
       return createInstrumentLookupRequestFromOptions(options);
     }
   },
-  {
-    async handle({ context: sdk, payload: request, options: { format } }) {
-      const response = await sdk.instruments.getInstrumentBy(request);
+  async (sdk: InstrumentSdk, request, { format }) => {
+    const response = await sdk.instruments.getInstrumentBy(request);
 
-      return formatInstrument(response, format);
-    }
+    return formatInstrument(response, format);
   }
 );

@@ -11,31 +11,31 @@ import {
   type OptionsSchema,
   type TerminalCommandOutput
 } from 'icore';
-import type { TInvestOptions } from '../../application/dto/t-invest-options';
+import { createCliOptions } from '../cli/app';
 import { command } from '../cli/contract';
-import { openSdk } from './sdk-command-lifecycle';
+import type { SdkFactory } from './sdk-command-lifecycle';
 
 /** Позволяет проверить команду с её собственным набором методов SDK без подключения к API. */
-export function createCommandRunner<Sdk extends { close(): void }>(
+export function createCommandRunner<Sdk>(
   definition: DefinedCommand<
     OptionsSchema, Sdk | undefined, TerminalCommandOutput, CommandPath, 'sdk'
   >,
-  createSdk: (options: TInvestOptions) => Sdk
+  createSdk: SdkFactory<NoInfer<Sdk>>
 ) {
+  const commands = command.registry([definition]);
+
   return async (argv: readonly string[]): Promise<string> => {
     let stdout = '';
-    const app = createTerminalApp({
-      commands: command.registry([definition]),
-      output: createOutput({
-        stdout: {
-          write(chunk) {
-            stdout += chunk;
-          }
+    const output = createOutput({
+      stdout: {
+        write(chunk) {
+          stdout += chunk;
         }
-      }),
-      createContext({ options }, scope) {
-        return openSdk(options, scope, createSdk);
-      },
+      }
+    });
+    const app = createTerminalApp({
+      commands,
+      ...createCliOptions(output, createSdk),
       errorPolicy: {
         renderError(error) {
           throw error;

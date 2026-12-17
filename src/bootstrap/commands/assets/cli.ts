@@ -13,7 +13,7 @@
 import { InstrumentType } from '../../../generated/common';
 import type { AssetsRequest, AssetsResponse } from '../../../generated/instruments';
 import type { InferOptions } from 'icore';
-import { sdkCommand } from '../../cli/contract';
+import { defineSdkCommand } from '../../cli/contract';
 import type { CommandRequestOptions } from '../../args/command-options';
 import { withSdkOptions } from '../../args/command-options';
 import { assetsFormats, formatAssets } from './reporter';
@@ -22,7 +22,6 @@ type AssetsSdk = {
   instruments: {
     getAssets(request: AssetsRequest): Promise<AssetsResponse>;
   };
-  close(): void;
 };
 
 type AssetInstrumentTypeName = typeof assetInstrumentTypeNames[number];
@@ -59,7 +58,7 @@ const assetsOptionsSchema = withSdkOptions({
   }
 });
 
-export const assetsCommand = sdkCommand<AssetsSdk>().define(
+export const assetsCommand = defineSdkCommand(
   {
     path: ['instrument', 'asset', 'list'],
     options: assetsOptionsSchema,
@@ -67,12 +66,10 @@ export const assetsCommand = sdkCommand<AssetsSdk>().define(
       return createAssetsRequest(options);
     }
   },
-  {
-    async handle({ context: sdk, payload: request, options: { format } }) {
-      const response = await sdk.instruments.getAssets(request);
+  async (sdk: AssetsSdk, request, { format }) => {
+    const response = await sdk.instruments.getAssets(request);
 
-      return formatAssets(response.assets, format);
-    }
+    return formatAssets(response.assets, format);
   }
 );
 

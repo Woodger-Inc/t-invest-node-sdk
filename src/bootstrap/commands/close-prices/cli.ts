@@ -12,7 +12,7 @@
 
 import type { GetClosePricesRequest, GetClosePricesResponse } from '../../../generated/marketdata';
 import type { InferOptions } from 'icore';
-import { sdkCommand } from '../../cli/contract';
+import { defineSdkCommand } from '../../cli/contract';
 import type { CommandRequestOptions } from '../../args/command-options';
 import { parseCommaSeparatedStringListOption, withSdkOptions } from '../../args/command-options';
 import { closePricesFormats, formatClosePrices } from './reporter';
@@ -21,7 +21,6 @@ type ClosePricesSdk = {
   marketData: {
     getClosePrices(request: GetClosePricesRequest): Promise<GetClosePricesResponse>;
   };
-  close(): void;
 };
 
 type ClosePricesOptions = InferOptions<typeof closePricesOptionsSchema>;
@@ -39,7 +38,7 @@ const closePricesOptionsSchema = withSdkOptions({
   }
 });
 
-export const closePricesCommand = sdkCommand<ClosePricesSdk>().define(
+export const closePricesCommand = defineSdkCommand(
   {
     path: ['market', 'close-prices'],
     options: closePricesOptionsSchema,
@@ -47,12 +46,10 @@ export const closePricesCommand = sdkCommand<ClosePricesSdk>().define(
       return createClosePricesRequest(options);
     }
   },
-  {
-    async handle({ context: sdk, payload: request, options: { format } }) {
-      const response = await sdk.marketData.getClosePrices(request);
+  async (sdk: ClosePricesSdk, request, { format }) => {
+    const response = await sdk.marketData.getClosePrices(request);
 
-      return formatClosePrices(response.closePrices, format);
-    }
+    return formatClosePrices(response.closePrices, format);
   }
 );
 

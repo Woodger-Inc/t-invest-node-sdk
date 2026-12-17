@@ -11,7 +11,7 @@
  */
 
 import { type PostOrderRequest, type PostOrderResponse } from '../../../generated/orders';
-import { sdkCommand } from '../../cli/contract';
+import { defineSdkCommand } from '../../cli/contract';
 import { positiveSafeIntegerOption, withSdkOptions } from '../../args/command-options';
 import {
   assertSideEffectConfirmed,
@@ -24,13 +24,12 @@ type PostOrderSdk = {
   orders: {
     postOrder(request: PostOrderRequest): Promise<PostOrderResponse>;
   };
-  close(): void;
 };
 
 const postOrderDirectionNames = ['buy', 'sell'] as const;
 const postOrderTypeNames = ['limit', 'market', 'bestprice'] as const;
 
-export const postOrderCommand = sdkCommand<PostOrderSdk>().define(
+export const postOrderCommand = defineSdkCommand(
   {
     path: ['order', 'place'],
     options: withSdkOptions({
@@ -76,11 +75,9 @@ export const postOrderCommand = sdkCommand<PostOrderSdk>().define(
       return createPostOrderRequest(options);
     }
   },
-  {
-    async handle({ context: sdk, payload: request, options: { format } }) {
-      const response = await sdk.orders.postOrder(request);
+  async (sdk: PostOrderSdk, request, { format }) => {
+    const response = await sdk.orders.postOrder(request);
 
-      return formatPostOrder(response, format);
-    }
+    return formatPostOrder(response, format);
   }
 );

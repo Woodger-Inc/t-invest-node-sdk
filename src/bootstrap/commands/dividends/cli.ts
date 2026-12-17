@@ -12,7 +12,7 @@
 
 import { GetDividendsRequest, type GetDividendsResponse } from '../../../generated/instruments';
 import { CliUsageError, type InferOptions } from 'icore';
-import { sdkCommand } from '../../cli/contract';
+import { defineSdkCommand } from '../../cli/contract';
 import type { CommandRequestOptions } from '../../args/command-options';
 import { parseDateTimeOption, withSdkOptions } from '../../args/command-options';
 import {
@@ -25,7 +25,6 @@ type DividendsSdk = {
   instruments: {
     getDividends(request: GetDividendsRequest): Promise<GetDividendsResponse>;
   };
-  close(): void;
 };
 
 type DividendsOptions = InferOptions<typeof dividendsOptionsSchema>;
@@ -51,7 +50,7 @@ const dividendsOptionsSchema = withSdkOptions({
   }
 });
 
-export const dividendsCommand = sdkCommand<DividendsSdk>().define(
+export const dividendsCommand = defineSdkCommand(
   {
     path: ['instrument', 'dividends'],
     options: dividendsOptionsSchema,
@@ -59,12 +58,10 @@ export const dividendsCommand = sdkCommand<DividendsSdk>().define(
       return createDividendsRequest(options);
     }
   },
-  {
-    async handle({ context: sdk, payload: request, options: { format } }) {
-      const response = await sdk.instruments.getDividends(request);
+  async (sdk: DividendsSdk, request, { format }) => {
+    const response = await sdk.instruments.getDividends(request);
 
-      return formatDividends(response.dividends, format);
-    }
+    return formatDividends(response.dividends, format);
   }
 );
 

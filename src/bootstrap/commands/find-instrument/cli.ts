@@ -13,7 +13,7 @@
 import { InstrumentType } from '../../../generated/common';
 import type { FindInstrumentRequest, FindInstrumentResponse } from '../../../generated/instruments';
 import type { InferOptions } from 'icore';
-import { sdkCommand } from '../../cli/contract';
+import { defineSdkCommand } from '../../cli/contract';
 import type { CommandRequestOptions } from '../../args/command-options';
 import { withSdkOptions } from '../../args/command-options';
 import { findInstrumentFormats, formatFindInstrument } from './reporter';
@@ -22,7 +22,6 @@ type FindInstrumentSdk = {
   instruments: {
     findInstrument(request: FindInstrumentRequest): Promise<FindInstrumentResponse>;
   };
-  close(): void;
 };
 
 type InstrumentKindName = typeof findInstrumentKindNames[number];
@@ -70,7 +69,7 @@ const findInstrumentOptionsSchema = withSdkOptions({
   }
 });
 
-export const findInstrumentCommand = sdkCommand<FindInstrumentSdk>().define(
+export const findInstrumentCommand = defineSdkCommand(
   {
     path: ['instrument', 'search'],
     options: findInstrumentOptionsSchema,
@@ -78,12 +77,10 @@ export const findInstrumentCommand = sdkCommand<FindInstrumentSdk>().define(
       return createFindInstrumentRequest(options);
     }
   },
-  {
-    async handle({ context: sdk, payload: request, options: { format } }) {
-      const response = await sdk.instruments.findInstrument(request);
+  async (sdk: FindInstrumentSdk, request, { format }) => {
+    const response = await sdk.instruments.findInstrument(request);
 
-      return formatFindInstrument(response.instruments, format);
-    }
+    return formatFindInstrument(response.instruments, format);
   }
 );
 

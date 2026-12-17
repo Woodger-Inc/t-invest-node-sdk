@@ -12,7 +12,7 @@
 
 import { GetBondCouponsRequest, type GetBondCouponsResponse } from '../../../generated/instruments';
 import { CliUsageError, type InferOptions } from 'icore';
-import { sdkCommand } from '../../cli/contract';
+import { defineSdkCommand } from '../../cli/contract';
 import type { CommandRequestOptions } from '../../args/command-options';
 import { parseDateTimeOption, withSdkOptions } from '../../args/command-options';
 import {
@@ -25,7 +25,6 @@ type BondCouponsSdk = {
   instruments: {
     getBondCoupons(request: GetBondCouponsRequest): Promise<GetBondCouponsResponse>;
   };
-  close(): void;
 };
 
 type BondCouponsOptions = InferOptions<typeof bondCouponsOptionsSchema>;
@@ -51,7 +50,7 @@ const bondCouponsOptionsSchema = withSdkOptions({
   }
 });
 
-export const bondCouponsCommand = sdkCommand<BondCouponsSdk>().define(
+export const bondCouponsCommand = defineSdkCommand(
   {
     path: ['instrument', 'bond', 'coupons'],
     options: bondCouponsOptionsSchema,
@@ -59,12 +58,10 @@ export const bondCouponsCommand = sdkCommand<BondCouponsSdk>().define(
       return createBondCouponsRequest(options);
     }
   },
-  {
-    async handle({ context: sdk, payload: request, options: { format } }) {
-      const response = await sdk.instruments.getBondCoupons(request);
+  async (sdk: BondCouponsSdk, request, { format }) => {
+    const response = await sdk.instruments.getBondCoupons(request);
 
-      return formatBondCoupons(response.events, format);
-    }
+    return formatBondCoupons(response.events, format);
   }
 );
 

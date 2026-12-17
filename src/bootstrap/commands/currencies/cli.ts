@@ -11,7 +11,7 @@
  */
 
 import { type CurrenciesResponse, type InstrumentsRequest } from '../../../generated/instruments';
-import { sdkCommand } from '../../cli/contract';
+import { defineSdkCommand } from '../../cli/contract';
 import { withSdkOptions } from '../../args/command-options';
 import {
   createInstrumentsRequestFromOptions,
@@ -23,10 +23,9 @@ type CurrenciesSdk = {
   instruments: {
     currencies(request: InstrumentsRequest): Promise<CurrenciesResponse>;
   };
-  close(): void;
 };
 
-export const currenciesCommand = sdkCommand<CurrenciesSdk>().define(
+export const currenciesCommand = defineSdkCommand(
   {
     path: ['instrument', 'currency', 'list'],
     options: withSdkOptions({
@@ -41,11 +40,9 @@ export const currenciesCommand = sdkCommand<CurrenciesSdk>().define(
       return createInstrumentsRequestFromOptions(options);
     }
   },
-  {
-    async handle({ context: sdk, payload: request, options: { format } }) {
-      const response = await sdk.instruments.currencies(request);
+  async (sdk: CurrenciesSdk, request, { format }) => {
+    const response = await sdk.instruments.currencies(request);
 
-      return formatCurrencies(response.instruments, format);
-    }
+    return formatCurrencies(response.instruments, format);
   }
 );

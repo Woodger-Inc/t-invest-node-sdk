@@ -16,7 +16,7 @@ import {
   type GetCandlesResponse
 } from '../../../generated/marketdata';
 import { CliUsageError, type InferOptions } from 'icore';
-import { sdkCommand } from '../../cli/contract';
+import { defineSdkCommand } from '../../cli/contract';
 import type { CommandRequestOptions } from '../../args/command-options';
 import { parseDateTimeOption, withSdkOptions } from '../../args/command-options';
 import { candlesFormats, formatCandles } from './reporter';
@@ -25,7 +25,6 @@ type CandlesSdk = {
   marketData: {
     getCandles(request: GetCandlesRequest): Promise<GetCandlesResponse>;
   };
-  close(): void;
 };
 
 type CandleIntervalName = keyof typeof candleIntervals;
@@ -85,7 +84,7 @@ const candlesOptionsSchema = withSdkOptions({
   }
 });
 
-export const candlesCommand = sdkCommand<CandlesSdk>().define(
+export const candlesCommand = defineSdkCommand(
   {
     path: ['market', 'candles'],
     options: candlesOptionsSchema,
@@ -93,12 +92,10 @@ export const candlesCommand = sdkCommand<CandlesSdk>().define(
       return createCandlesRequest(options);
     }
   },
-  {
-    async handle({ context: sdk, payload: request, options: { format } }) {
-      const response = await sdk.marketData.getCandles(request);
+  async (sdk: CandlesSdk, request, { format }) => {
+    const response = await sdk.marketData.getCandles(request);
 
-      return formatCandles(response.candles, format);
-    }
+    return formatCandles(response.candles, format);
   }
 );
 

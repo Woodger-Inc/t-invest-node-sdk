@@ -2,7 +2,7 @@ import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
 import { createOutput, createTerminalApp } from 'icore';
 import { command as cli } from '../../cli/contract';
-import { openSdk } from '../sdk-command-lifecycle';
+import { createCliOptions } from '../../cli/app';
 import { createCommandRunner } from '../command.test.runner';
 import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import {
@@ -136,42 +136,40 @@ describe('createStreamRunCommand', () => {
         accounts: ['account-id']
       })
     });
+    const output = createOutput({
+      stdout: {
+        write() {
+          throw new Error('stdout failed');
+        }
+      },
+      stderr: {
+        write(chunk) {
+          events.push(chunk.trim());
+        }
+      }
+    });
     const app = createTerminalApp({
       commands: cli.registry([command]),
-      createContext({ options }, scope) {
-        return openSdk<StreamRunSdk>(options, scope, () => ({
-          marketdataStream: {
-            marketDataStream: createUnusedStream('marketDataStream'),
-            marketDataServerSideStream: createUnusedStream('marketDataServerSideStream')
-          },
-          operationsStream: {
-            portfolioStream(_request, call) {
-              call?.signal?.addEventListener('abort', () => events.push('abort'));
-
-              return responses({
-                portfolio: { accountId: 'account-id' }
-              } as PortfolioStreamResponse);
-            },
-            positionsStream: createUnusedStream('positionsStream')
-          },
-          ordersStream: { tradesStream: createUnusedStream('tradesStream') },
-          close() {
-            events.push('close');
-          }
-        }));
-      },
-      output: createOutput({
-        stdout: {
-          write() {
-            throw new Error('stdout failed');
-          }
+      ...createCliOptions<StreamRunSdk>(output, () => ({
+        marketdataStream: {
+          marketDataStream: createUnusedStream('marketDataStream'),
+          marketDataServerSideStream: createUnusedStream('marketDataServerSideStream')
         },
-        stderr: {
-          write(chunk) {
-            events.push(chunk.trim());
-          }
+        operationsStream: {
+          portfolioStream(_request, call) {
+            call?.signal?.addEventListener('abort', () => events.push('abort'));
+
+            return responses({
+              portfolio: { accountId: 'account-id' }
+            } as PortfolioStreamResponse);
+          },
+          positionsStream: createUnusedStream('positionsStream')
+        },
+        ordersStream: { tradesStream: createUnusedStream('tradesStream') },
+        close() {
+          events.push('close');
         }
-      })
+      }))
     });
 
     const code = await app.run([
