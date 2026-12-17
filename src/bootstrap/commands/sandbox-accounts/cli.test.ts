@@ -67,7 +67,15 @@ describe('createSandboxAccountsCommand', () => {
     });
     assert.deepEqual(receivedRequest, {});
     assert.equal(closeCalls, 1);
-    assert.equal(JSON.parse(output)[0].id, 'sandbox-account-id');
+
+    const rows: unknown = JSON.parse(output);
+
+    assert.ok(Array.isArray(rows));
+
+    const row: unknown = rows[0];
+
+    assert.ok(typeof row === 'object' && row !== null && 'id' in row);
+    assert.equal(row.id, 'sandbox-account-id');
   });
 
   test('closes sdk when getSandboxAccounts rejects', async () => {

@@ -97,10 +97,15 @@ describe('trading-statuses/cli', () => {
         'instrument-uid'
       ]);
       assert.equal(closeCalls, 1);
-      assert.equal(
-        JSON.parse(output)[0].tradingStatus,
-        'SECURITY_TRADING_STATUS_NORMAL_TRADING'
-      );
+
+      const rows: unknown = JSON.parse(output);
+
+      assert.ok(Array.isArray(rows));
+
+      const row: unknown = rows[0];
+
+      assert.ok(typeof row === 'object' && row !== null && 'tradingStatus' in row);
+      assert.equal(row.tradingStatus, 'SECURITY_TRADING_STATUS_NORMAL_TRADING');
     });
   });
 });

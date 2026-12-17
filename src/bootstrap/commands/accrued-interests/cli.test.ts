@@ -123,7 +123,15 @@ describe('accrued-interests/cli', () => {
         to: new Date('2026-01-31T00:00:00Z')
       });
       assert.equal(closeCalls, 1);
-      assert.equal(JSON.parse(output)[0].value, '10.25');
+
+      const rows: unknown = JSON.parse(output);
+
+      assert.ok(Array.isArray(rows));
+
+      const row: unknown = rows[0];
+
+      assert.ok(typeof row === 'object' && row !== null && 'value' in row);
+      assert.equal(row.value, '10.25');
     });
   });
 });

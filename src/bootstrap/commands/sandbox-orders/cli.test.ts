@@ -93,6 +93,14 @@ describe('createSandboxOrdersCommand', () => {
     });
     assert.equal(receivedRequest?.accountId, 'sandbox-account-id');
     assert.equal(closeCalls, 1);
-    assert.equal(JSON.parse(output)[0].orderId, 'sandbox-order-id');
+
+    const rows: unknown = JSON.parse(output);
+
+    assert.ok(Array.isArray(rows));
+
+    const row: unknown = rows[0];
+
+    assert.ok(typeof row === 'object' && row !== null && 'orderId' in row);
+    assert.equal(row.orderId, 'sandbox-order-id');
   });
 });

@@ -124,7 +124,15 @@ describe('dividends/cli', () => {
         to: new Date('2026-01-31T00:00:00Z')
       });
       assert.equal(closeCalls, 1);
-      assert.deepEqual(JSON.parse(output)[0].dividendNet, {
+
+      const rows: unknown = JSON.parse(output);
+
+      assert.ok(Array.isArray(rows));
+
+      const row: unknown = rows[0];
+
+      assert.ok(typeof row === 'object' && row !== null && 'dividendNet' in row);
+      assert.deepEqual(row.dividendNet, {
         currency: 'rub',
         amount: '12.5'
       });

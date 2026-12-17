@@ -132,7 +132,15 @@ describe('find-instrument/cli', () => {
         apiTradeAvailableFlag: true
       });
       assert.equal(closeCalls, 1);
-      assert.equal(JSON.parse(output)[0].ticker, 'TCSG');
+
+      const rows: unknown = JSON.parse(output);
+
+      assert.ok(Array.isArray(rows));
+
+      const row: unknown = rows[0];
+
+      assert.ok(typeof row === 'object' && row !== null && 'ticker' in row);
+      assert.equal(row.ticker, 'TCSG');
     });
   });
 });

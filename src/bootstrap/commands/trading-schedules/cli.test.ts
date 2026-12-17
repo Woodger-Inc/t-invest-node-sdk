@@ -129,7 +129,15 @@ describe('trading-schedules/cli', () => {
         to: new Date('2026-01-31T00:00:00Z')
       });
       assert.equal(closeCalls, 1);
-      assert.equal(JSON.parse(output)[0].exchange, 'MOEX');
+
+      const rows: unknown = JSON.parse(output);
+
+      assert.ok(Array.isArray(rows));
+
+      const row: unknown = rows[0];
+
+      assert.ok(typeof row === 'object' && row !== null && 'exchange' in row);
+      assert.equal(row.exchange, 'MOEX');
     });
   });
 });

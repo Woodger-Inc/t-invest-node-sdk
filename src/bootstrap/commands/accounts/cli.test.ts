@@ -60,7 +60,15 @@ describe('createAccountsCommand', () => {
     });
     assert.equal(getAccountsCalls, 1);
     assert.equal(closeCalls, 1);
-    assert.equal(JSON.parse(output)[0].id, 'account-id');
+
+    const rows: unknown = JSON.parse(output);
+
+    assert.ok(Array.isArray(rows));
+
+    const row: unknown = rows[0];
+
+    assert.ok(typeof row === 'object' && row !== null && 'id' in row);
+    assert.equal(row.id, 'account-id');
   });
 
   test('closes sdk when getAccounts rejects', async () => {

@@ -98,6 +98,14 @@ describe('createOperationsCommand', () => {
       OperationState.OPERATION_STATE_EXECUTED
     );
     assert.equal(closeCalls, 1);
-    assert.equal(JSON.parse(output)[0].id, 'operation-id');
+
+    const rows: unknown = JSON.parse(output);
+
+    assert.ok(Array.isArray(rows));
+
+    const row: unknown = rows[0];
+
+    assert.ok(typeof row === 'object' && row !== null && 'id' in row);
+    assert.equal(row.id, 'operation-id');
   });
 });

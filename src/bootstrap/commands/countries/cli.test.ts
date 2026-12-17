@@ -63,6 +63,14 @@ describe('createCountriesCommand', () => {
     assert.equal(getCountriesCalls, 1);
     assert.deepEqual(receivedRequest, {});
     assert.equal(closeCalls, 1);
-    assert.equal(JSON.parse(output)[0].alfaTwo, 'RU');
+
+    const rows: unknown = JSON.parse(output);
+
+    assert.ok(Array.isArray(rows));
+
+    const row: unknown = rows[0];
+
+    assert.ok(typeof row === 'object' && row !== null && 'alfaTwo' in row);
+    assert.equal(row.alfaTwo, 'RU');
   });
 });

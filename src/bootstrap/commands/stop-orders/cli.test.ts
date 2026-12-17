@@ -108,7 +108,15 @@ describe('stop-orders/cli', () => {
         to: undefined
       });
       assert.equal(closeCalls, 1);
-      assert.equal(JSON.parse(output)[0].stopOrderId, 'stop-order-id');
+
+      const rows: unknown = JSON.parse(output);
+
+      assert.ok(Array.isArray(rows));
+
+      const row: unknown = rows[0];
+
+      assert.ok(typeof row === 'object' && row !== null && 'stopOrderId' in row);
+      assert.equal(row.stopOrderId, 'stop-order-id');
     });
   });
 });

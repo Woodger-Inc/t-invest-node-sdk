@@ -69,7 +69,14 @@ describe('accounts/reporter', () => {
           'json'
         );
 
-        assert.equal(JSON.parse(output)[0].type, expected);
+        const rows: unknown = JSON.parse(output);
+
+        assert.ok(Array.isArray(rows));
+
+        const row: unknown = rows[0];
+
+        assert.ok(typeof row === 'object' && row !== null && 'type' in row);
+        assert.equal(row.type, expected);
       });
     }
   });

@@ -29,7 +29,9 @@ describe('defaultConfig', () => {
     };
 
     for (const [path, limit] of Object.entries(expectedLimits)) {
-      assert.equal(resolver.resolve(path)?.maxRequests, limit);
+      const quota = resolveRequiredQuota(resolver, path);
+
+      assert.equal(quota.maxRequests, limit, path);
     }
   });
 
@@ -55,7 +57,9 @@ describe('defaultConfig', () => {
     };
 
     for (const [path, limit] of Object.entries(expectedLimits)) {
-      assert.equal(resolver.resolve(path)?.maxRequests, limit);
+      const quota = resolveRequiredQuota(resolver, path);
+
+      assert.equal(quota.maxRequests, limit, path);
     }
   });
 
@@ -77,15 +81,17 @@ describe('defaultConfig', () => {
     };
 
     for (const [path, limit] of Object.entries(expectedLimits)) {
-      assert.equal(resolver.resolve(path)?.maxRequests, limit);
+      const quota = resolveRequiredQuota(resolver, path);
+
+      assert.equal(quota.maxRequests, limit, path);
     }
 
-    assert.equal(
-      resolver.resolve(
-        '/tinkoff.public.invest.api.contract.v1.OrdersService/PostOrder'
-      )?.windowMs,
-      1_000
+    const postOrder = resolveRequiredQuota(
+      resolver,
+      '/tinkoff.public.invest.api.contract.v1.OrdersService/PostOrder'
     );
+
+    assert.equal(postOrder.windowMs, 1_000);
   });
 });
 
@@ -195,18 +201,17 @@ describe('resolveUnaryLimitConfig', () => {
     const config = resolveUnaryLimitConfig(overrides);
     const resolver = new UnaryLimitResolver(config.limits, config.buckets);
 
-    assert.equal(
-      resolver.resolve(
-        '/tinkoff.public.invest.api.contract.v1.OrdersService/PostOrder'
-      )?.maxRequests,
-      300
+    const postOrder = resolveRequiredQuota(
+      resolver,
+      '/tinkoff.public.invest.api.contract.v1.OrdersService/PostOrder'
     );
-    assert.equal(
-      resolver.resolve(
-        '/tinkoff.public.invest.api.contract.v1.OrdersService/GetOrderState'
-      )?.maxRequests,
-      100
+    const getOrderState = resolveRequiredQuota(
+      resolver,
+      '/tinkoff.public.invest.api.contract.v1.OrdersService/GetOrderState'
     );
+
+    assert.equal(postOrder.maxRequests, 300);
+    assert.equal(getOrderState.maxRequests, 100);
   });
 
   test(
@@ -222,12 +227,12 @@ describe('resolveUnaryLimitConfig', () => {
       const config = resolveUnaryLimitConfig(overrides);
       const resolver = new UnaryLimitResolver(config.limits, config.buckets);
 
-      assert.equal(
-        resolver.resolve(
-          '/tinkoff.public.invest.api.contract.v1.MarketDataService/GetOrderBook'
-        )?.maxRequests,
-        300
+      const orderBook = resolveRequiredQuota(
+        resolver,
+        '/tinkoff.public.invest.api.contract.v1.MarketDataService/GetOrderBook'
       );
+
+      assert.equal(orderBook.maxRequests, 300);
     }
   );
 

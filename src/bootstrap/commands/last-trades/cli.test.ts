@@ -119,7 +119,15 @@ describe('last-trades/cli', () => {
         '2026-06-19T11:00:00.000Z'
       );
       assert.equal(closeCalls, 1);
-      assert.equal(JSON.parse(output)[0].figi, 'BBG00QPYJ5H0');
+
+      const rows: unknown = JSON.parse(output);
+
+      assert.ok(Array.isArray(rows));
+
+      const row: unknown = rows[0];
+
+      assert.ok(typeof row === 'object' && row !== null && 'figi' in row);
+      assert.equal(row.figi, 'BBG00QPYJ5H0');
     });
   });
 });

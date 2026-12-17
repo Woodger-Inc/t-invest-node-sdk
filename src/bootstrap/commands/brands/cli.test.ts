@@ -70,6 +70,14 @@ describe('createBrandsCommand', () => {
     assert.equal(getBrandsCalls, 1);
     assert.deepEqual(receivedRequest, { paging: undefined });
     assert.equal(closeCalls, 1);
-    assert.equal(JSON.parse(output)[0].uid, 'brand-uid');
+
+    const rows: unknown = JSON.parse(output);
+
+    assert.ok(Array.isArray(rows));
+
+    const row: unknown = rows[0];
+
+    assert.ok(typeof row === 'object' && row !== null && 'uid' in row);
+    assert.equal(row.uid, 'brand-uid');
   });
 });

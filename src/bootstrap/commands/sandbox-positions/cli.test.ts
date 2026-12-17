@@ -68,6 +68,10 @@ describe('createSandboxPositionsCommand', () => {
     });
     assert.equal(receivedRequest?.accountId, 'sandbox-account-id');
     assert.equal(closeCalls, 1);
-    assert.equal(JSON.parse(output).money[0].amount, '100');
+
+    const report: unknown = JSON.parse(output);
+
+    assert.ok(typeof report === 'object' && report !== null && 'money' in report);
+    assert.deepEqual(report.money, [{ currency: 'rub', amount: '100' }]);
   });
 });
