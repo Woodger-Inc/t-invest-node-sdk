@@ -555,13 +555,13 @@ export function commandPathToName(path: readonly string[]): string {
 }
 
 export function commandNameToPath(name: string): CliCommandPath {
-  const path = name.split(' ');
+  const [head, ...tail] = name.split(' ');
 
-  if (path[0] === undefined || path[0] === '') {
+  if (head === undefined || head === '') {
     throw new Error('Expected command name');
   }
 
-  return path as unknown as CliCommandPath;
+  return [head, ...tail];
 }
 
 export function canonicalizeCommandPath(path: CliCommandPath): CliCommandPath {
