@@ -151,14 +151,15 @@ describe('resolveSdkInstanceOptions', () => {
     );
   });
 
-  test('rejects the removed trackLimits option instead of ignoring it', () => {
+  test('points callers to unaryLimiter when they pass trackLimits', () => {
+    const options = {
+      token: 'token',
+      endpoint: 'localhost:50051',
+      trackLimits: true
+    };
+
     assert.throws(
-      () =>
-        resolveSdkInstanceOptions({
-          token: 'token',
-          endpoint: 'localhost:50051',
-          trackLimits: true
-        } as never),
+      () => resolveSdkInstanceOptions(options),
       (error: unknown) =>
         isSdkError(error, SdkErrorCode.InvalidArgument)
         && error.source === 'sdk'

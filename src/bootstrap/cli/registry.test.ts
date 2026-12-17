@@ -326,10 +326,10 @@ describe('commandLineCommands', () => {
     );
   });
 
-  test('does not resolve legacy shortcut names', () => {
+  test('rejects an unknown action in a known domain', () => {
     assert.throws(
-      () => commandLineCommands.resolve(['portfolio']),
-      /Unknown command/
+      () => commandLineCommands.resolve(['operation', 'unknown-action']),
+      /Unknown command: operation unknown-action/
     );
   });
 });

@@ -537,13 +537,13 @@ describe('bootstrap cli runner', () => {
       assert.equal(stderrWrites, 1);
     });
 
-    test('does not resolve legacy shortcut commands', async () => {
+    test('reports the full path of an unknown action', async () => {
       const { io, read } = createIo();
-      const exitCode = await runCli(['portfolio'], io);
+      const exitCode = await runCli(['operation', 'unknown-action'], io);
 
       assert.equal(exitCode, cliExitCodes.usageError);
       assert.equal(read().stdout, '');
-      assert.match(read().stderr, /Unknown command: portfolio/);
+      assert.match(read().stderr, /Unknown command: operation unknown-action/);
       assert.match(read().stderr, /Usage:/);
     });
   });

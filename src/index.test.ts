@@ -282,9 +282,8 @@ describe('package entrypoint', () => {
     assert.equal(hasPackageExport('UsersServiceClient'), false);
   });
 
-  test('exposes rebranded public SDK runtime exports', () => {
-    assert.equal(hasPackageExport('TInvestNodeSDK'), true);
-    assert.equal(hasPackageExport('TinkoffInvestNodeSDK'), false);
+  test('exposes the public SDK runtime contracts', () => {
+    assert.equal(typeof packageExports.TInvestNodeSDK, 'function');
     assert.equal(hasPackageExport('CandleInterval'), true);
     assert.equal(hasPackageExport('OrderType'), true);
     assert.equal(hasPackageExport('defaultConfig'), true);

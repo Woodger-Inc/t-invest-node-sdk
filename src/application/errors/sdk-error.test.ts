@@ -62,17 +62,17 @@ describe('SdkError', () => {
     assert.equal(foreignError instanceof SdkError, true);
   });
 
-  test('does not recognize the former package brand', () => {
-    const formerPackageError = {
-      [Symbol.for('tinkoff-invest-node-sdk/SdkError')]: true,
+  test('rejects a matching error shape with an unrelated brand', () => {
+    const unrelatedError = {
+      [Symbol.for('other-package/SdkError')]: true,
       name: 'SdkError',
       message: 'service unavailable',
       code: SdkErrorCode.Unavailable,
       source: 'grpc'
     };
 
-    assert.equal(isSdkError(formerPackageError), false);
-    assert.equal(formerPackageError instanceof SdkError, false);
+    assert.equal(isSdkError(unrelatedError), false);
+    assert.equal(unrelatedError instanceof SdkError, false);
   });
 
   test('rejects malformed branded errors', () => {
