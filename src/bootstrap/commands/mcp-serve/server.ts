@@ -6,6 +6,7 @@
 
 import { fromJsonSchema, McpServer, type CallToolResult } from '@modelcontextprotocol/server';
 import { serveStdio, StdioServerTransport } from '@modelcontextprotocol/server/stdio';
+import type { ResourceScope } from 'icore';
 import { cliName, cliVersion } from '../../cli/version';
 import type { TInvestNodeSDK } from '../../t-invest-node-sdk';
 
@@ -13,7 +14,10 @@ const readOnlyAnnotations = { readOnlyHint: true };
 const identifierSchema = { type: 'string', pattern: '\\S' } as const;
 
 /** Ждёт закрытия транспорта MCP. Переданный SDK остаётся у вызывающей команды. */
-export async function serveTInvestMcp(sdk: TInvestNodeSDK): Promise<void> {
+export async function serveTInvestMcp(
+  sdk: TInvestNodeSDK,
+  scope: ResourceScope
+): Promise<void> {
   const transport = new StdioServerTransport();
   const connection = serveStdio(() => createServer(sdk), {
     transport,
@@ -22,20 +26,17 @@ export async function serveTInvestMcp(sdk: TInvestNodeSDK): Promise<void> {
     }
   });
 
-  try {
-    await new Promise<void>((resolve) => {
-      // Сохраняем обработчик serveStdio, который закрывает экземпляр MCP.
-      const onclose = transport.onclose;
+  scope.defer(() => connection.close());
 
-      transport.onclose = () => {
-        resolve();
-        onclose?.();
-      };
-    });
-  }
-  finally {
-    await connection.close();
-  }
+  await new Promise<void>((resolve) => {
+    // Сохраняем обработчик serveStdio, который закрывает экземпляр MCP.
+    const onclose = transport.onclose;
+
+    transport.onclose = () => {
+      resolve();
+      onclose?.();
+    };
+  });
 }
 
 /** Регистрирует только операции чтения и передаёт сигнал отмены каждого вызова MCP в SDK. */

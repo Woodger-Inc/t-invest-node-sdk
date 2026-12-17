@@ -1,10 +1,10 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
-import { command as commandFacade } from '../../cli/contract';
+import { createCommandRunner } from '../command.test.runner';
 import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import { InstrumentType } from '../../../generated/common';
 import type { GetFavoritesRequest, GetFavoritesResponse } from '../../../generated/instruments';
-import { createFavoritesCommand } from './cli';
+import { favoritesCommand } from './cli';
 
 function response(overrides: Partial<GetFavoritesResponse> = {}): GetFavoritesResponse {
   return {
@@ -24,13 +24,13 @@ function response(overrides: Partial<GetFavoritesResponse> = {}): GetFavoritesRe
   } as GetFavoritesResponse;
 }
 
-describe('createFavoritesCommand', () => {
+describe('favoritesCommand', () => {
   test('calls getFavorites and closes sdk', async () => {
     let receivedOptions: TInvestOptions | undefined;
     let receivedRequest: GetFavoritesRequest | undefined;
     let getFavoritesCalls = 0;
     let closeCalls = 0;
-    const command = createFavoritesCommand((options) => {
+    const run = createCommandRunner(favoritesCommand, (options) => {
       receivedOptions = options;
 
       return {
@@ -48,8 +48,7 @@ describe('createFavoritesCommand', () => {
       };
     });
 
-    const output = await commandFacade.run(
-      command,
+    const output = await run(
       [
         'instrument',
         'favorite',
@@ -57,8 +56,7 @@ describe('createFavoritesCommand', () => {
         '--token=token',
         '--endpoint=localhost:50051',
         '--format=json'
-      ],
-      undefined
+      ]
     );
 
     assert.deepEqual(receivedOptions, {

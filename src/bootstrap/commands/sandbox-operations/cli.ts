@@ -4,18 +4,15 @@
  * Здесь допустимы:
  * - объявление command path и option schema;
  * - переиспользование общего production/Sandbox request mapper-а;
- * - выполнение короткого SDK lifecycle через общий bootstrap helper;
+ * - вызов SDK из контекста команды и передача ответа в форматтер.
  *
  * Здесь не должно быть ручного table/json rendering или application report
  * contracts.
  */
 
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import type { OperationsRequest, OperationsResponse } from '../../../generated/operations';
-import { command } from '../../cli/contract';
-import { runSdkCommand } from '../sdk-command-lifecycle';
+import { defineSdkCommand } from '../../cli/contract';
 import { withSdkOptions } from '../../args/command-options';
-import { TInvestNodeSDK } from '../../t-invest-node-sdk';
 import { instrumentIdWithDeprecatedFigiOptionsSchema } from '../../args/instrument-id-options';
 import { createOperationsRequest } from '../operations/request.mapper';
 import { formatOperations, operationsFormats } from '../operations/reporter';
@@ -24,17 +21,11 @@ type SandboxOperationsSdk = {
   sandbox: {
     getSandboxOperations(request: OperationsRequest): Promise<OperationsResponse>;
   };
-  close(): void;
 };
 
-type SandboxOperationsSdkFactory = (options: TInvestOptions) => SandboxOperationsSdk;
-
-export function createSandboxOperationsCommand(
-  createSdk: SandboxOperationsSdkFactory = (options) =>
-    new TInvestNodeSDK(options)
-) {
-  return command.define({
-    path: ['sandbox', 'operation', 'list'] as const,
+export const sandboxOperationsCommand = defineSdkCommand(
+  {
+    path: ['sandbox', 'operation', 'list'],
     options: withSdkOptions({
       'account-id': {
         type: 'string',
@@ -60,17 +51,13 @@ export function createSandboxOperationsCommand(
         default: 'table'
       }
     }),
-    async handle({ options }) {
-      const request = createOperationsRequest(options);
-      const { format } = options;
-
-      return runSdkCommand(options, createSdk, async (sdk) => {
-        const response = await sdk.sandbox.getSandboxOperations(request);
-
-        return formatOperations(response.operations, format);
-      });
+    prepare({ options }) {
+      return createOperationsRequest(options);
     }
-  });
-}
+  },
+  async (sdk: SandboxOperationsSdk, request, { format }) => {
+    const response = await sdk.sandbox.getSandboxOperations(request);
 
-export const sandboxOperationsCommand = createSandboxOperationsCommand();
+    return formatOperations(response.operations, format);
+  }
+);

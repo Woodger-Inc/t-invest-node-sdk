@@ -9,10 +9,10 @@
  * post-processing generated sources.
  */
 
-import { command } from '../../cli/contract';
+import { defineUtilityCommand } from '../../cli/contract';
 import { compileProtoContracts } from '../../proto/compile-proto';
 
-export const compileProtoCommand = command.define({
+export const compileProtoCommand = defineUtilityCommand({
   path: ['dev', 'compile-proto'],
   options: {},
   handle() {

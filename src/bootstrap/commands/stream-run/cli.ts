@@ -12,23 +12,20 @@
 
 import { readFile } from 'node:fs/promises';
 import type { InferOptions, InferProvidedOptions } from 'icore';
-import { command } from '../../cli/contract';
-import { resolveSdkOptionsFromCommandOptions } from '../../args';
+import { defineSdkCommand } from '../../cli/contract';
 import { positiveSafeIntegerOption, withSdkOptions } from '../../args/command-options';
-import { TInvestNodeSDK } from '../../t-invest-node-sdk';
 import { parseStreamRunConfig, type StreamRunRuntime } from './config';
 import { streamRunFormats } from './reporter';
 import {
   runStreamRunSession,
   type StreamRunClock,
   type StreamRunElapsedClock,
-  type StreamRunSdkFactory
+  type StreamRunSdk
 } from './stream-session';
 
 type StreamRunConfigReader = (path: string) => Promise<string>;
 
 type StreamRunDependencies = {
-  createSdk?: StreamRunSdkFactory;
   readConfig?: StreamRunConfigReader;
   now?: StreamRunClock;
   elapsedNow?: StreamRunElapsedClock;
@@ -37,9 +34,6 @@ type StreamRunDependencies = {
 type StreamRunOptions = InferOptions<typeof streamRunOptionsSchema>;
 type StreamRunProvidedOptions = InferProvidedOptions<typeof streamRunOptionsSchema>;
 
-const streamRunCommandPath = ['stream', 'run'] as const;
-const defaultStreamRunSdkFactory: StreamRunSdkFactory = (options) =>
-  new TInvestNodeSDK(options);
 const defaultStreamRunConfigReader: StreamRunConfigReader = (path) =>
   readFile(path, 'utf8');
 
@@ -70,31 +64,31 @@ const streamRunOptionsSchema = withSdkOptions({
   }
 } as const);
 
+/** Проверяет файл до открытия SDK и возвращает поток строк для записи через icore. */
 export function createStreamRunCommand(dependencies: StreamRunDependencies = {}) {
-  const createSdk = dependencies.createSdk ?? defaultStreamRunSdkFactory;
   const readConfig = dependencies.readConfig ?? defaultStreamRunConfigReader;
   const now = dependencies.now ?? (() => new Date());
   const elapsedNow = dependencies.elapsedNow ?? (() => performance.now());
 
-  return command.define({
-    path: streamRunCommandPath,
-    options: streamRunOptionsSchema,
-    async handle({ options, provided }) {
-      const config = parseStreamRunConfig(await readConfig(options.config));
-      const runtime = resolveStreamRunRuntime(config.runtime, options, provided);
-      const sdkOptions = resolveSdkOptionsFromCommandOptions(options);
+  return defineSdkCommand(
+    {
+      path: ['stream', 'run'],
+      options: streamRunOptionsSchema,
+      async prepare({ options, provided }) {
+        const config = parseStreamRunConfig(await readConfig(options.config));
+        const runtime = resolveStreamRunRuntime(config.runtime, options, provided);
 
-      return runStreamRunSession(config, runtime, sdkOptions, {
-        createSdk,
-        now,
-        elapsedNow
-      });
-    }
-  });
+        return { config, runtime };
+      }
+    },
+    (sdk: StreamRunSdk, { config, runtime }) =>
+      runStreamRunSession(config, runtime, sdk, { now, elapsedNow })
+  );
 }
 
 export const streamRunCommand = createStreamRunCommand();
 
+/** Заменяет настройки файла только явно переданными параметрами запуска. */
 function resolveStreamRunRuntime(
   runtime: StreamRunRuntime,
   options: StreamRunOptions,

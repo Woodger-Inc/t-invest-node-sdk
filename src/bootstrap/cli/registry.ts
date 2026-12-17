@@ -83,35 +83,6 @@ import { versionCommand } from '../commands/version/cli';
 import { withdrawLimitsCommand } from '../commands/withdraw-limits/cli';
 import { command } from './contract';
 
-const deprecatedFigiOptionCommandNames = new Set<string>(
-  [
-    'instrument bond accrued',
-    'instrument bond coupons',
-    'instrument dividends',
-    'instrument favorite edit',
-    'instrument future margin',
-    'operation list',
-    'sandbox operation list'
-  ]
-);
-
-/** Предупреждает о --figi только для команд, где пользователь явно передал устаревшую опцию. */
-export function resolveCommandWarnings(
-  commandName: string,
-  provided: Readonly<Record<string, boolean>>
-): string[] {
-  if (
-    !deprecatedFigiOptionCommandNames.has(commandName)
-    || provided['figi'] !== true
-  ) {
-    return [];
-  }
-
-  return [
-    "Warning: '--figi' is deprecated for this command; use '--instrument-id' instead.\n"
-  ];
-}
-
 export const commandLineCommands = command.registry(
   [
     accountsCommand,

@@ -4,21 +4,18 @@
  * Здесь допустимы:
  * - объявление command path и option schema;
  * - делегирование request mapping в command-owned mapper;
- * - выполнение короткого SDK lifecycle через общий bootstrap helper;
+ * - вызов SDK из контекста команды и передача ответа в форматтер.
  *
  * Здесь не должно быть ручного table/json rendering или application report
  * contracts.
  */
 
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import {
   type GetOperationsByCursorRequest,
   type GetOperationsByCursorResponse
 } from '../../../generated/operations';
-import { command } from '../../cli/contract';
-import { runSdkCommand } from '../sdk-command-lifecycle';
+import { defineSdkCommand } from '../../cli/contract';
 import { withSdkOptions } from '../../args/command-options';
-import { TInvestNodeSDK } from '../../t-invest-node-sdk';
 import { formatOperationsByCursor, operationsByCursorFormats } from './reporter';
 import { createOperationsByCursorRequest } from './request.mapper';
 
@@ -28,10 +25,7 @@ type OperationsByCursorSdk = {
       request: GetOperationsByCursorRequest
     ): Promise<GetOperationsByCursorResponse>;
   };
-  close(): void;
 };
-
-type OperationsByCursorSdkFactory = (options: TInvestOptions) => OperationsByCursorSdk;
 
 const operationStateNames = [
   'unspecified',
@@ -40,12 +34,9 @@ const operationStateNames = [
   'progress'
 ] as const;
 
-export function createOperationsByCursorCommand(
-  createSdk: OperationsByCursorSdkFactory = (options) =>
-    new TInvestNodeSDK(options)
-) {
-  return command.define({
-    path: ['operation', 'page'] as const,
+export const operationsByCursorCommand = defineSdkCommand(
+  {
+    path: ['operation', 'page'],
     options: withSdkOptions({
       'account-id': {
         type: 'string',
@@ -92,17 +83,13 @@ export function createOperationsByCursorCommand(
         default: 'table'
       }
     }),
-    async handle({ options }) {
-      const request = createOperationsByCursorRequest(options);
-      const { format } = options;
-
-      return runSdkCommand(options, createSdk, async (sdk) => {
-        const response = await sdk.operations.getOperationsByCursor(request);
-
-        return formatOperationsByCursor(response, format);
-      });
+    prepare({ options }) {
+      return createOperationsByCursorRequest(options);
     }
-  });
-}
+  },
+  async (sdk: OperationsByCursorSdk, request, { format }) => {
+    const response = await sdk.operations.getOperationsByCursor(request);
 
-export const operationsByCursorCommand = createOperationsByCursorCommand();
+    return formatOperationsByCursor(response, format);
+  }
+);

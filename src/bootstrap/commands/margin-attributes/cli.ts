@@ -4,33 +4,27 @@
  * Здесь допустимы:
  * - объявление command path и option schema;
  * - преобразование CLI options в generated request;
- * - выполнение короткого SDK lifecycle через общий bootstrap helper;
+ * - вызов SDK из контекста команды и передача ответа в форматтер.
  *
  * Здесь не должно быть ручного table/json rendering или application report
  * contracts.
  */
 
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import type {
   GetMarginAttributesRequest,
   GetMarginAttributesResponse
 } from '../../../generated/users';
 import type { InferOptions } from 'icore';
-import { command } from '../../cli/contract';
-import { runSdkCommand } from '../sdk-command-lifecycle';
+import { defineSdkCommand } from '../../cli/contract';
 import type { CommandRequestOptions } from '../../args/command-options';
 import { withSdkOptions } from '../../args/command-options';
-import { TInvestNodeSDK } from '../../t-invest-node-sdk';
 import { formatMarginAttributes, marginAttributesFormats } from './reporter';
 
 type MarginAttributesSdk = {
   users: {
     getMarginAttributes(request: GetMarginAttributesRequest): Promise<GetMarginAttributesResponse>;
   };
-  close(): void;
 };
-
-type MarginAttributesSdkFactory = (options: TInvestOptions) => MarginAttributesSdk;
 
 type MarginAttributesOptions = InferOptions<typeof marginAttributesOptionsSchema>;
 type MarginAttributesRequestOptions = CommandRequestOptions<MarginAttributesOptions, 'account-id'>;
@@ -47,27 +41,20 @@ const marginAttributesOptionsSchema = withSdkOptions({
   }
 });
 
-export function createMarginAttributesCommand(
-  createSdk: MarginAttributesSdkFactory = (options) =>
-    new TInvestNodeSDK(options)
-) {
-  return command.define({
-    path: ['account', 'margin'] as const,
+export const marginAttributesCommand = defineSdkCommand(
+  {
+    path: ['account', 'margin'],
     options: marginAttributesOptionsSchema,
-    async handle({ options }) {
-      const request = createMarginAttributesRequest(options);
-      const { format } = options;
-
-      return runSdkCommand(options, createSdk, async (sdk) => {
-        const response = await sdk.users.getMarginAttributes(request);
-
-        return formatMarginAttributes(response, format);
-      });
+    prepare({ options }) {
+      return createMarginAttributesRequest(options);
     }
-  });
-}
+  },
+  async (sdk: MarginAttributesSdk, request, { format }) => {
+    const response = await sdk.users.getMarginAttributes(request);
 
-export const marginAttributesCommand = createMarginAttributesCommand();
+    return formatMarginAttributes(response, format);
+  }
+);
 
 export function createMarginAttributesRequest(
   options: MarginAttributesRequestOptions

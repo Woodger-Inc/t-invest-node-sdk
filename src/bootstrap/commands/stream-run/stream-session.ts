@@ -2,13 +2,12 @@
  * Модуль управляет lifecycle одной stream-сессии.
  *
  * Здесь допустимы выбор stream method, session-owned AbortController,
- * ограничения по времени/числу событий и гарантированное закрытие SDK.
+ * ограничения по времени и числу событий. Подключением управляет контекст CLI.
  *
  * Здесь не должно быть чтения config, CLI option schema или JSONL mapping.
  */
 
 import type { TInvestCallOptions } from '../../../application/dto/t-invest-services';
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import type {
   MarketDataRequest,
   MarketDataResponse,
@@ -31,10 +30,7 @@ import {
 } from './request.mapper';
 import { formatStreamRunResponse, type StreamRunResponse } from './reporter';
 
-/**
- * Контракт SDK для потоковой сессии, включающий используемые потоки и закрытие
- * соединения.
- */
+/** Методы подписки, которые потоковая сессия вызывает через SDK. */
 export type StreamRunSdk = {
   marketdataStream: {
     marketDataStream(
@@ -62,14 +58,7 @@ export type StreamRunSdk = {
       options?: TInvestCallOptions
     ): AsyncIterable<TradesStreamResponse>;
   };
-  close(): void;
 };
-
-/**
- * Создаёт SDK, который принадлежит потоковой сессии и закрывается при её
- * завершении.
- */
-export type StreamRunSdkFactory = (options: TInvestOptions) => StreamRunSdk;
 
 /** Календарное время для метки receivedAt у события потока. */
 export type StreamRunClock = () => Date;
@@ -77,12 +66,8 @@ export type StreamRunClock = () => Date;
 /** Монотонное время в миллисекундах для отсчёта длительности сессии и простоя. */
 export type StreamRunElapsedClock = () => number;
 
-/**
- * Фабрика SDK и часы, передаваемые потоковой сессии для управления ресурсами и
- * временем.
- */
+/** Источники времени для меток событий и проверки тайм-аутов. */
 export interface StreamRunSessionDependencies {
-  readonly createSdk: StreamRunSdkFactory;
   readonly now: StreamRunClock;
   readonly elapsedNow: StreamRunElapsedClock;
 }
@@ -91,14 +76,13 @@ export interface StreamRunSessionDependencies {
 const maxTimerDelayMs = 2_147_483_647;
 const streamReadTimedOut = Symbol('streamReadTimedOut');
 
-/** Создаёт SDK при начале чтения и закрывает его при завершении потока. */
+/** При завершении чтения отменяет вызов до того, как icore закроет SDK. */
 export async function* runStreamRunSession(
   config: StreamRunConfig,
   runtime: StreamRunRuntime,
-  sdkOptions: TInvestOptions,
+  sdk: StreamRunSdk,
   dependencies: StreamRunSessionDependencies
 ): AsyncIterable<string> {
-  const sdk = dependencies.createSdk(sdkOptions);
   const controller = new AbortController();
 
   try {
@@ -121,7 +105,6 @@ export async function* runStreamRunSession(
   }
   finally {
     controller.abort();
-    sdk.close();
   }
 }
 

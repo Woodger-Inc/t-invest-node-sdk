@@ -4,20 +4,17 @@
  * Здесь допустимы:
  * - объявление command path и option schema;
  * - преобразование CLI options в generated request;
- * - выполнение короткого SDK lifecycle через общий bootstrap helper;
+ * - вызов SDK из контекста команды и передача ответа в форматтер.
  *
  * Здесь не должно быть ручного table/json rendering или application report
  * contracts.
  */
 
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import { GetDividendsRequest, type GetDividendsResponse } from '../../../generated/instruments';
 import { CliUsageError, type InferOptions } from 'icore';
-import { command } from '../../cli/contract';
-import { runSdkCommand } from '../sdk-command-lifecycle';
+import { defineSdkCommand } from '../../cli/contract';
 import type { CommandRequestOptions } from '../../args/command-options';
 import { parseDateTimeOption, withSdkOptions } from '../../args/command-options';
-import { TInvestNodeSDK } from '../../t-invest-node-sdk';
 import {
   instrumentIdWithDeprecatedFigiOptionsSchema,
   resolveInstrumentIdOption
@@ -28,10 +25,7 @@ type DividendsSdk = {
   instruments: {
     getDividends(request: GetDividendsRequest): Promise<GetDividendsResponse>;
   };
-  close(): void;
 };
-
-type DividendsSdkFactory = (options: TInvestOptions) => DividendsSdk;
 
 type DividendsOptions = InferOptions<typeof dividendsOptionsSchema>;
 type DividendsRequestOptions = CommandRequestOptions<
@@ -56,27 +50,20 @@ const dividendsOptionsSchema = withSdkOptions({
   }
 });
 
-export function createDividendsCommand(
-  createSdk: DividendsSdkFactory = (options) =>
-    new TInvestNodeSDK(options)
-) {
-  return command.define({
-    path: ['instrument', 'dividends'] as const,
+export const dividendsCommand = defineSdkCommand(
+  {
+    path: ['instrument', 'dividends'],
     options: dividendsOptionsSchema,
-    async handle({ options }) {
-      const request = createDividendsRequest(options);
-      const { format } = options;
-
-      return runSdkCommand(options, createSdk, async (sdk) => {
-        const response = await sdk.instruments.getDividends(request);
-
-        return formatDividends(response.dividends, format);
-      });
+    prepare({ options }) {
+      return createDividendsRequest(options);
     }
-  });
-}
+  },
+  async (sdk: DividendsSdk, request, { format }) => {
+    const response = await sdk.instruments.getDividends(request);
 
-export const dividendsCommand = createDividendsCommand();
+    return formatDividends(response.dividends, format);
+  }
+);
 
 export function createDividendsRequest(options: DividendsRequestOptions): GetDividendsRequest {
   const from = parseDateTimeOption(options.from, 'from');

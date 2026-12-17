@@ -1,9 +1,9 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
-import { command as commandFacade } from '../../cli/contract';
+import { createCommandRunner } from '../command.test.runner';
 import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import type { BrokerReportRequest, BrokerReportResponse } from '../../../generated/operations';
-import { createBrokerReportCommand, createBrokerReportRequest } from './cli';
+import { brokerReportCommand, createBrokerReportRequest } from './cli';
 
 function response(overrides: Partial<BrokerReportResponse> = {}): BrokerReportResponse {
   return {
@@ -102,12 +102,12 @@ describe('broker-report/cli', () => {
     });
   });
 
-  describe('createBrokerReportCommand', () => {
+  describe('brokerReportCommand', () => {
     test('calls getBrokerReport and closes sdk', async () => {
       let receivedOptions: TInvestOptions | undefined;
       let receivedRequest: BrokerReportRequest | undefined;
       let closeCalls = 0;
-      const command = createBrokerReportCommand((options) => {
+      const run = createCommandRunner(brokerReportCommand, (options) => {
         receivedOptions = options;
 
         return {
@@ -128,8 +128,7 @@ describe('broker-report/cli', () => {
         };
       });
 
-      const output = await commandFacade.run(
-        command,
+      const output = await run(
         [
           'operation',
           'broker-report',
@@ -139,8 +138,7 @@ describe('broker-report/cli', () => {
           '--from=2026-06-01T00:00:00.000Z',
           '--to=2026-06-19T00:00:00.000Z',
           '--format=json'
-        ],
-        undefined
+        ]
       );
 
       assert.deepEqual(receivedOptions, {

@@ -18,7 +18,6 @@ interface TestSdkOverrides {
   readonly portfolioStream?:
     StreamRunSdk['operationsStream']['portfolioStream'];
   readonly tradesStream?: StreamRunSdk['ordersStream']['tradesStream'];
-  readonly close?: () => void;
 }
 
 async function collectOutput(output: AsyncIterable<string>): Promise<string> {
@@ -93,10 +92,7 @@ function createTestSdk(overrides: TestSdkOverrides): StreamRunSdk {
     },
     ordersStream: {
       tradesStream: overrides.tradesStream ?? createUnusedStream('tradesStream')
-    },
-    close: overrides.close ?? (() => {
-      // Тестовый SDK не владеет ресурсами.
-    })
+    }
   };
 }
 
@@ -117,11 +113,6 @@ async function withDeadline<T>(promise: Promise<T>, timeoutMs = 500): Promise<T>
     }
   }
 }
-
-const sdkOptions = {
-  token: 'token',
-  endpoint: 'localhost:50051'
-} as const;
 
 const defaultRuntime: StreamRunRuntime = {
   format: 'jsonl',
@@ -171,8 +162,7 @@ describe('runStreamRunSession', () => {
       };
 
       try {
-        const output = runStreamRunSession(config, runtime, options, {
-          createSdk: () => sdk,
+        const output = runStreamRunSession(config, runtime, sdk, {
           now: () => new Date(),
           elapsedNow: () => performance.now()
         });
@@ -223,8 +213,7 @@ describe('runStreamRunSession', () => {
       };
 
       try {
-        const output = runStreamRunSession(config, runtime, options, {
-          createSdk: () => sdk,
+        const output = runStreamRunSession(config, runtime, sdk, {
           now: () => new Date(),
           elapsedNow: () => performance.now()
         });
@@ -244,37 +233,31 @@ describe('runStreamRunSession', () => {
     }
   );
 
-  test('отменяет silent stream по duration и закрывает SDK', async () => {
+  test('отменяет silent stream по duration', async () => {
     const config: StreamRunConfig = {
       stream: 'orders.tradesStream',
       accounts: ['account-id'],
       runtime: defaultRuntime
     };
     let receivedSignal: AbortSignal | undefined;
-    let closeCalls = 0;
 
     const output = runStreamRunSession(
       config,
       { ...defaultRuntime, durationMs: 10 },
-      sdkOptions,
+      createTestSdk({
+        tradesStream(_request, options) {
+          const signal = options?.signal;
+
+          if (signal === undefined) {
+            throw new Error('Expected stream AbortSignal');
+          }
+
+          receivedSignal = signal;
+
+          return responsesUntilAborted<TradesStreamResponse>([], signal);
+        }
+      }),
       {
-        createSdk: () =>
-          createTestSdk({
-            tradesStream(_request, options) {
-              const signal = options?.signal;
-
-              if (signal === undefined) {
-                throw new Error('Expected stream AbortSignal');
-              }
-
-              receivedSignal = signal;
-
-              return responsesUntilAborted<TradesStreamResponse>([], signal);
-            },
-            close() {
-              closeCalls += 1;
-            }
-          }),
         now: () => new Date(),
         elapsedNow: () => performance.now()
       }
@@ -282,7 +265,6 @@ describe('runStreamRunSession', () => {
 
     assert.equal(await withDeadline(collectOutput(output)), '');
     assert.equal(receivedSignal?.aborted, true);
-    assert.equal(closeCalls, 1);
   });
 
   test(
@@ -294,35 +276,29 @@ describe('runStreamRunSession', () => {
         runtime: defaultRuntime
       };
       let receivedSignal: AbortSignal | undefined;
-      let closeCalls = 0;
 
       const output = runStreamRunSession(
         config,
         { ...defaultRuntime, idleTimeoutMs: 10 },
-        sdkOptions,
+        createTestSdk({
+          portfolioStream(_request, options) {
+            const signal = options?.signal;
+
+            if (signal === undefined) {
+              throw new Error('Expected stream AbortSignal');
+            }
+
+            receivedSignal = signal;
+
+            return responsesUntilAborted(
+              [{
+                portfolio: { accountId: 'account-id' }
+              } as PortfolioStreamResponse],
+              signal
+            );
+          }
+        }),
         {
-          createSdk: () =>
-            createTestSdk({
-              portfolioStream(_request, options) {
-                const signal = options?.signal;
-
-                if (signal === undefined) {
-                  throw new Error('Expected stream AbortSignal');
-                }
-
-                receivedSignal = signal;
-
-                return responsesUntilAborted(
-                  [{
-                    portfolio: { accountId: 'account-id' }
-                  } as PortfolioStreamResponse],
-                  signal
-                );
-              },
-              close() {
-                closeCalls += 1;
-              }
-            }),
           now: () => new Date('2026-06-29T12:00:00.000Z'),
           elapsedNow: () => performance.now()
         }
@@ -338,7 +314,6 @@ describe('runStreamRunSession', () => {
         payload: { accountId: 'account-id' }
       });
       assert.equal(receivedSignal?.aborted, true);
-      assert.equal(closeCalls, 1);
     }
   );
 
@@ -350,7 +325,6 @@ describe('runStreamRunSession', () => {
     const callbacks = new Map<number, () => void>();
     let elapsed = 0;
     let nextTimer = 1;
-    let closeCalls = 0;
 
     global.setTimeout =
       ((callback: (...args: unknown[]) => void, delay?: number) => {
@@ -376,23 +350,18 @@ describe('runStreamRunSession', () => {
       const output = runStreamRunSession(
         config,
         { ...defaultRuntime, durationMs: 2_147_483_657 },
-        sdkOptions,
+        createTestSdk({
+          tradesStream(_request, options) {
+            const signal = options?.signal;
+
+            if (signal === undefined) {
+              throw new Error('Expected stream AbortSignal');
+            }
+
+            return responsesUntilAborted<TradesStreamResponse>([], signal);
+          }
+        }),
         {
-          createSdk: () =>
-            createTestSdk({
-              tradesStream(_request, options) {
-                const signal = options?.signal;
-
-                if (signal === undefined) {
-                  throw new Error('Expected stream AbortSignal');
-                }
-
-                return responsesUntilAborted<TradesStreamResponse>([], signal);
-              },
-              close() {
-                closeCalls += 1;
-              }
-            }),
           now: () => new Date(),
           elapsedNow: () => elapsed
         }
@@ -412,7 +381,6 @@ describe('runStreamRunSession', () => {
       runNextTimer(callbacks);
 
       assert.equal(await completion, '');
-      assert.equal(closeCalls, 1);
     }
     finally {
       global.setTimeout = originalSetTimeout;
@@ -420,7 +388,7 @@ describe('runStreamRunSession', () => {
     }
   });
 
-  test('отменяет поток и закрывает SDK при ошибке завершения итератора', async () => {
+  test('отменяет поток при ошибке завершения итератора', async () => {
     const failure = new Error('iterator failed to close');
     const events: string[] = [];
     const iterator: AsyncIterator<TradesStreamResponse> = {
@@ -437,9 +405,6 @@ describe('runStreamRunSession', () => {
         options?.signal?.addEventListener('abort', () => events.push('abort'));
 
         return { [Symbol.asyncIterator]: () => iterator };
-      },
-      close() {
-        events.push('close');
       }
     });
     const config: StreamRunConfig = {
@@ -448,14 +413,13 @@ describe('runStreamRunSession', () => {
       runtime: defaultRuntime
     };
 
-    const output = runStreamRunSession(config, defaultRuntime, sdkOptions, {
-      createSdk: () => sdk,
+    const output = runStreamRunSession(config, defaultRuntime, sdk, {
       now: () => new Date(),
       elapsedNow: () => performance.now()
     });
 
     await assert.rejects(collectOutput(output), (error: unknown) => error === failure);
-    assert.deepEqual(events, ['return', 'abort', 'close']);
+    assert.deepEqual(events, ['return', 'abort']);
   });
 
   test('не маскирует provider error, полученную до timeout', async () => {
@@ -465,22 +429,16 @@ describe('runStreamRunSession', () => {
       accounts: ['account-id'],
       runtime: defaultRuntime
     };
-    let closeCalls = 0;
 
     const output = runStreamRunSession(
       config,
       { ...defaultRuntime, durationMs: 100 },
-      sdkOptions,
+      createTestSdk({
+        tradesStream() {
+          return responsesThenError<TradesStreamResponse>(providerError);
+        }
+      }),
       {
-        createSdk: () =>
-          createTestSdk({
-            tradesStream() {
-              return responsesThenError<TradesStreamResponse>(providerError);
-            },
-            close() {
-              closeCalls += 1;
-            }
-          }),
         now: () => new Date(),
         elapsedNow: () => performance.now()
       }
@@ -490,7 +448,6 @@ describe('runStreamRunSession', () => {
       withDeadline(collectOutput(output)),
       (error: unknown) => error === providerError
     );
-    assert.equal(closeCalls, 1);
   });
 });
 

@@ -1,36 +1,25 @@
-# Выбрать документацию по задаче
+# Техническая документация
 
-> Type: Navigation. Выберите раздел по задаче: работа с SDK, CLI или разработка проекта.
+> Type: Navigation. Справочники для текущей версии `@woodger/t-invest-node-sdk` и материалы для разработчиков модуля.
 
+[Установка и первый запрос](../readme.md#установить-модуль) · [Сценарии на сайте проекта](https://woodger.org/ru/t-invest-node-sdk/examples) · [История изменений](../CHANGELOG.md)
 
-## Начать работу с SDK
+## Публичный API
 
-- [README](../readme.md) — установить модуль и выполнить первый запрос.
-- [Первый запрос](https://woodger.org/ru/t-invest-node-sdk/examples/getting-started) — проверить подключение и получить список счетов.
-- [Потоки и отмена](https://woodger.org/ru/t-invest-node-sdk/examples/streams-and-cancellation) — подписаться на события и завершить чтение через `AbortSignal`.
-- [Тестовый gRPC-сервер](https://woodger.org/ru/t-invest-node-sdk/examples/testing-with-service-definitions) — проверить приложение без подключения к брокеру.
-- [Все примеры на сайте проекта](https://woodger.org/ru/t-invest-node-sdk/examples).
-- [CHANGELOG](../CHANGELOG.md) — история версий и миграция.
+- [Справочник SDK](./sdk-reference.md) — классы, функции, типы и [11 сервисов](./sdk-reference.md#сервисы-и-методы).
+- [Подключение и закрытие SDK](./api/client.md) · [Параметры вызова](./api/call-options.md) · [Ошибки](./api/errors.md).
+- [Сообщения и типы](./api/messages.md) · [Описания сервисов для тестов](./api/service-definitions.md).
+- [Локальные квоты](./api/unary-limits.md) · [Лимиты T-Invest API](https://woodger.org/ru/t-invest-node-sdk/reference/limits).
+- [TLS](./tls-policy.md) · [Встроенный корневой сертификат](./bundled-ca.md).
 
-## Выполнить команду CLI
+## CLI и MCP
 
-- [Справочник CLI](./cli-reference.md) — передать аргументы и узнать код завершения.
-- [Потоковый CLI](./cli-stream-reference.md) — запустить `stream run`, прочитать события и завершить процесс.
-- [Конфигурация потокового CLI](./cli-stream-configuration.md) — выбрать поток, подписки и настройки запуска в JSON.
+- [Аргументы, команды и псевдонимы](./cli-reference.md) · [MCP через stdio](./cli-reference.md#подключить-mcp-клиент).
+- [Потоковый CLI](./cli-stream-reference.md) — события, вывод и завершение процесса.
+- [Формат JSON для потоков](./cli-stream-configuration.md) — подписки, запросы и параметры `runtime`.
 
+## Разработка модуля
 
-## Настроить подключение и квоты
-
-- [Лимиты API](https://woodger.org/ru/t-invest-node-sdk/reference/limits) — учесть квоты T-Invest при отправке запросов.
-- [TLS-доверие](./tls-policy.md) — передать собственные корневые сертификаты.
-- [Встроенный CA](./bundled-ca.md) — проверить происхождение и обновить встроенный сертификат.
-- [Публичные экспорты](../src/index.ts) — найти точные имена импортируемых типов и сервисов.
-
-
-## Разрабатывать SDK
-
-- [Архитектура SDK](./architecture.md) — понять карту слоёв и ответственность компонентов.
-- [Разработка и выпуск версии](https://github.com/woodger/t-invest-node-sdk/blob/main/docs/development.md) — обновление proto и генерация TypeScript.
-- [Источник контрактов](../contracts/upstream.json) — закреплённые версия и коммит T-Invest API.
-- [Единый стандарт woodger](https://woodger.org/development) — общие политики разработки.
-- [Roadmap](./roadmap.md) — варианты будущих изменений.
+- [Архитектура SDK](./architecture.md) — слои, зависимости и точки входа.
+- [Источник proto-контрактов](https://github.com/Woodger-Inc/t-invest-node-sdk/blob/main/contracts/upstream.json) · [Генерация TypeScript и выпуск версии](https://github.com/Woodger-Inc/t-invest-node-sdk/blob/main/docs/development.md).
+- [Политики разработки](https://woodger.org/ru/development) · [Планы развития](./roadmap.md).

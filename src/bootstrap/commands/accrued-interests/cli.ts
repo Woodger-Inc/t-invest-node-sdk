@@ -4,23 +4,20 @@
  * Здесь допустимы:
  * - объявление command path и option schema;
  * - преобразование CLI options в generated request;
- * - выполнение короткого SDK lifecycle через общий bootstrap helper;
+ * - вызов SDK из контекста команды и передача ответа в форматтер.
  *
  * Здесь не должно быть ручного table/json rendering или application report
  * contracts.
  */
 
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import {
   GetAccruedInterestsRequest,
   type GetAccruedInterestsResponse
 } from '../../../generated/instruments';
 import { CliUsageError, type InferOptions } from 'icore';
-import { command } from '../../cli/contract';
-import { runSdkCommand } from '../sdk-command-lifecycle';
+import { defineSdkCommand } from '../../cli/contract';
 import type { CommandRequestOptions } from '../../args/command-options';
 import { parseDateTimeOption, withSdkOptions } from '../../args/command-options';
-import { TInvestNodeSDK } from '../../t-invest-node-sdk';
 import {
   instrumentIdWithDeprecatedFigiOptionsSchema,
   resolveInstrumentIdOption
@@ -31,10 +28,7 @@ type AccruedInterestsSdk = {
   instruments: {
     getAccruedInterests(request: GetAccruedInterestsRequest): Promise<GetAccruedInterestsResponse>;
   };
-  close(): void;
 };
-
-type AccruedInterestsSdkFactory = (options: TInvestOptions) => AccruedInterestsSdk;
 
 type AccruedInterestsOptions = InferOptions<typeof accruedInterestsOptionsSchema>;
 type AccruedInterestsRequestOptions = CommandRequestOptions<
@@ -59,27 +53,20 @@ const accruedInterestsOptionsSchema = withSdkOptions({
   }
 });
 
-export function createAccruedInterestsCommand(
-  createSdk: AccruedInterestsSdkFactory = (options) =>
-    new TInvestNodeSDK(options)
-) {
-  return command.define({
-    path: ['instrument', 'bond', 'accrued'] as const,
+export const accruedInterestsCommand = defineSdkCommand(
+  {
+    path: ['instrument', 'bond', 'accrued'],
     options: accruedInterestsOptionsSchema,
-    async handle({ options }) {
-      const request = createAccruedInterestsRequest(options);
-      const { format } = options;
-
-      return runSdkCommand(options, createSdk, async (sdk) => {
-        const response = await sdk.instruments.getAccruedInterests(request);
-
-        return formatAccruedInterests(response.accruedInterests, format);
-      });
+    prepare({ options }) {
+      return createAccruedInterestsRequest(options);
     }
-  });
-}
+  },
+  async (sdk: AccruedInterestsSdk, request, { format }) => {
+    const response = await sdk.instruments.getAccruedInterests(request);
 
-export const accruedInterestsCommand = createAccruedInterestsCommand();
+    return formatAccruedInterests(response.accruedInterests, format);
+  }
+);
 
 export function createAccruedInterestsRequest(
   options: AccruedInterestsRequestOptions

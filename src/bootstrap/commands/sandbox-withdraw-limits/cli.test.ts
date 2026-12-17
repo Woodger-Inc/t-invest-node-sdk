@@ -1,10 +1,10 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
-import { command as commandFacade } from '../../cli/contract';
+import { createCommandRunner } from '../command.test.runner';
 import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import type { MoneyValue } from '../../../generated/common';
 import type { WithdrawLimitsRequest, WithdrawLimitsResponse } from '../../../generated/operations';
-import { createSandboxWithdrawLimitsCommand } from './cli';
+import { sandboxWithdrawLimitsCommand } from './cli';
 
 function money(units: number, nano: number, currency = 'rub'): MoneyValue {
   return {
@@ -25,12 +25,12 @@ function withdrawLimitsResponse(
   } as WithdrawLimitsResponse;
 }
 
-describe('createSandboxWithdrawLimitsCommand', () => {
+describe('sandboxWithdrawLimitsCommand', () => {
   test('calls getSandboxWithdrawLimits and closes sdk', async () => {
     let receivedOptions: TInvestOptions | undefined;
     let receivedRequest: WithdrawLimitsRequest | undefined;
     let closeCalls = 0;
-    const command = createSandboxWithdrawLimitsCommand((options) => {
+    const run = createCommandRunner(sandboxWithdrawLimitsCommand, (options) => {
       receivedOptions = options;
 
       return {
@@ -47,8 +47,7 @@ describe('createSandboxWithdrawLimitsCommand', () => {
       };
     });
 
-    const output = await commandFacade.run(
-      command,
+    const output = await run(
       [
         'sandbox',
         'withdraw-limits',
@@ -56,8 +55,7 @@ describe('createSandboxWithdrawLimitsCommand', () => {
         '--endpoint=localhost:50051',
         '--account-id=sandbox-account-id',
         '--format=json'
-      ],
-      undefined
+      ]
     );
 
     assert.deepEqual(receivedOptions, {

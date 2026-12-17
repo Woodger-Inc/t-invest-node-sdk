@@ -4,24 +4,21 @@
  * Здесь допустимы:
  * - объявление command path и option schema;
  * - преобразование CLI options в generated request;
- * - выполнение короткого SDK lifecycle через общий bootstrap helper;
+ * - вызов SDK из контекста команды и передача ответа в форматтер.
  *
  * Здесь не должно быть ручного table/json rendering или application report
  * contracts.
  */
 
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import {
   EditFavoritesActionType,
   EditFavoritesRequest,
   type EditFavoritesResponse
 } from '../../../generated/instruments';
 import type { InferOptions } from 'icore';
-import { command } from '../../cli/contract';
-import { runSdkCommand } from '../sdk-command-lifecycle';
+import { defineSdkCommand } from '../../cli/contract';
 import type { CommandRequestOptions } from '../../args/command-options';
 import { parseCommaSeparatedStringListOption, withSdkOptions } from '../../args/command-options';
-import { TInvestNodeSDK } from '../../t-invest-node-sdk';
 import {
   assertSideEffectConfirmed,
   sideEffectConfirmationOptionsSchema
@@ -36,10 +33,7 @@ type EditFavoritesSdk = {
   instruments: {
     editFavorites(request: EditFavoritesRequest): Promise<EditFavoritesResponse>;
   };
-  close(): void;
 };
-
-type EditFavoritesSdkFactory = (options: TInvestOptions) => EditFavoritesSdk;
 
 type EditFavoritesActionName = keyof typeof editFavoriteActions;
 
@@ -73,29 +67,22 @@ const editFavoritesOptionsSchema = withSdkOptions({
   }
 });
 
-export function createEditFavoritesCommand(
-  createSdk: EditFavoritesSdkFactory = (options) =>
-    new TInvestNodeSDK(options)
-) {
-  return command.define({
-    path: ['instrument', 'favorite', 'edit'] as const,
+export const editFavoritesCommand = defineSdkCommand(
+  {
+    path: ['instrument', 'favorite', 'edit'],
     options: editFavoritesOptionsSchema,
-    async handle({ options }) {
+    prepare({ options }) {
       assertSideEffectConfirmed(options.confirm);
 
-      const request = createEditFavoritesRequest(options);
-      const { format } = options;
-
-      return runSdkCommand(options, createSdk, async (sdk) => {
-        const response = await sdk.instruments.editFavorites(request);
-
-        return formatEditFavorites(response, format);
-      });
+      return createEditFavoritesRequest(options);
     }
-  });
-}
+  },
+  async (sdk: EditFavoritesSdk, request, { format }) => {
+    const response = await sdk.instruments.editFavorites(request);
 
-export const editFavoritesCommand = createEditFavoritesCommand();
+    return formatEditFavorites(response, format);
+  }
+);
 
 export function createEditFavoritesRequest(
   options: EditFavoritesRequestOptions

@@ -4,21 +4,18 @@
  * Здесь допустимы:
  * - объявление command path и option schema;
  * - переиспользование общего production/Sandbox request mapper-а;
- * - выполнение короткого SDK lifecycle через общий bootstrap helper;
+ * - вызов SDK из контекста команды и передача ответа в форматтер.
  *
  * Здесь не должно быть ручного table/json rendering или application report
  * contracts.
  */
 
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import type {
   GetOperationsByCursorRequest,
   GetOperationsByCursorResponse
 } from '../../../generated/operations';
-import { command } from '../../cli/contract';
-import { runSdkCommand } from '../sdk-command-lifecycle';
+import { defineSdkCommand } from '../../cli/contract';
 import { withSdkOptions } from '../../args/command-options';
-import { TInvestNodeSDK } from '../../t-invest-node-sdk';
 import { createOperationsByCursorRequest } from '../operations-by-cursor/request.mapper';
 import {
   formatOperationsByCursor,
@@ -31,19 +28,11 @@ type SandboxOperationsByCursorSdk = {
       request: GetOperationsByCursorRequest
     ): Promise<GetOperationsByCursorResponse>;
   };
-  close(): void;
 };
 
-type SandboxOperationsByCursorSdkFactory = (
-  options: TInvestOptions
-) => SandboxOperationsByCursorSdk;
-
-export function createSandboxOperationsByCursorCommand(
-  createSdk: SandboxOperationsByCursorSdkFactory = (options) =>
-    new TInvestNodeSDK(options)
-) {
-  return command.define({
-    path: ['sandbox', 'operation', 'page'] as const,
+export const sandboxOperationsByCursorCommand = defineSdkCommand(
+  {
+    path: ['sandbox', 'operation', 'page'],
     options: withSdkOptions({
       'account-id': {
         type: 'string',
@@ -90,18 +79,13 @@ export function createSandboxOperationsByCursorCommand(
         default: 'table'
       }
     }),
-    async handle({ options }) {
-      const request = createOperationsByCursorRequest(options);
-      const { format } = options;
-
-      return runSdkCommand(options, createSdk, async (sdk) => {
-        const response = await sdk.sandbox.getSandboxOperationsByCursor(request);
-
-        return formatOperationsByCursor(response, format);
-      });
+    prepare({ options }) {
+      return createOperationsByCursorRequest(options);
     }
-  });
-}
+  },
+  async (sdk: SandboxOperationsByCursorSdk, request, { format }) => {
+    const response = await sdk.sandbox.getSandboxOperationsByCursor(request);
 
-export const sandboxOperationsByCursorCommand =
-  createSandboxOperationsByCursorCommand();
+    return formatOperationsByCursor(response, format);
+  }
+);

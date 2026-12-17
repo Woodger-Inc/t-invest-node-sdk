@@ -1,9 +1,9 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
-import { command as commandFacade } from '../../cli/contract';
+import { createCommandRunner } from '../command.test.runner';
 import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import type { FilterOptionsRequest, OptionsResponse } from '../../../generated/instruments';
-import { createOptionsByCommand, createOptionsByRequest } from './cli';
+import { optionsByCommand, createOptionsByRequest } from './cli';
 
 function response(overrides: Partial<OptionsResponse> = {}): OptionsResponse {
   return {
@@ -38,12 +38,12 @@ describe('options-by/cli', () => {
     });
   });
 
-  describe('createOptionsByCommand', () => {
+  describe('optionsByCommand', () => {
     test('calls optionsBy and closes sdk', async () => {
       let receivedOptions: TInvestOptions | undefined;
       let receivedRequest: FilterOptionsRequest | undefined;
       let closeCalls = 0;
-      const command = createOptionsByCommand((options) => {
+      const run = createCommandRunner(optionsByCommand, (options) => {
         receivedOptions = options;
 
         return {
@@ -60,8 +60,7 @@ describe('options-by/cli', () => {
         };
       });
 
-      const output = await commandFacade.run(
-        command,
+      const output = await run(
         [
           'instrument',
           'option',
@@ -71,8 +70,7 @@ describe('options-by/cli', () => {
           '--basic-asset-uid=asset-uid',
           '--basic-asset-position-uid=position-uid',
           '--format=json'
-        ],
-        undefined
+        ]
       );
 
       assert.deepEqual(receivedOptions, {

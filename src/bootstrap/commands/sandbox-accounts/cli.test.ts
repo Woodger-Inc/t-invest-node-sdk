@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
-import { command as commandFacade } from '../../cli/contract';
+import { createCommandRunner } from '../command.test.runner';
 import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import {
   AccessLevel,
@@ -9,7 +9,7 @@ import {
   type Account,
   type GetAccountsRequest
 } from '../../../generated/users';
-import { createSandboxAccountsCommand } from './cli';
+import { sandboxAccountsCommand } from './cli';
 
 function account(overrides: Partial<Account> = {}): Account {
   return {
@@ -24,12 +24,12 @@ function account(overrides: Partial<Account> = {}): Account {
   } as Account;
 }
 
-describe('createSandboxAccountsCommand', () => {
+describe('sandboxAccountsCommand', () => {
   test('calls getSandboxAccounts and closes sdk', async () => {
     let receivedOptions: TInvestOptions | undefined;
     let receivedRequest: GetAccountsRequest | undefined;
     let closeCalls = 0;
-    const command = createSandboxAccountsCommand((options) => {
+    const run = createCommandRunner(sandboxAccountsCommand, (options) => {
       receivedOptions = options;
 
       return {
@@ -48,8 +48,7 @@ describe('createSandboxAccountsCommand', () => {
       };
     });
 
-    const output = await commandFacade.run(
-      command,
+    const output = await run(
       [
         'sandbox',
         'account',
@@ -57,8 +56,7 @@ describe('createSandboxAccountsCommand', () => {
         '--token=token',
         '--endpoint=localhost:50051',
         '--format=json'
-      ],
-      undefined
+      ]
     );
 
     assert.deepEqual(receivedOptions, {
@@ -80,7 +78,7 @@ describe('createSandboxAccountsCommand', () => {
 
   test('closes sdk when getSandboxAccounts rejects', async () => {
     let closeCalls = 0;
-    const command = createSandboxAccountsCommand(() => ({
+    const run = createCommandRunner(sandboxAccountsCommand, () => ({
       sandbox: {
         async getSandboxAccounts() {
           throw new Error('api failed');
@@ -93,16 +91,14 @@ describe('createSandboxAccountsCommand', () => {
 
     await assert.rejects(
       () =>
-        commandFacade.run(
-          command,
+        run(
           [
             'sandbox',
             'account',
             'list',
             '--token=token',
             '--endpoint=localhost:50051'
-          ],
-          undefined
+          ]
         ),
       /api failed/
     );

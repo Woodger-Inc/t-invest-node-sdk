@@ -1,13 +1,13 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
-import { command as commandFacade } from '../../cli/contract';
+import { createCommandRunner } from '../command.test.runner';
 import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import {
   type AccruedInterest,
   GetAccruedInterestsRequest,
   type GetAccruedInterestsResponse
 } from '../../../generated/instruments';
-import { createAccruedInterestsCommand, createAccruedInterestsRequest } from './cli';
+import { accruedInterestsCommand, createAccruedInterestsRequest } from './cli';
 
 function accruedInterest(overrides: Partial<AccruedInterest> = {}): AccruedInterest {
   return {
@@ -71,13 +71,13 @@ describe('accrued-interests/cli', () => {
     });
   });
 
-  describe('createAccruedInterestsCommand', () => {
+  describe('accruedInterestsCommand', () => {
     test('calls getAccruedInterests and closes sdk', async () => {
       let receivedOptions: TInvestOptions | undefined;
       let receivedRequest: GetAccruedInterestsRequest | undefined;
       let getAccruedInterestsCalls = 0;
       let closeCalls = 0;
-      const command = createAccruedInterestsCommand((options) => {
+      const run = createCommandRunner(accruedInterestsCommand, (options) => {
         receivedOptions = options;
 
         return {
@@ -95,8 +95,7 @@ describe('accrued-interests/cli', () => {
         };
       });
 
-      const output = await commandFacade.run(
-        command,
+      const output = await run(
         [
           'instrument',
           'bond',
@@ -107,8 +106,7 @@ describe('accrued-interests/cli', () => {
           '--from=2026-01-01T00:00:00Z',
           '--to=2026-01-31T00:00:00Z',
           '--format=json'
-        ],
-        undefined
+        ]
       );
 
       assert.deepEqual(receivedOptions, {

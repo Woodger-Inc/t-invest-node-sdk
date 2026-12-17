@@ -4,23 +4,20 @@
  * Здесь допустимы:
  * - объявление command path и option schema;
  * - преобразование CLI options в generated request;
- * - выполнение короткого SDK lifecycle через общий bootstrap helper;
+ * - вызов SDK из контекста команды и передача ответа в форматтер.
  *
  * Здесь не должно быть ручного table/json rendering или application report
  * contracts.
  */
 
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import type {
   CancelStopOrderRequest,
   CancelStopOrderResponse
 } from '../../../generated/stoporders';
 import type { InferOptions } from 'icore';
-import { command } from '../../cli/contract';
-import { runSdkCommand } from '../sdk-command-lifecycle';
+import { defineSdkCommand } from '../../cli/contract';
 import type { CommandRequestOptions } from '../../args/command-options';
 import { withSdkOptions } from '../../args/command-options';
-import { TInvestNodeSDK } from '../../t-invest-node-sdk';
 import {
   assertSideEffectConfirmed,
   sideEffectConfirmationOptionsSchema
@@ -31,10 +28,7 @@ type CancelStopOrderSdk = {
   stopOrders: {
     cancelStopOrder(request: CancelStopOrderRequest): Promise<CancelStopOrderResponse>;
   };
-  close(): void;
 };
-
-type CancelStopOrderSdkFactory = (options: TInvestOptions) => CancelStopOrderSdk;
 
 type CancelStopOrderOptions = InferOptions<typeof cancelStopOrderOptionsSchema>;
 type CancelStopOrderRequestOptions = CommandRequestOptions<
@@ -59,29 +53,22 @@ const cancelStopOrderOptionsSchema = withSdkOptions({
   }
 });
 
-export function createCancelStopOrderCommand(
-  createSdk: CancelStopOrderSdkFactory = (options) =>
-    new TInvestNodeSDK(options)
-) {
-  return command.define({
-    path: ['stop-order', 'cancel'] as const,
+export const cancelStopOrderCommand = defineSdkCommand(
+  {
+    path: ['stop-order', 'cancel'],
     options: cancelStopOrderOptionsSchema,
-    async handle({ options }) {
+    prepare({ options }) {
       assertSideEffectConfirmed(options.confirm);
 
-      const request = createCancelStopOrderRequest(options);
-      const { format } = options;
-
-      return runSdkCommand(options, createSdk, async (sdk) => {
-        const response = await sdk.stopOrders.cancelStopOrder(request);
-
-        return formatCancelStopOrder(response, format);
-      });
+      return createCancelStopOrderRequest(options);
     }
-  });
-}
+  },
+  async (sdk: CancelStopOrderSdk, request, { format }) => {
+    const response = await sdk.stopOrders.cancelStopOrder(request);
 
-export const cancelStopOrderCommand = createCancelStopOrderCommand();
+    return formatCancelStopOrder(response, format);
+  }
+);
 
 export function createCancelStopOrderRequest(
   options: CancelStopOrderRequestOptions

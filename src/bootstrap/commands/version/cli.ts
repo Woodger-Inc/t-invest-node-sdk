@@ -9,10 +9,10 @@
  * Здесь не должно быть SDK wiring или generated API request logic.
  */
 
-import { command } from '../../cli/contract';
+import { defineUtilityCommand } from '../../cli/contract';
 import { renderVersionInfo } from '../../cli/version';
 
-export const versionCommand = command.define({
+export const versionCommand = defineUtilityCommand({
   path: ['version'],
   options: {},
   handle() {

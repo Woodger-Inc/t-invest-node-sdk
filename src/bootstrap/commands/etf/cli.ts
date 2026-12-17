@@ -4,18 +4,15 @@
  * Здесь допустимы:
  * - объявление command path и option schema;
  * - преобразование CLI options в generated request;
- * - выполнение короткого SDK lifecycle через общий bootstrap helper;
+ * - вызов SDK из контекста команды и передача ответа в форматтер.
  *
  * Здесь не должно быть ручного table/json rendering или application report
  * contracts.
  */
 
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import type { EtfResponse, InstrumentRequest } from '../../../generated/instruments';
-import { command } from '../../cli/contract';
-import { runSdkCommand } from '../sdk-command-lifecycle';
+import { defineSdkCommand } from '../../cli/contract';
 import { withSdkOptions } from '../../args/command-options';
-import { TInvestNodeSDK } from '../../t-invest-node-sdk';
 import {
   createInstrumentLookupRequestFromOptions,
   instrumentLookupOptionsSchema
@@ -26,17 +23,11 @@ type EtfSdk = {
   instruments: {
     etfBy(request: InstrumentRequest): Promise<EtfResponse>;
   };
-  close(): void;
 };
 
-type EtfSdkFactory = (options: TInvestOptions) => EtfSdk;
-
-export function createEtfCommand(
-  createSdk: EtfSdkFactory = (options) =>
-    new TInvestNodeSDK(options)
-) {
-  return command.define({
-    path: ['instrument', 'etf', 'show'] as const,
+export const etfCommand = defineSdkCommand(
+  {
+    path: ['instrument', 'etf', 'show'],
     options: withSdkOptions({
       ...instrumentLookupOptionsSchema,
       format: {
@@ -45,17 +36,13 @@ export function createEtfCommand(
         default: 'table'
       }
     }),
-    async handle({ options }) {
-      const { format } = options;
-      const request = createInstrumentLookupRequestFromOptions(options);
-
-      return runSdkCommand(options, createSdk, async (sdk) => {
-        const response = await sdk.instruments.etfBy(request);
-
-        return formatEtf(response, format);
-      });
+    prepare({ options }) {
+      return createInstrumentLookupRequestFromOptions(options);
     }
-  });
-}
+  },
+  async (sdk: EtfSdk, request, { format }) => {
+    const response = await sdk.instruments.etfBy(request);
 
-export const etfCommand = createEtfCommand();
+    return formatEtf(response, format);
+  }
+);

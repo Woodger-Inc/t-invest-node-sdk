@@ -4,20 +4,17 @@
  * Здесь допустимы:
  * - объявление command path и option schema;
  * - преобразование CLI options в generated request;
- * - выполнение короткого SDK lifecycle через общий bootstrap helper;
+ * - вызов SDK из контекста команды и передача ответа в форматтер.
  *
  * Здесь не должно быть ручного table/json rendering или application report
  * contracts.
  */
 
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import { GetBondCouponsRequest, type GetBondCouponsResponse } from '../../../generated/instruments';
 import { CliUsageError, type InferOptions } from 'icore';
-import { command } from '../../cli/contract';
-import { runSdkCommand } from '../sdk-command-lifecycle';
+import { defineSdkCommand } from '../../cli/contract';
 import type { CommandRequestOptions } from '../../args/command-options';
 import { parseDateTimeOption, withSdkOptions } from '../../args/command-options';
-import { TInvestNodeSDK } from '../../t-invest-node-sdk';
 import {
   instrumentIdWithDeprecatedFigiOptionsSchema,
   resolveInstrumentIdOption
@@ -28,10 +25,7 @@ type BondCouponsSdk = {
   instruments: {
     getBondCoupons(request: GetBondCouponsRequest): Promise<GetBondCouponsResponse>;
   };
-  close(): void;
 };
-
-type BondCouponsSdkFactory = (options: TInvestOptions) => BondCouponsSdk;
 
 type BondCouponsOptions = InferOptions<typeof bondCouponsOptionsSchema>;
 type BondCouponsRequestOptions = CommandRequestOptions<
@@ -56,27 +50,20 @@ const bondCouponsOptionsSchema = withSdkOptions({
   }
 });
 
-export function createBondCouponsCommand(
-  createSdk: BondCouponsSdkFactory = (options) =>
-    new TInvestNodeSDK(options)
-) {
-  return command.define({
-    path: ['instrument', 'bond', 'coupons'] as const,
+export const bondCouponsCommand = defineSdkCommand(
+  {
+    path: ['instrument', 'bond', 'coupons'],
     options: bondCouponsOptionsSchema,
-    async handle({ options }) {
-      const request = createBondCouponsRequest(options);
-      const { format } = options;
-
-      return runSdkCommand(options, createSdk, async (sdk) => {
-        const response = await sdk.instruments.getBondCoupons(request);
-
-        return formatBondCoupons(response.events, format);
-      });
+    prepare({ options }) {
+      return createBondCouponsRequest(options);
     }
-  });
-}
+  },
+  async (sdk: BondCouponsSdk, request, { format }) => {
+    const response = await sdk.instruments.getBondCoupons(request);
 
-export const bondCouponsCommand = createBondCouponsCommand();
+    return formatBondCoupons(response.events, format);
+  }
+);
 
 export function createBondCouponsRequest(
   options: BondCouponsRequestOptions

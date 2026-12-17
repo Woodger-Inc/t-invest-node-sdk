@@ -4,18 +4,15 @@
  * Здесь допустимы:
  * - объявление command path и option schema;
  * - переиспользование общего production/Sandbox request mapper-а;
- * - выполнение короткого SDK lifecycle через общий bootstrap helper;
+ * - вызов SDK из контекста команды и передача ответа в форматтер.
  *
  * Здесь не должно быть ручного table/json rendering или application report
  * contracts.
  */
 
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import type { PostOrderResponse, ReplaceOrderRequest } from '../../../generated/orders';
-import { command } from '../../cli/contract';
-import { runSdkCommand } from '../sdk-command-lifecycle';
+import { defineSdkCommand } from '../../cli/contract';
 import { positiveSafeIntegerOption, withSdkOptions } from '../../args/command-options';
-import { TInvestNodeSDK } from '../../t-invest-node-sdk';
 import { createReplaceOrderRequest } from '../replace-order/request.mapper';
 import { formatReplaceOrder, replaceOrderFormats } from '../replace-order/reporter';
 import {
@@ -27,17 +24,11 @@ type SandboxReplaceOrderSdk = {
   sandbox: {
     replaceSandboxOrder(request: ReplaceOrderRequest): Promise<PostOrderResponse>;
   };
-  close(): void;
 };
 
-type SandboxReplaceOrderSdkFactory = (options: TInvestOptions) => SandboxReplaceOrderSdk;
-
-export function createSandboxReplaceOrderCommand(
-  createSdk: SandboxReplaceOrderSdkFactory = (options) =>
-    new TInvestNodeSDK(options)
-) {
-  return command.define({
-    path: ['sandbox', 'order', 'replace'] as const,
+export const sandboxReplaceOrderCommand = defineSdkCommand(
+  {
+    path: ['sandbox', 'order', 'replace'],
     options: withSdkOptions({
       'account-id': {
         type: 'string',
@@ -71,19 +62,15 @@ export function createSandboxReplaceOrderCommand(
         default: 'table'
       }
     }),
-    async handle({ options }) {
+    prepare({ options }) {
       assertSideEffectConfirmed(options.confirm);
 
-      const request = createReplaceOrderRequest(options);
-      const { format } = options;
-
-      return runSdkCommand(options, createSdk, async (sdk) => {
-        const response = await sdk.sandbox.replaceSandboxOrder(request);
-
-        return formatReplaceOrder(response, format);
-      });
+      return createReplaceOrderRequest(options);
     }
-  });
-}
+  },
+  async (sdk: SandboxReplaceOrderSdk, request, { format }) => {
+    const response = await sdk.sandbox.replaceSandboxOrder(request);
 
-export const sandboxReplaceOrderCommand = createSandboxReplaceOrderCommand();
+    return formatReplaceOrder(response, format);
+  }
+);

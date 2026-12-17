@@ -4,18 +4,15 @@
  * Здесь допустимы:
  * - объявление command path и option schema;
  * - делегирование request mapping в command-owned mapper;
- * - выполнение короткого SDK lifecycle через общий bootstrap helper;
+ * - вызов SDK из контекста команды и передача ответа в форматтер.
  *
  * Здесь не должно быть ручного table/json rendering или application report
  * contracts.
  */
 
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import type { WithdrawLimitsRequest, WithdrawLimitsResponse } from '../../../generated/operations';
-import { command } from '../../cli/contract';
-import { runSdkCommand } from '../sdk-command-lifecycle';
+import { defineSdkCommand } from '../../cli/contract';
 import { withSdkOptions } from '../../args/command-options';
-import { TInvestNodeSDK } from '../../t-invest-node-sdk';
 import { formatWithdrawLimits, withdrawLimitsFormats } from './reporter';
 import { createWithdrawLimitsRequest } from './request.mapper';
 
@@ -23,21 +20,11 @@ type WithdrawLimitsSdk = {
   operations: {
     getWithdrawLimits(request: WithdrawLimitsRequest): Promise<WithdrawLimitsResponse>;
   };
-  close(): void;
 };
 
-type WithdrawLimitsSdkFactory = (options: TInvestOptions) => WithdrawLimitsSdk;
-
-/**
- * Описывает команду без открытия соединения; SDK создаётся при выполнении.
- * Фабрику SDK можно подменить в тестах.
- */
-export function createWithdrawLimitsCommand(
-  createSdk: WithdrawLimitsSdkFactory = (options) =>
-    new TInvestNodeSDK(options)
-) {
-  return command.define({
-    path: ['operation', 'withdraw-limits'] as const,
+export const withdrawLimitsCommand = defineSdkCommand(
+  {
+    path: ['operation', 'withdraw-limits'],
     // icore проверяет опции команды вместе с общими настройками SDK.
     options: withSdkOptions({
       'account-id': {
@@ -50,19 +37,13 @@ export function createWithdrawLimitsCommand(
         default: 'table'
       }
     }),
-    async handle({ options }) {
-      // Общий с песочницей запрос готовим до создания SDK.
-      const request = createWithdrawLimitsRequest(options);
-      const { format } = options;
-
-      // SDK закрывается после запроса и форматирования, включая ошибки.
-      return runSdkCommand(options, createSdk, async (sdk) => {
-        const response = await sdk.operations.getWithdrawLimits(request);
-
-        return formatWithdrawLimits(response, format);
-      });
+    prepare({ options }) {
+      return createWithdrawLimitsRequest(options);
     }
-  });
-}
+  },
+  async (sdk: WithdrawLimitsSdk, request, { format }) => {
+    const response = await sdk.operations.getWithdrawLimits(request);
 
-export const withdrawLimitsCommand = createWithdrawLimitsCommand();
+    return formatWithdrawLimits(response, format);
+  }
+);

@@ -4,18 +4,15 @@
  * Здесь допустимы:
  * - объявление command path и option schema;
  * - преобразование CLI options в generated request;
- * - выполнение короткого SDK lifecycle через общий bootstrap helper;
+ * - вызов SDK из контекста команды и передача ответа в форматтер.
  *
  * Здесь не должно быть ручного table/json rendering или application report
  * contracts.
  */
 
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import type { BondResponse, InstrumentRequest } from '../../../generated/instruments';
-import { command } from '../../cli/contract';
-import { runSdkCommand } from '../sdk-command-lifecycle';
+import { defineSdkCommand } from '../../cli/contract';
 import { withSdkOptions } from '../../args/command-options';
-import { TInvestNodeSDK } from '../../t-invest-node-sdk';
 import {
   createInstrumentLookupRequestFromOptions,
   instrumentLookupOptionsSchema
@@ -26,17 +23,11 @@ type BondSdk = {
   instruments: {
     bondBy(request: InstrumentRequest): Promise<BondResponse>;
   };
-  close(): void;
 };
 
-type BondSdkFactory = (options: TInvestOptions) => BondSdk;
-
-export function createBondCommand(
-  createSdk: BondSdkFactory = (options) =>
-    new TInvestNodeSDK(options)
-) {
-  return command.define({
-    path: ['instrument', 'bond', 'show'] as const,
+export const bondCommand = defineSdkCommand(
+  {
+    path: ['instrument', 'bond', 'show'],
     options: withSdkOptions({
       ...instrumentLookupOptionsSchema,
       format: {
@@ -45,17 +36,13 @@ export function createBondCommand(
         default: 'table'
       }
     }),
-    async handle({ options }) {
-      const { format } = options;
-      const request = createInstrumentLookupRequestFromOptions(options);
-
-      return runSdkCommand(options, createSdk, async (sdk) => {
-        const response = await sdk.instruments.bondBy(request);
-
-        return formatBond(response, format);
-      });
+    prepare({ options }) {
+      return createInstrumentLookupRequestFromOptions(options);
     }
-  });
-}
+  },
+  async (sdk: BondSdk, request, { format }) => {
+    const response = await sdk.instruments.bondBy(request);
 
-export const bondCommand = createBondCommand();
+    return formatBond(response, format);
+  }
+);

@@ -4,20 +4,18 @@
  * Здесь допустимы:
  * - объявление command path и option schema;
  * - преобразование CLI options в generated request;
- * - выполнение короткого SDK lifecycle через общий bootstrap helper;
+ * - вызов SDK из контекста команды и передача ответа в форматтер.
  *
  * Здесь не должно быть ручного table/json rendering или application report
  * contracts.
  */
 
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import type {
   GetDividendsForeignIssuerRequest,
   GetDividendsForeignIssuerResponse
 } from '../../../generated/operations';
 import { CliUsageError, type InferOptions } from 'icore';
-import { command } from '../../cli/contract';
-import { runSdkCommand } from '../sdk-command-lifecycle';
+import { defineSdkCommand } from '../../cli/contract';
 import type { CommandRequestOptions } from '../../args/command-options';
 import {
   parseOptionalNonNegativeInt32Option,
@@ -25,7 +23,6 @@ import {
   requireStringOption,
   withSdkOptions
 } from '../../args/command-options';
-import { TInvestNodeSDK } from '../../t-invest-node-sdk';
 import { dividendsForeignIssuerFormats, formatDividendsForeignIssuer } from './reporter';
 
 type DividendsForeignIssuerSdk = {
@@ -34,10 +31,7 @@ type DividendsForeignIssuerSdk = {
       request: GetDividendsForeignIssuerRequest
     ): Promise<GetDividendsForeignIssuerResponse>;
   };
-  close(): void;
 };
-
-type DividendsForeignIssuerSdkFactory = (options: TInvestOptions) => DividendsForeignIssuerSdk;
 
 type DividendsForeignIssuerOptions = InferOptions<typeof dividendsForeignIssuerOptionsSchema>;
 type DividendsForeignIssuerRequestOptions = CommandRequestOptions<
@@ -119,25 +113,17 @@ export function createDividendsForeignIssuerRequest(
   };
 }
 
-export function createDividendsForeignIssuerCommand(
-  createSdk: DividendsForeignIssuerSdkFactory = (options) =>
-    new TInvestNodeSDK(options)
-) {
-  return command.define({
-    path: ['operation', 'foreign-dividends-report'] as const,
+export const dividendsForeignIssuerCommand = defineSdkCommand(
+  {
+    path: ['operation', 'foreign-dividends-report'],
     options: dividendsForeignIssuerOptionsSchema,
-    async handle({ options }) {
-      const request = createDividendsForeignIssuerRequest(options);
-      const { format } = options;
-
-      return runSdkCommand(options, createSdk, async (sdk) => {
-        const response = await sdk.operations.getDividendsForeignIssuer(request);
-
-        return formatDividendsForeignIssuer(response, format);
-      });
+    prepare({ options }) {
+      return createDividendsForeignIssuerRequest(options);
     }
-  });
-}
+  },
+  async (sdk: DividendsForeignIssuerSdk, request, { format }) => {
+    const response = await sdk.operations.getDividendsForeignIssuer(request);
 
-export const dividendsForeignIssuerCommand =
-  createDividendsForeignIssuerCommand();
+    return formatDividendsForeignIssuer(response, format);
+  }
+);

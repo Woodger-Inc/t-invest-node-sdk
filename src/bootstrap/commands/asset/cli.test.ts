@@ -1,9 +1,9 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
-import { command as commandFacade } from '../../cli/contract';
+import { createCommandRunner } from '../command.test.runner';
 import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import type { AssetRequest, AssetResponse } from '../../../generated/instruments';
-import { createAssetCommand } from './cli';
+import { assetCommand } from './cli';
 
 function response(overrides: Partial<AssetResponse> = {}): AssetResponse {
   return {
@@ -12,12 +12,12 @@ function response(overrides: Partial<AssetResponse> = {}): AssetResponse {
   } as AssetResponse;
 }
 
-describe('createAssetCommand', () => {
+describe('assetCommand', () => {
   test('calls getAssetBy and closes sdk', async () => {
     let receivedOptions: TInvestOptions | undefined;
     let receivedRequest: AssetRequest | undefined;
     let closeCalls = 0;
-    const command = createAssetCommand((options) => {
+    const run = createCommandRunner(assetCommand, (options) => {
       receivedOptions = options;
 
       return {
@@ -34,8 +34,7 @@ describe('createAssetCommand', () => {
       };
     });
 
-    const output = await commandFacade.run(
-      command,
+    const output = await run(
       [
         'instrument',
         'asset',
@@ -44,8 +43,7 @@ describe('createAssetCommand', () => {
         '--endpoint=localhost:50051',
         '--id=asset-uid',
         '--format=json'
-      ],
-      undefined
+      ]
     );
 
     assert.deepEqual(receivedOptions, {

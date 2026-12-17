@@ -1,13 +1,13 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
-import { command as commandFacade } from '../../cli/contract';
+import { createCommandRunner } from '../command.test.runner';
 import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import {
   InstrumentIdType,
   type CurrencyResponse,
   type InstrumentRequest
 } from '../../../generated/instruments';
-import { createCurrencyCommand } from './cli';
+import { currencyCommand } from './cli';
 
 function currencyResponse(overrides: Partial<CurrencyResponse> = {}): CurrencyResponse {
   return {
@@ -16,12 +16,12 @@ function currencyResponse(overrides: Partial<CurrencyResponse> = {}): CurrencyRe
   } as CurrencyResponse;
 }
 
-describe('createCurrencyCommand', () => {
+describe('currencyCommand', () => {
   test('calls currencyBy and closes sdk', async () => {
     let receivedOptions: TInvestOptions | undefined;
     let receivedRequest: InstrumentRequest | undefined;
     let closeCalls = 0;
-    const command = createCurrencyCommand((options) => {
+    const run = createCommandRunner(currencyCommand, (options) => {
       receivedOptions = options;
 
       return {
@@ -38,8 +38,7 @@ describe('createCurrencyCommand', () => {
       };
     });
 
-    const output = await commandFacade.run(
-      command,
+    const output = await run(
       [
         'instrument',
         'currency',
@@ -50,8 +49,7 @@ describe('createCurrencyCommand', () => {
         '--id-type=ticker',
         '--class-code=CETS',
         '--format=json'
-      ],
-      undefined
+      ]
     );
 
     assert.deepEqual(receivedOptions, {

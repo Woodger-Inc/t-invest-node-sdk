@@ -1,13 +1,13 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
-import { command as commandFacade } from '../../cli/contract';
+import { createCommandRunner } from '../command.test.runner';
 import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import type {
   TradingDay,
   TradingSchedulesRequest,
   TradingSchedulesResponse
 } from '../../../generated/instruments';
-import { createTradingSchedulesCommand, createTradingSchedulesRequest } from './cli';
+import { tradingSchedulesCommand, createTradingSchedulesRequest } from './cli';
 
 function tradingDay(overrides: Partial<TradingDay> = {}): TradingDay {
   return {
@@ -79,13 +79,13 @@ describe('trading-schedules/cli', () => {
     });
   });
 
-  describe('createTradingSchedulesCommand', () => {
+  describe('tradingSchedulesCommand', () => {
     test('calls tradingSchedules and closes sdk', async () => {
       let receivedOptions: TInvestOptions | undefined;
       let receivedRequest: TradingSchedulesRequest | undefined;
       let tradingSchedulesCalls = 0;
       let closeCalls = 0;
-      const command = createTradingSchedulesCommand((options) => {
+      const run = createCommandRunner(tradingSchedulesCommand, (options) => {
         receivedOptions = options;
 
         return {
@@ -103,8 +103,7 @@ describe('trading-schedules/cli', () => {
         };
       });
 
-      const output = await commandFacade.run(
-        command,
+      const output = await run(
         [
           'instrument',
           'schedules',
@@ -114,8 +113,7 @@ describe('trading-schedules/cli', () => {
           '--from=2026-01-01T00:00:00Z',
           '--to=2026-01-31T00:00:00Z',
           '--format=json'
-        ],
-        undefined
+        ]
       );
 
       assert.deepEqual(receivedOptions, {

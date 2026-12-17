@@ -4,13 +4,12 @@
  * Здесь допустимы:
  * - объявление command path и option schema;
  * - преобразование CLI options в generated request;
- * - выполнение короткого SDK lifecycle через общий bootstrap helper;
+ * - вызов SDK из контекста команды и передача ответа в форматтер.
  *
  * Здесь не должно быть ручного table/json rendering или application report
  * contracts.
  */
 
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import { PriceType } from '../../../generated/common';
 import {
   ExchangeOrderType,
@@ -22,15 +21,13 @@ import {
   type PostStopOrderResponse
 } from '../../../generated/stoporders';
 import { CliUsageError, type InferOptions } from 'icore';
-import { command } from '../../cli/contract';
-import { runSdkCommand } from '../sdk-command-lifecycle';
+import { defineSdkCommand } from '../../cli/contract';
 import type { CommandRequestOptions } from '../../args/command-options';
 import {
   parseDateTimeOption,
   positiveSafeIntegerOption,
   withSdkOptions
 } from '../../args/command-options';
-import { TInvestNodeSDK } from '../../t-invest-node-sdk';
 import {
   assertSideEffectConfirmed,
   parseOptionalPositiveQuotationOption,
@@ -43,10 +40,7 @@ type PostStopOrderSdk = {
   stopOrders: {
     postStopOrder(request: PostStopOrderRequest): Promise<PostStopOrderResponse>;
   };
-  close(): void;
 };
-
-type PostStopOrderSdkFactory = (options: TInvestOptions) => PostStopOrderSdk;
 
 type StopOrderDirectionName = keyof typeof stopOrderDirections;
 
@@ -142,29 +136,22 @@ const postStopOrderOptionsSchema = withSdkOptions({
   }
 });
 
-export function createPostStopOrderCommand(
-  createSdk: PostStopOrderSdkFactory = (options) =>
-    new TInvestNodeSDK(options)
-) {
-  return command.define({
-    path: ['stop-order', 'place'] as const,
+export const postStopOrderCommand = defineSdkCommand(
+  {
+    path: ['stop-order', 'place'],
     options: postStopOrderOptionsSchema,
-    async handle({ options }) {
+    prepare({ options }) {
       assertSideEffectConfirmed(options.confirm);
 
-      const request = createPostStopOrderRequest(options);
-      const { format } = options;
-
-      return runSdkCommand(options, createSdk, async (sdk) => {
-        const response = await sdk.stopOrders.postStopOrder(request);
-
-        return formatPostStopOrder(response, format);
-      });
+      return createPostStopOrderRequest(options);
     }
-  });
-}
+  },
+  async (sdk: PostStopOrderSdk, request, { format }) => {
+    const response = await sdk.stopOrders.postStopOrder(request);
 
-export const postStopOrderCommand = createPostStopOrderCommand();
+    return formatPostStopOrder(response, format);
+  }
+);
 
 export function createPostStopOrderRequest(
   options: PostStopOrderRequestOptions

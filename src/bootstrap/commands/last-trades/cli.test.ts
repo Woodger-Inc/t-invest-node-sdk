@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
-import { command as commandFacade } from '../../cli/contract';
+import { createCommandRunner } from '../command.test.runner';
 import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import type { Quotation } from '../../../generated/common';
 import {
@@ -9,7 +9,7 @@ import {
   type GetLastTradesResponse,
   type Trade
 } from '../../../generated/marketdata';
-import { createLastTradesCommand, createLastTradesRequest } from './cli';
+import { lastTradesCommand, createLastTradesRequest } from './cli';
 
 function quotation(units: number, nano: number): Quotation {
   return {
@@ -68,12 +68,12 @@ describe('last-trades/cli', () => {
     });
   });
 
-  describe('createLastTradesCommand', () => {
+  describe('lastTradesCommand', () => {
     test('calls getLastTrades and closes sdk', async () => {
       let receivedOptions: TInvestOptions | undefined;
       let receivedRequest: GetLastTradesRequest | undefined;
       let closeCalls = 0;
-      const command = createLastTradesCommand((options) => {
+      const run = createCommandRunner(lastTradesCommand, (options) => {
         receivedOptions = options;
 
         return {
@@ -90,8 +90,7 @@ describe('last-trades/cli', () => {
         };
       });
 
-      const output = await commandFacade.run(
-        command,
+      const output = await run(
         [
           'market',
           'trades',
@@ -101,8 +100,7 @@ describe('last-trades/cli', () => {
           '--from=2026-06-19T10:00:00.000Z',
           '--to=2026-06-19T11:00:00.000Z',
           '--format=json'
-        ],
-        undefined
+        ]
       );
 
       assert.deepEqual(receivedOptions, {

@@ -1,21 +1,18 @@
 /**
- * Подключает сервер MCP к команде `mcp serve` и загружает его только при запуске команды.
- * За закрытие SDK отвечает runSdkCommand, за обмен сообщениями по stdio — сервер.
+ * Запускает MCP как сервис icore. Сервер загружается только при вызове команды
+ * и сам ведёт обмен по stdio, оставляя stdout для сообщений протокола.
  */
 
 import { withSdkOptions } from '../../args/command-options';
-import { command } from '../../cli/contract';
-import { TInvestNodeSDK } from '../../t-invest-node-sdk';
-import { runSdkCommand } from '../sdk-command-lifecycle';
+import { command, requireSdk, sdkRoute } from '../../cli/contract';
+import type { TInvestNodeSDK } from '../../t-invest-node-sdk';
 
 export const mcpServeCommand = command.define({
-  path: ['mcp', 'serve'] as const,
+  ...sdkRoute(['mcp', 'serve']),
   options: withSdkOptions(),
-  async handle({ options }) {
+  async serve({ context }: { context: TInvestNodeSDK | undefined }, scope) {
     const { serveTInvestMcp } = await import('./server.js');
 
-    await runSdkCommand(options, (config) => new TInvestNodeSDK(config), serveTInvestMcp);
-
-    return undefined;
+    await serveTInvestMcp(requireSdk(context), scope);
   }
 });

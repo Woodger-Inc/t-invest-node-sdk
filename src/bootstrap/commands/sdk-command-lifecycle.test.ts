@@ -1,63 +1,101 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
+import { createOutput, createTerminalApp } from 'icore';
 import type { TInvestOptions } from '../../application/dto/t-invest-options';
-import { runSdkCommand } from './sdk-command-lifecycle';
+import { accountsCommand } from './accounts/cli';
+import { command } from '../cli/contract';
+import { openSdk } from './sdk-command-lifecycle';
 
-describe('runSdkCommand', () => {
-  test('создаёт SDK из CLI options и закрывает его после успешного вызова', async () => {
+describe('openSdk', () => {
+  test('keeps the SDK open until the last asynchronous write completes', async () => {
+    const events: string[] = [];
     let receivedOptions: TInvestOptions | undefined;
-    let closeCalls = 0;
+    const app = createTerminalApp({
+      commands: command.registry([accountsCommand]),
+      createContext({ options }, scope) {
+        return openSdk(options, scope, (config) => {
+          receivedOptions = config;
 
-    const result = await runSdkCommand(
-      {
-        token: 'token',
-        endpoint: 'localhost:50051',
-        'app-name': 'application',
-        insecure: true
+          return {
+            users: {
+              async getAccounts() {
+                events.push('request');
+
+                return { accounts: [] };
+              }
+            },
+            close() {
+              events.push('close');
+            }
+          };
+        });
       },
-      (options) => {
-        receivedOptions = options;
-
-        return {
-          close() {
-            closeCalls += 1;
+      output: createOutput({
+        stdout: {
+          async write() {
+            await Promise.resolve();
+            events.push('write');
           }
-        };
-      },
-      async () => 'result'
-    );
+        }
+      })
+    });
 
-    assert.equal(result, 'result');
+    const exitCode = await app.run([
+      'account', 'list', '--token=token', '--endpoint=localhost:50051',
+      '--app-name=application', '--insecure', '--format=json'
+    ]);
+
+    assert.equal(exitCode, 0);
     assert.deepEqual(receivedOptions, {
       token: 'token',
       endpoint: 'localhost:50051',
       appName: 'application',
       useSsl: false
     });
-    assert.equal(closeCalls, 1);
+    assert.deepEqual(events, ['request', 'write', 'close']);
   });
 
-  test('закрывает SDK после ошибки handler-а и сохраняет исходную ошибку', async () => {
-    const expectedError = new Error('failure');
-    let closeCalls = 0;
-
-    await assert.rejects(
-      runSdkCommand(
-        {
-          token: 'token',
-          endpoint: 'localhost:50051'
-        },
-        () => ({
+  test('closes the SDK once before reporting an output failure', async () => {
+    const failure = new Error('stdout failed');
+    const events: string[] = [];
+    const app = createTerminalApp({
+      commands: command.registry([accountsCommand]),
+      createContext({ options }, scope) {
+        return openSdk(options, scope, () => ({
+          users: {
+            async getAccounts() {
+              return { accounts: [] };
+            }
+          },
           close() {
-            closeCalls += 1;
+            events.push('close');
           }
-        }),
-        async () => {
-          throw expectedError;
+        }));
+      },
+      output: createOutput({
+        stdout: {
+          write() {
+            throw failure;
+          }
+        },
+        stderr: {
+          write(chunk) {
+            events.push(chunk);
+          }
         }
-      ),
-      (error: unknown) => error === expectedError
-    );
-    assert.equal(closeCalls, 1);
+      }),
+      errorPolicy: {
+        renderError(error, context) {
+          assert.equal(error, failure);
+
+          return context.phase;
+        }
+      }
+    });
+
+    const code = await app.run(['account', 'list', '--token=token', '--endpoint=localhost:50051']);
+
+    assert.equal(code, 1);
+    assert.deepEqual(events, ['close', 'write']);
   });
 });

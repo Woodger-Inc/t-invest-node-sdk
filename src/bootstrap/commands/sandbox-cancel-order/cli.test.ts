@@ -1,29 +1,27 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
-import { command as commandFacade } from '../../cli/contract';
+import { createCommandRunner } from '../command.test.runner';
 import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import type { CancelOrderRequest } from '../../../generated/orders';
-import { createSandboxCancelOrderCommand } from './cli';
+import { sandboxCancelOrderCommand } from './cli';
 
-describe('createSandboxCancelOrderCommand', () => {
+describe('sandboxCancelOrderCommand', () => {
   test('requires explicit confirmation before creating sdk', async () => {
     let sdkCreated = false;
-    const command = createSandboxCancelOrderCommand(() => {
+    const run = createCommandRunner(sandboxCancelOrderCommand, () => {
       sdkCreated = true;
       throw new Error('must not create sdk');
     });
 
     await assert.rejects(
-      () => commandFacade.run(
-        command,
+      () => run(
         [
           'sandbox',
           'order',
           'cancel',
           '--account-id=sandbox-account-id',
           '--order-id=order-id'
-        ],
-        undefined
+        ]
       ),
       /Expected '--confirm' to execute side-effect command/
     );
@@ -34,7 +32,7 @@ describe('createSandboxCancelOrderCommand', () => {
     let receivedOptions: TInvestOptions | undefined;
     let receivedRequest: CancelOrderRequest | undefined;
     let closeCalls = 0;
-    const command = createSandboxCancelOrderCommand((options) => {
+    const run = createCommandRunner(sandboxCancelOrderCommand, (options) => {
       receivedOptions = options;
 
       return {
@@ -54,8 +52,7 @@ describe('createSandboxCancelOrderCommand', () => {
       };
     });
 
-    const output = await commandFacade.run(
-      command,
+    const output = await run(
       [
         'sandbox',
         'order',
@@ -66,8 +63,7 @@ describe('createSandboxCancelOrderCommand', () => {
         '--order-id=order-id',
         '--confirm',
         '--format=json'
-      ],
-      undefined
+      ]
     );
 
     assert.deepEqual(receivedOptions, {

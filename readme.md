@@ -5,7 +5,9 @@
 [![TypeScript types](https://img.shields.io/npm/types/@woodger/t-invest-node-sdk.svg?logo=typescript&logoColor=white&color=3178C6)](https://www.npmjs.com/package/@woodger/t-invest-node-sdk)
 [![License](https://img.shields.io/npm/l/@woodger/t-invest-node-sdk.svg?color=007EC6)](LICENSE)
 
-Модуль на [TypeScript](https://www.typescriptlang.org/) для T-Invest API. SDK предоставляет типизированный доступ ко всем gRPC-методам из закреплённых proto-контрактов и включает CLI. В сборке реализованы 107 gRPC-методов в 11 сервисах — 100 одиночных и 7 потоковых.
+Модуль на [TypeScript](https://www.typescriptlang.org/) для T-Invest API. SDK предоставляет типизированный доступ ко всем gRPC-методам из закреплённых proto-контрактов и включает CLI. В сборке реализованы [107 gRPC-методов в 11 сервисах](docs/sdk-reference.md#сервисы-и-методы) — 100 одиночных и 7 потоковых.
+
+[Установка](#установить-модуль) · [Первый запрос](#попробовать) · [Справочник API](docs/sdk-reference.md)
 
 Официальные ресурсы T-Invest:
 
@@ -15,7 +17,7 @@
 
 ## Установить модуль
 
-Чтобы использовать `sdk` в своём проекте, выполните:
+Добавьте SDK в зависимости проекта.
 
 ```sh
 npm install @woodger/t-invest-node-sdk
@@ -24,7 +26,6 @@ npm install @woodger/t-invest-node-sdk
 ## Попробовать
 
 Замените `YOUR_TOKEN` своим токеном доступа.
-
 
 ```ts
 import { TInvestNodeSDK } from '@woodger/t-invest-node-sdk';
@@ -43,20 +44,11 @@ finally {
 }
 ```
 
-## Выбрать следующий сценарий
+## Документация
 
-- [Получить список счетов и закрыть SDK](https://woodger.org/ru/t-invest-node-sdk/examples/getting-started) — выбрать счёт для следующего запроса.
-- [Выполнить связанные одиночные gRPC-запросы](https://woodger.org/ru/t-invest-node-sdk/examples/unary-calls) — получить портфель, свечи или активные сигналы.
-- [Читать и завершать поток](https://woodger.org/ru/t-invest-node-sdk/examples/streams-and-cancellation) — подписаться на события и отменить чтение через `AbortSignal`.
-- [Восстановить поток закрытых свечей](https://woodger.org/ru/t-invest-node-sdk/examples/market-data-recovery) — повторно подключиться и догрузить историю после разрыва.
-- [Обработать ошибки и закрыть SDK](https://woodger.org/ru/t-invest-node-sdk/examples/errors-and-lifecycle) — различить причины ошибки и принять решение о повторе.
-- [Ограничить частоту одиночных gRPC-запросов](https://woodger.org/ru/t-invest-node-sdk/examples/unary-limits) — подключить готовый ограничитель или изменить квоты экземпляра.
-- [Проверить приложение с тестовым gRPC-сервером](https://woodger.org/ru/t-invest-node-sdk/examples/testing-with-service-definitions) — выполнить интеграционный тест без брокера.
-- [Выполнить команду CLI](docs/cli-reference.md) — передать аргументы, получить вывод и код завершения.
-
-Другие примеры работы с SDK см. [Примеры на сайте проекта](https://woodger.org/ru/t-invest-node-sdk/examples). Настройки TLS и квот, а также материалы для разработки [документация API](docs/index.md).
-
-Если хотите внести вклад в проект, ознакомьтесь с [политиками разработки](https://woodger.org/ru/development).
+- В [технической документации](docs/index.md) вы найдёте [описание архитектуры SDK](docs/architecture.md), [сигнатуры методов с примерами вызовов](docs/sdk-reference.md) и [справочник CLI и MCP](docs/cli-reference.md).
+- [Примеры на сайте проекта](https://woodger.org/ru/t-invest-node-sdk/examples) показывают, как получить портфель, подписаться на события и восстановить поток после разрыва. В [справочнике](https://woodger.org/ru/t-invest-node-sdk/reference) собраны параметры подключения и лимиты API.
+- Изменения по версиям описаны в [CHANGELOG](CHANGELOG.md), а идеи для будущих выпусков — в [планах развития](docs/roadmap.md). Если хотите внести вклад в проект, ознакомьтесь с [политиками разработки](https://woodger.org/ru/development).
 
 ## Лицензия
 

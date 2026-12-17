@@ -1,10 +1,10 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
-import { command as commandFacade } from '../../cli/contract';
+import { createCommandRunner } from '../command.test.runner';
 import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import type { MoneyValue } from '../../../generated/common';
 import type { WithdrawLimitsRequest, WithdrawLimitsResponse } from '../../../generated/operations';
-import { createWithdrawLimitsCommand } from './cli';
+import { withdrawLimitsCommand } from './cli';
 
 function money(units: number, nano: number, currency = 'rub'): MoneyValue {
   return {
@@ -25,12 +25,12 @@ function withdrawLimitsResponse(
   } as WithdrawLimitsResponse;
 }
 
-describe('createWithdrawLimitsCommand', () => {
+describe('withdrawLimitsCommand', () => {
   test('calls getWithdrawLimits and closes sdk', async () => {
     let receivedOptions: TInvestOptions | undefined;
     let receivedRequest: WithdrawLimitsRequest | undefined;
     let closeCalls = 0;
-    const command = createWithdrawLimitsCommand((options) => {
+    const run = createCommandRunner(withdrawLimitsCommand, (options) => {
       receivedOptions = options;
 
       return {
@@ -47,8 +47,7 @@ describe('createWithdrawLimitsCommand', () => {
       };
     });
 
-    const output = await commandFacade.run(
-      command,
+    const output = await run(
       [
         'operation',
         'withdraw-limits',
@@ -56,8 +55,7 @@ describe('createWithdrawLimitsCommand', () => {
         '--endpoint=localhost:50051',
         '--account-id=account-id',
         '--format=json'
-      ],
-      undefined
+      ]
     );
 
     assert.deepEqual(receivedOptions, {

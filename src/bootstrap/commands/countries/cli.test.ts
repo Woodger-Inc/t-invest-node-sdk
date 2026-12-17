@@ -1,9 +1,9 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
-import { command as commandFacade } from '../../cli/contract';
+import { createCommandRunner } from '../command.test.runner';
 import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import type { GetCountriesRequest, GetCountriesResponse } from '../../../generated/instruments';
-import { createCountriesCommand } from './cli';
+import { countriesCommand } from './cli';
 
 function response(overrides: Partial<GetCountriesResponse> = {}): GetCountriesResponse {
   return {
@@ -19,13 +19,13 @@ function response(overrides: Partial<GetCountriesResponse> = {}): GetCountriesRe
   } as GetCountriesResponse;
 }
 
-describe('createCountriesCommand', () => {
+describe('countriesCommand', () => {
   test('calls getCountries and closes sdk', async () => {
     let receivedOptions: TInvestOptions | undefined;
     let receivedRequest: GetCountriesRequest | undefined;
     let getCountriesCalls = 0;
     let closeCalls = 0;
-    const command = createCountriesCommand((options) => {
+    const run = createCommandRunner(countriesCommand, (options) => {
       receivedOptions = options;
 
       return {
@@ -43,8 +43,7 @@ describe('createCountriesCommand', () => {
       };
     });
 
-    const output = await commandFacade.run(
-      command,
+    const output = await run(
       [
         'instrument',
         'country',
@@ -52,8 +51,7 @@ describe('createCountriesCommand', () => {
         '--token=token',
         '--endpoint=localhost:50051',
         '--format=json'
-      ],
-      undefined
+      ]
     );
 
     assert.deepEqual(receivedOptions, {

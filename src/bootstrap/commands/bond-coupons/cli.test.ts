@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
-import { command as commandFacade } from '../../cli/contract';
+import { createCommandRunner } from '../command.test.runner';
 import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import {
   CouponType,
@@ -8,7 +8,7 @@ import {
   type GetBondCouponsRequest,
   type GetBondCouponsResponse
 } from '../../../generated/instruments';
-import { createBondCouponsCommand, createBondCouponsRequest } from './cli';
+import { bondCouponsCommand, createBondCouponsRequest } from './cli';
 
 function coupon(overrides: Partial<Coupon> = {}): Coupon {
   return {
@@ -66,13 +66,13 @@ describe('bond-coupons/cli', () => {
     });
   });
 
-  describe('createBondCouponsCommand', () => {
+  describe('bondCouponsCommand', () => {
     test('calls getBondCoupons and closes sdk', async () => {
       let receivedOptions: TInvestOptions | undefined;
       let receivedRequest: GetBondCouponsRequest | undefined;
       let getBondCouponsCalls = 0;
       let closeCalls = 0;
-      const command = createBondCouponsCommand((options) => {
+      const run = createCommandRunner(bondCouponsCommand, (options) => {
         receivedOptions = options;
 
         return {
@@ -90,8 +90,7 @@ describe('bond-coupons/cli', () => {
         };
       });
 
-      const output = await commandFacade.run(
-        command,
+      const output = await run(
         [
           'instrument',
           'bond',
@@ -102,8 +101,7 @@ describe('bond-coupons/cli', () => {
           '--from=2026-01-01T00:00:00Z',
           '--to=2026-01-31T00:00:00Z',
           '--format=json'
-        ],
-        undefined
+        ]
       );
 
       assert.deepEqual(receivedOptions, {
