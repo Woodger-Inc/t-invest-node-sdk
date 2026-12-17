@@ -455,9 +455,13 @@ describe('bootstrap cli runner', () => {
     test('prints deprecated figi option warnings to stderr', async () => {
       for (const optionArgs of [['--figi=FUTFIGI'], ['--figi', 'FUTFIGI']]) {
         const { io, read } = createIo();
+
+        // Ошибка даты останавливает команду до чтения токена и подключения к API.
         const exitCode = await runCli([
           'instrument',
-          'get-futures-margin',
+          'get-dividends',
+          '--from=invalid',
+          '--to=2026-01-01T00:00:00Z',
           ...optionArgs
         ], io);
 
@@ -465,22 +469,25 @@ describe('bootstrap cli runner', () => {
         assert.equal(read().stdout, '');
         assert.match(read().stderr, /Warning: '--figi' is deprecated/);
         assert.match(read().stderr, /use '--instrument-id' instead/);
-        assert.match(read().stderr, /Expected '--token' or T_INVEST_TOKEN/);
+        assert.match(read().stderr, /Expected '--from' as date-time/);
       }
     });
 
     test('does not warn for canonical instrument-id option', async () => {
       const { io, read } = createIo();
+
       const exitCode = await runCli([
         'instrument',
-        'get-futures-margin',
+        'get-dividends',
+        '--from=invalid',
+        '--to=2026-01-01T00:00:00Z',
         '--instrument-id=FUTFIGI'
       ], io);
 
       assert.equal(exitCode, cliExitCodes.usageError);
       assert.equal(read().stdout, '');
       assert.doesNotMatch(read().stderr, /deprecated/);
-      assert.match(read().stderr, /Expected '--token' or T_INVEST_TOKEN/);
+      assert.match(read().stderr, /Expected '--from' as date-time/);
     });
 
     test('waits for async stderr writes', async () => {
