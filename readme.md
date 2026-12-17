@@ -1,6 +1,9 @@
 # Node.js SDK for T-Invest API
 
-[![npm version](https://img.shields.io/npm/v/%40woodger%2Ft-invest-node-sdk.svg)](https://www.npmjs.com/package/@woodger/t-invest-node-sdk) [![node](https://img.shields.io/node/v/%40woodger%2Ft-invest-node-sdk.svg)](https://www.npmjs.com/package/@woodger/t-invest-node-sdk) [![types](https://img.shields.io/npm/types/%40woodger%2Ft-invest-node-sdk.svg)](https://www.npmjs.com/package/@woodger/t-invest-node-sdk) [![license](https://img.shields.io/npm/l/%40woodger%2Ft-invest-node-sdk.svg)](LICENSE)
+[![npm version](https://img.shields.io/npm/v/@woodger/t-invest-node-sdk.svg?logo=npm&logoColor=white&color=CB3837)](https://www.npmjs.com/package/@woodger/t-invest-node-sdk)
+[![Node.js version](https://img.shields.io/node/v/@woodger/t-invest-node-sdk.svg?logo=nodedotjs&logoColor=white&color=339933)](https://www.npmjs.com/package/@woodger/t-invest-node-sdk)
+[![TypeScript types](https://img.shields.io/npm/types/@woodger/t-invest-node-sdk.svg?logo=typescript&logoColor=white&color=3178C6)](https://www.npmjs.com/package/@woodger/t-invest-node-sdk)
+[![License](https://img.shields.io/npm/l/@woodger/t-invest-node-sdk.svg?color=007EC6)](LICENSE)
 
 Модуль на [TypeScript](https://www.typescriptlang.org/) для T-Invest API. SDK предоставляет типизированный доступ ко всем gRPC-методам из закреплённых proto-контрактов и включает CLI. В сборке реализованы 107 gRPC-методов в 11 сервисах — 100 одиночных и 7 потоковых.
 
