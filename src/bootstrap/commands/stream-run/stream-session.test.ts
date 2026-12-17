@@ -485,11 +485,11 @@ describe('runStreamRunSession', () => {
 });
 
 function runNextTimer(callbacks: Map<number, () => void>): void {
-  const entry = callbacks.entries().next().value;
+  const entry = callbacks.entries().next();
 
-  assert.notEqual(entry, undefined);
+  assert.ok(!entry.done);
 
-  const [timer, callback] = entry as [number, () => void];
+  const [timer, callback] = entry.value;
 
   callbacks.delete(timer);
   callback();

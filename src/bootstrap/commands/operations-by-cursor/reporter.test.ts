@@ -163,15 +163,18 @@ describe('operations-by-cursor reporter', () => {
           ]
         }));
 
-        assert.equal(report.items.at(0)?.date, '');
-        assert.equal(report.items.at(0)?.payment, null);
-        assert.equal(report.items.at(0)?.price, null);
-        assert.equal(report.items.at(0)?.commission, null);
-        assert.equal(report.items.at(0)?.yield, null);
-        assert.equal(report.items.at(0)?.yieldRelative, '');
-        assert.equal(report.items.at(0)?.accruedInt, null);
-        assert.equal(report.items.at(0)?.cancelDateTime, '');
-        assert.equal(report.items.at(0)?.tradesCount, 0);
+        const [row] = report.items;
+
+        assert.ok(row);
+        assert.equal(row.date, '');
+        assert.equal(row.payment, null);
+        assert.equal(row.price, null);
+        assert.equal(row.commission, null);
+        assert.equal(row.yield, null);
+        assert.equal(row.yieldRelative, '');
+        assert.equal(row.accruedInt, null);
+        assert.equal(row.cancelDateTime, '');
+        assert.equal(row.tradesCount, 0);
       }
     );
   });

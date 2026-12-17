@@ -35,15 +35,16 @@ describe('last-prices reporter', () => {
     });
 
     test('maps missing optional values to empty strings', () => {
-      const report = createLastPricesReport([
+      const [row] = createLastPricesReport([
         lastPrice({
           price: undefined,
           time: undefined
         })
       ]);
 
-      assert.equal(report.at(0)?.price, '');
-      assert.equal(report.at(0)?.time, '');
+      assert.ok(row);
+      assert.equal(row.price, '');
+      assert.equal(row.time, '');
     });
   });
 

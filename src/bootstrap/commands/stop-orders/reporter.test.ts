@@ -72,7 +72,7 @@ describe('stop-orders reporter', () => {
     });
 
     test('maps missing optional values to nulls and empty strings', () => {
-      const report = createStopOrdersReport(response({
+      const [row] = createStopOrdersReport(response({
         stopOrders: [
           stopOrder({
             createDate: undefined,
@@ -84,11 +84,12 @@ describe('stop-orders reporter', () => {
         ]
       }));
 
-      assert.equal(report.at(0)?.createDate, '');
-      assert.equal(report.at(0)?.activationDateTime, '');
-      assert.equal(report.at(0)?.expirationTime, '');
-      assert.equal(report.at(0)?.price, null);
-      assert.equal(report.at(0)?.stopPrice, null);
+      assert.ok(row);
+      assert.equal(row.createDate, '');
+      assert.equal(row.activationDateTime, '');
+      assert.equal(row.expirationTime, '');
+      assert.equal(row.price, null);
+      assert.equal(row.stopPrice, null);
     });
   });
 

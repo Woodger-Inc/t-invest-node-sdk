@@ -39,15 +39,16 @@ describe('last-trades reporter', () => {
     });
 
     test('maps missing optional values to empty strings', () => {
-      const report = createLastTradesReport([
+      const [row] = createLastTradesReport([
         trade({
           price: undefined,
           time: undefined
         })
       ]);
 
-      assert.equal(report.at(0)?.price, '');
-      assert.equal(report.at(0)?.time, '');
+      assert.ok(row);
+      assert.equal(row.price, '');
+      assert.equal(row.time, '');
     });
   });
 

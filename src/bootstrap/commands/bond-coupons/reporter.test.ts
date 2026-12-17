@@ -46,7 +46,7 @@ describe('bond-coupons reporter', () => {
     });
 
     test('maps missing optional values to nulls and empty strings', () => {
-      const report = createBondCouponsReport([
+      const [row] = createBondCouponsReport([
         coupon({
           couponDate: undefined,
           fixDate: undefined,
@@ -56,11 +56,12 @@ describe('bond-coupons reporter', () => {
         })
       ]);
 
-      assert.equal(report.at(0)?.couponDate, '');
-      assert.equal(report.at(0)?.fixDate, '');
-      assert.equal(report.at(0)?.payOneBond, null);
-      assert.equal(report.at(0)?.couponStartDate, '');
-      assert.equal(report.at(0)?.couponEndDate, '');
+      assert.ok(row);
+      assert.equal(row.couponDate, '');
+      assert.equal(row.fixDate, '');
+      assert.equal(row.payOneBond, null);
+      assert.equal(row.couponStartDate, '');
+      assert.equal(row.couponEndDate, '');
     });
   });
 

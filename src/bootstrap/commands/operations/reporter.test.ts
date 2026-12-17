@@ -83,7 +83,7 @@ describe('operations reporter', () => {
     });
 
     test('maps missing optional values to nulls and empty strings', () => {
-      const report = createOperationsReport([
+      const [row] = createOperationsReport([
         operation({
           payment: undefined,
           price: undefined,
@@ -91,9 +91,10 @@ describe('operations reporter', () => {
         })
       ]);
 
-      assert.equal(report.at(0)?.payment, null);
-      assert.equal(report.at(0)?.price, null);
-      assert.equal(report.at(0)?.date, '');
+      assert.ok(row);
+      assert.equal(row.payment, null);
+      assert.equal(row.price, null);
+      assert.equal(row.date, '');
     });
   });
 

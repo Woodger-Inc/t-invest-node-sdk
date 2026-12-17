@@ -54,15 +54,16 @@ describe('find-instrument reporter', () => {
     });
 
     test('maps missing dates to empty strings', () => {
-      const report = createFindInstrumentReport([
+      const [row] = createFindInstrumentReport([
         instrument({
           first1minCandleDate: undefined,
           first1dayCandleDate: undefined
         })
       ]);
 
-      assert.equal(report.at(0)?.first1minCandleDate, '');
-      assert.equal(report.at(0)?.first1dayCandleDate, '');
+      assert.ok(row);
+      assert.equal(row.first1minCandleDate, '');
+      assert.equal(row.first1dayCandleDate, '');
     });
   });
 

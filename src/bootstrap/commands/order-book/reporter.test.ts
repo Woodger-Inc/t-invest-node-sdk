@@ -90,7 +90,11 @@ describe('order-book reporter', () => {
       assert.equal(report.lastPriceTime, '');
       assert.equal(report.closePriceTime, '');
       assert.equal(report.orderBookTime, '');
-      assert.equal(report.levels.at(0)?.price, '');
+
+      const [level] = report.levels;
+
+      assert.ok(level);
+      assert.equal(level.price, '');
     });
   });
 

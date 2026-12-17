@@ -60,13 +60,18 @@ describe('commandHelp', () => {
         }
 
         const row = rows.get(name);
-        const choices = row?.match(/[a-z\d-]+(?:\|[a-z\d-]+)+/i)?.[0]
-          ?? row?.match(/^--[a-z\d-]+=([a-z\d-]+)(?:\s|$)/i)?.[1];
+        const label = `${commandName} --${name}`;
 
+        assert.ok(row, label);
+
+        const choices = row.match(/[a-z\d-]+(?:\|[a-z\d-]+)+/i)?.[0]
+          ?? row.match(/^--[a-z\d-]+=([a-z\d-]+)(?:\s|$)/i)?.[1];
+
+        assert.ok(choices, label);
         assert.deepEqual(
-          choices?.split('|').sort(),
+          choices.split('|').sort(),
           option.choices.map(String).sort(),
-          `${commandName} --${name}`
+          label
         );
       }
     }
@@ -83,13 +88,19 @@ describe('commandHelp', () => {
       ]);
 
       for (const [name, option] of Object.entries(schema)) {
-        if (option.default !== undefined) {
-          assert.equal(
-            rows.get(name)?.match(/\(default: ([^)]+)\)/)?.[1],
-            String(option.default),
-            `${commandName} --${name}`
-          );
+        if (option.default === undefined) {
+          continue;
         }
+
+        const row = rows.get(name);
+        const label = `${commandName} --${name}`;
+
+        assert.ok(row, label);
+
+        const match = row.match(/\(default: ([^)]+)\)/);
+
+        assert.ok(match, label);
+        assert.equal(match[1], String(option.default), label);
       }
     }
   });
