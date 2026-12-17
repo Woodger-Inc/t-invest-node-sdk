@@ -1,6 +1,9 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
-import { command as commandFacade } from '../../cli/contract';
+import { createOutput, createTerminalApp } from 'icore';
+import { command as cli } from '../../cli/contract';
+import { openSdk } from '../sdk-command-lifecycle';
+import { createCommandRunner } from '../command.test.runner';
 import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import {
   SubscriptionAction,
@@ -15,16 +18,7 @@ import type {
 } from '../../../generated/operations';
 import type { TradesStreamResponse } from '../../../generated/orders';
 import { createStreamRunCommand } from './cli';
-
-async function collectOutput(output: AsyncIterable<string>): Promise<string> {
-  let result = '';
-
-  for await (const chunk of output) {
-    result += chunk;
-  }
-
-  return result;
-}
+import type { StreamRunSdk } from './stream-session';
 
 async function* responses<T>(...items: T[]): AsyncIterable<T> {
   for (const item of items) {
@@ -49,7 +43,7 @@ function createUnusedStream(name: string) {
 }
 
 describe('createStreamRunCommand', () => {
-  test('creates sdk on iteration, runs the portfolio stream and closes sdk', async () => {
+  test('runs the portfolio stream and closes the SDK after output', async () => {
     let receivedOptions: TInvestOptions | undefined;
     let receivedRequest: PortfolioStreamRequest | undefined;
     let closeCalls = 0;
@@ -62,55 +56,50 @@ describe('createStreamRunCommand', () => {
             maxEvents: 1
           }
         }),
-      now: () => new Date('2026-06-29T12:00:00.000Z'),
-      createSdk(options) {
-        receivedOptions = options;
+      now: () => new Date('2026-06-29T12:00:00.000Z')
+    });
+    const run = createCommandRunner(command, (options) => {
+      receivedOptions = options;
 
-        return {
-          marketdataStream: {
-            marketDataStream: createUnusedStream('marketDataStream'),
-            marketDataServerSideStream: createUnusedStream(
-              'marketDataServerSideStream'
-            )
-          },
-          operationsStream: {
-            portfolioStream(request) {
-              receivedRequest = request;
+      return {
+        marketdataStream: {
+          marketDataStream: createUnusedStream('marketDataStream'),
+          marketDataServerSideStream: createUnusedStream(
+            'marketDataServerSideStream'
+          )
+        },
+        operationsStream: {
+          portfolioStream(request) {
+            receivedRequest = request;
 
-              return responses({
-                portfolio: {
-                  accountId: 'account-id'
-                }
-              } as PortfolioStreamResponse);
-            },
-            positionsStream: createUnusedStream('positionsStream')
+            return responses({
+              portfolio: {
+                accountId: 'account-id'
+              }
+            } as PortfolioStreamResponse);
           },
-          ordersStream: {
-            tradesStream: createUnusedStream('tradesStream')
-          },
-          close() {
-            closeCalls += 1;
-          }
-        };
-      }
+          positionsStream: createUnusedStream('positionsStream')
+        },
+        ordersStream: {
+          tradesStream: createUnusedStream('tradesStream')
+        },
+        close() {
+          closeCalls += 1;
+        }
+      };
     });
 
-    const output = await commandFacade.run(
-      command,
+    const output = await run(
       [
         'stream',
         'run',
         '--config=stream.json',
         '--token=token',
         '--endpoint=localhost:50051'
-      ],
-      undefined
+      ]
     );
 
-    assert.equal(receivedOptions, undefined);
-    assert.equal(closeCalls, 0);
-
-    const lines = (await collectOutput(output)).trim().split('\n');
+    const lines = output.trim().split('\n');
 
     assert.deepEqual(receivedOptions, {
       token: 'token',
@@ -139,6 +128,60 @@ describe('createStreamRunCommand', () => {
     });
   });
 
+  test('cancels the stream before releasing the SDK when stdout fails', async () => {
+    const events: string[] = [];
+    const command = createStreamRunCommand({
+      readConfig: async () => JSON.stringify({
+        stream: 'operations.portfolioStream',
+        accounts: ['account-id']
+      })
+    });
+    const app = createTerminalApp({
+      commands: cli.registry([command]),
+      createContext({ options }, scope) {
+        return openSdk<StreamRunSdk>(options, scope, () => ({
+          marketdataStream: {
+            marketDataStream: createUnusedStream('marketDataStream'),
+            marketDataServerSideStream: createUnusedStream('marketDataServerSideStream')
+          },
+          operationsStream: {
+            portfolioStream(_request, call) {
+              call?.signal?.addEventListener('abort', () => events.push('abort'));
+
+              return responses({
+                portfolio: { accountId: 'account-id' }
+              } as PortfolioStreamResponse);
+            },
+            positionsStream: createUnusedStream('positionsStream')
+          },
+          ordersStream: { tradesStream: createUnusedStream('tradesStream') },
+          close() {
+            events.push('close');
+          }
+        }));
+      },
+      output: createOutput({
+        stdout: {
+          write() {
+            throw new Error('stdout failed');
+          }
+        },
+        stderr: {
+          write(chunk) {
+            events.push(chunk.trim());
+          }
+        }
+      })
+    });
+
+    const code = await app.run([
+      'stream', 'run', '--config=stream.json', '--token=token', '--endpoint=localhost:50051'
+    ]);
+
+    assert.equal(code, 1);
+    assert.deepEqual(events, ['abort', 'close', 'stdout failed']);
+  });
+
   test('applies runtime overrides from CLI options', async () => {
     const command = createStreamRunCommand({
       readConfig: async () =>
@@ -149,44 +192,43 @@ describe('createStreamRunCommand', () => {
             maxEvents: 1
           }
         }),
-      now: () => new Date('2026-06-29T12:00:00.000Z'),
-      createSdk() {
-        return {
-          marketdataStream: {
-            marketDataStream: createUnusedStream('marketDataStream'),
-            marketDataServerSideStream: createUnusedStream(
-              'marketDataServerSideStream'
-            )
-          },
-          operationsStream: {
-            portfolioStream: createUnusedStream('portfolioStream'),
-            positionsStream: createUnusedStream('positionsStream')
-          },
-          ordersStream: {
-            tradesStream() {
-              return responses(
-                {
-                  ping: {
-                    time: new Date('2026-06-29T12:00:00.000Z')
-                  }
-                } as TradesStreamResponse,
-                {
-                  orderTrades: {
-                    orderId: 'order-id'
-                  }
-                } as TradesStreamResponse
-              );
-            }
-          },
-          // Тестовый SDK не владеет ресурсами.
-          // oxlint-disable-next-line no-empty-function
-          close() {}
-        };
-      }
+      now: () => new Date('2026-06-29T12:00:00.000Z')
+    });
+    const run = createCommandRunner(command, () => {
+      return {
+        marketdataStream: {
+          marketDataStream: createUnusedStream('marketDataStream'),
+          marketDataServerSideStream: createUnusedStream(
+            'marketDataServerSideStream'
+          )
+        },
+        operationsStream: {
+          portfolioStream: createUnusedStream('portfolioStream'),
+          positionsStream: createUnusedStream('positionsStream')
+        },
+        ordersStream: {
+          tradesStream() {
+            return responses(
+              {
+                ping: {
+                  time: new Date('2026-06-29T12:00:00.000Z')
+                }
+              } as TradesStreamResponse,
+              {
+                orderTrades: {
+                  orderId: 'order-id'
+                }
+              } as TradesStreamResponse
+            );
+          }
+        },
+        // Тестовый SDK не владеет ресурсами.
+        // oxlint-disable-next-line no-empty-function
+        close() {}
+      };
     });
 
-    const output = await commandFacade.run(
-      command,
+    const output = await run(
       [
         'stream',
         'run',
@@ -196,12 +238,11 @@ describe('createStreamRunCommand', () => {
         '--max-events=2',
         '--include-pings',
         '--raw'
-      ],
-      undefined
+      ]
     );
 
     assert.deepEqual(
-      (await collectOutput(output)).trim().split('\n').map(
+      output.trim().split('\n').map(
         (line): unknown => JSON.parse(line) as unknown
       ),
       [
@@ -233,44 +274,43 @@ describe('createStreamRunCommand', () => {
               raw: true
             }
           }),
-        now: () => new Date('2026-06-29T12:00:00.000Z'),
-        createSdk() {
-          return {
-            marketdataStream: {
-              marketDataStream: createUnusedStream('marketDataStream'),
-              marketDataServerSideStream: createUnusedStream(
-                'marketDataServerSideStream'
-              )
-            },
-            operationsStream: {
-              portfolioStream: createUnusedStream('portfolioStream'),
-              positionsStream: createUnusedStream('positionsStream')
-            },
-            ordersStream: {
-              tradesStream() {
-                return responses(
-                  {
-                    ping: {
-                      time: new Date('2026-06-29T12:00:00.000Z')
-                    }
-                  } as TradesStreamResponse,
-                  {
-                    orderTrades: {
-                      orderId: 'order-id'
-                    }
-                  } as TradesStreamResponse
-                );
-              }
-            },
-            // Тестовый SDK не владеет ресурсами.
-            // oxlint-disable-next-line no-empty-function
-            close() {}
-          };
-        }
+        now: () => new Date('2026-06-29T12:00:00.000Z')
+      });
+      const run = createCommandRunner(command, () => {
+        return {
+          marketdataStream: {
+            marketDataStream: createUnusedStream('marketDataStream'),
+            marketDataServerSideStream: createUnusedStream(
+              'marketDataServerSideStream'
+            )
+          },
+          operationsStream: {
+            portfolioStream: createUnusedStream('portfolioStream'),
+            positionsStream: createUnusedStream('positionsStream')
+          },
+          ordersStream: {
+            tradesStream() {
+              return responses(
+                {
+                  ping: {
+                    time: new Date('2026-06-29T12:00:00.000Z')
+                  }
+                } as TradesStreamResponse,
+                {
+                  orderTrades: {
+                    orderId: 'order-id'
+                  }
+                } as TradesStreamResponse
+              );
+            }
+          },
+          // Тестовый SDK не владеет ресурсами.
+          // oxlint-disable-next-line no-empty-function
+          close() {}
+        };
       });
 
-      const output = await commandFacade.run(
-        command,
+      const output = await run(
         [
           'stream',
           'run',
@@ -279,11 +319,10 @@ describe('createStreamRunCommand', () => {
           '--endpoint=localhost:50051',
           '--no-include-pings',
           '--no-raw'
-        ],
-        undefined
+        ]
       );
 
-      assert.deepEqual(JSON.parse((await collectOutput(output)).trim()), {
+      assert.deepEqual(JSON.parse(output.trim()), {
         stream: 'orders.tradesStream',
         sequence: 1,
         receivedAt: '2026-06-29T12:00:00.000Z',
@@ -301,18 +340,19 @@ describe('createStreamRunCommand', () => {
         throw new Error('Config should not be read');
       }
     });
+    const run = createCommandRunner(command, () => {
+      throw new Error('SDK should not be created');
+    });
 
     await assert.rejects(
       () =>
-        commandFacade.run(
-          command,
+        run(
           [
             'stream',
             'run',
             '--config=stream.json',
             '--raw=false'
-          ],
-          undefined
+          ]
         ),
       /Expected '--raw' as boolean flag/
     );
@@ -325,24 +365,22 @@ describe('createStreamRunCommand', () => {
         JSON.stringify({
           stream: 'marketdata.marketDataStream',
           requests: []
-        }),
-      createSdk() {
-        createSdkCalls += 1;
+        })
+    });
+    const run = createCommandRunner(command, () => {
+      createSdkCalls += 1;
 
-        throw new Error('sdk should not be created');
-      }
+      throw new Error('sdk should not be created');
     });
 
     await assert.rejects(
       () =>
-        commandFacade.run(
-          command,
+        run(
           [
             'stream',
             'run',
             '--config=stream.json'
-          ],
-          undefined
+          ]
         ),
       /Expected 'requests' to contain at least one market data stream request/
     );
@@ -362,18 +400,16 @@ describe('createStreamRunCommand', () => {
                 depth: 2_147_483_648
               }]
             }
-          }),
-        createSdk() {
-          throw new Error('sdk should not be created');
-        }
+          })
+      });
+      const run = createCommandRunner(command, () => {
+        throw new Error('sdk should not be created');
       });
 
       await assert.rejects(
         () =>
-          commandFacade.run(
-            command,
-            ['stream', 'run', '--config=stream.json'],
-            undefined
+          run(
+            ['stream', 'run', '--config=stream.json']
           ),
         new RegExp(
           `Expected 'subscriptions\\.orderBooks\\[\\]\\.depth' to be less than or equal to ${maxInt32}`
@@ -404,50 +440,46 @@ describe('createStreamRunCommand', () => {
               maxEvents: 1
             }
           }),
-        now: () => new Date('2026-06-29T12:00:00.000Z'),
-        createSdk() {
-          return {
-            marketdataStream: {
-              marketDataStream(requests) {
-                receivedRequests = collectRequests(requests);
+        now: () => new Date('2026-06-29T12:00:00.000Z')
+      });
+      const run = createCommandRunner(command, () => {
+        return {
+          marketdataStream: {
+            marketDataStream(requests) {
+              receivedRequests = collectRequests(requests);
 
-                return responses({
-                  trade: {
-                    instrumentUid: 'trade-id'
-                  }
-                } as MarketDataResponse);
-              },
-              marketDataServerSideStream: createUnusedStream(
-                'marketDataServerSideStream'
-              )
+              return responses({
+                trade: {
+                  instrumentUid: 'trade-id'
+                }
+              } as MarketDataResponse);
             },
-            operationsStream: {
-              portfolioStream: createUnusedStream('portfolioStream'),
-              positionsStream: createUnusedStream('positionsStream')
-            },
-            ordersStream: {
-              tradesStream: createUnusedStream('tradesStream')
-            },
-            // Тестовый SDK не владеет ресурсами.
-            // oxlint-disable-next-line no-empty-function
-            close() {}
-          };
-        }
+            marketDataServerSideStream: createUnusedStream(
+              'marketDataServerSideStream'
+            )
+          },
+          operationsStream: {
+            portfolioStream: createUnusedStream('portfolioStream'),
+            positionsStream: createUnusedStream('positionsStream')
+          },
+          ordersStream: {
+            tradesStream: createUnusedStream('tradesStream')
+          },
+          // Тестовый SDK не владеет ресурсами.
+          // oxlint-disable-next-line no-empty-function
+          close() {}
+        };
       });
 
-      const output = await commandFacade.run(
-        command,
+      const output = await run(
         [
           'stream',
           'run',
           '--config=stream.json',
           '--token=token',
           '--endpoint=localhost:50051'
-        ],
-        undefined
+        ]
       );
-
-      const result = await collectOutput(output);
 
       if (receivedRequests === undefined) {
         throw new Error(
@@ -471,7 +503,7 @@ describe('createStreamRunCommand', () => {
           }
         }
       ]);
-      assert.deepEqual(JSON.parse(result.trim()), {
+      assert.deepEqual(JSON.parse(output.trim()), {
         stream: 'marketdata.marketDataStream',
         sequence: 1,
         receivedAt: '2026-06-29T12:00:00.000Z',

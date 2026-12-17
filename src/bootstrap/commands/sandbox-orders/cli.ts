@@ -4,18 +4,15 @@
  * Здесь допустимы:
  * - объявление command path и option schema;
  * - переиспользование общего production/Sandbox request mapper-а;
- * - выполнение короткого SDK lifecycle через общий bootstrap helper;
+ * - вызов SDK из контекста команды и передача ответа в форматтер.
  *
  * Здесь не должно быть ручного table/json rendering или application report
  * contracts.
  */
 
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import type { GetOrdersRequest, GetOrdersResponse } from '../../../generated/orders';
-import { command } from '../../cli/contract';
-import { runSdkCommand } from '../sdk-command-lifecycle';
+import { sdkCommand } from '../../cli/contract';
 import { withSdkOptions } from '../../args/command-options';
-import { TInvestNodeSDK } from '../../t-invest-node-sdk';
 import { createOrdersRequest } from '../orders/request.mapper';
 import { formatOrders, ordersFormats } from '../orders/reporter';
 
@@ -26,14 +23,9 @@ type SandboxOrdersSdk = {
   close(): void;
 };
 
-type SandboxOrdersSdkFactory = (options: TInvestOptions) => SandboxOrdersSdk;
-
-export function createSandboxOrdersCommand(
-  createSdk: SandboxOrdersSdkFactory = (options) =>
-    new TInvestNodeSDK(options)
-) {
-  return command.define({
-    path: ['sandbox', 'order', 'list'] as const,
+export const sandboxOrdersCommand = sdkCommand<SandboxOrdersSdk>().define(
+  {
+    path: ['sandbox', 'order', 'list'],
     options: withSdkOptions({
       'account-id': {
         type: 'string',
@@ -45,17 +37,15 @@ export function createSandboxOrdersCommand(
         default: 'table'
       }
     }),
-    async handle({ options }) {
-      const request = createOrdersRequest(options);
-      const { format } = options;
-
-      return runSdkCommand(options, createSdk, async (sdk) => {
-        const response = await sdk.sandbox.getSandboxOrders(request);
-
-        return formatOrders(response, format);
-      });
+    prepare({ options }) {
+      return createOrdersRequest(options);
     }
-  });
-}
+  },
+  {
+    async handle({ context: sdk, payload: request, options: { format } }) {
+      const response = await sdk.sandbox.getSandboxOrders(request);
 
-export const sandboxOrdersCommand = createSandboxOrdersCommand();
+      return formatOrders(response, format);
+    }
+  }
+);

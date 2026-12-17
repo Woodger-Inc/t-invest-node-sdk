@@ -1,10 +1,10 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
-import { command as commandFacade } from '../../cli/contract';
+import { createCommandRunner } from '../command.test.runner';
 import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import { InstrumentType } from '../../../generated/common';
 import type { AssetsRequest, AssetsResponse } from '../../../generated/instruments';
-import { createAssetsCommand, createAssetsRequest } from './cli';
+import { assetsCommand, createAssetsRequest } from './cli';
 
 function response(overrides: Partial<AssetsResponse> = {}): AssetsResponse {
   return {
@@ -46,12 +46,12 @@ describe('assets/cli', () => {
     });
   });
 
-  describe('createAssetsCommand', () => {
+  describe('assetsCommand', () => {
     test('calls getAssets and closes sdk', async () => {
       let receivedOptions: TInvestOptions | undefined;
       let receivedRequest: AssetsRequest | undefined;
       let closeCalls = 0;
-      const command = createAssetsCommand((options) => {
+      const run = createCommandRunner(assetsCommand, (options) => {
         receivedOptions = options;
 
         return {
@@ -68,8 +68,7 @@ describe('assets/cli', () => {
         };
       });
 
-      const output = await commandFacade.run(
-        command,
+      const output = await run(
         [
           'instrument',
           'asset',
@@ -78,8 +77,7 @@ describe('assets/cli', () => {
           '--endpoint=localhost:50051',
           '--instrument-type=share',
           '--format=json'
-        ],
-        undefined
+        ]
       );
 
       assert.deepEqual(receivedOptions, {

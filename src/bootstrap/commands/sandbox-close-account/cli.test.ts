@@ -1,24 +1,22 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
-import { command as commandFacade } from '../../cli/contract';
+import { createCommandRunner } from '../command.test.runner';
 import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import type { CloseSandboxAccountRequest } from '../../../generated/sandbox';
-import { createSandboxCloseAccountCommand } from './cli';
+import { sandboxCloseAccountCommand } from './cli';
 
-describe('createSandboxCloseAccountCommand', () => {
+describe('sandboxCloseAccountCommand', () => {
   test('requires explicit confirmation before creating sdk', async () => {
     let sdkCreated = false;
-    const command = createSandboxCloseAccountCommand(() => {
+    const run = createCommandRunner(sandboxCloseAccountCommand, () => {
       sdkCreated = true;
       throw new Error('must not create sdk');
     });
 
     await assert.rejects(
       () =>
-        commandFacade.run(
-          command,
-          ['sandbox', 'account', 'close', '--account-id=sandbox-account-id'],
-          undefined
+        run(
+          ['sandbox', 'account', 'close', '--account-id=sandbox-account-id']
         ),
       /Expected '--confirm' to execute side-effect command/
     );
@@ -29,7 +27,7 @@ describe('createSandboxCloseAccountCommand', () => {
     let receivedOptions: TInvestOptions | undefined;
     let receivedRequest: CloseSandboxAccountRequest | undefined;
     let closeCalls = 0;
-    const command = createSandboxCloseAccountCommand((options) => {
+    const run = createCommandRunner(sandboxCloseAccountCommand, (options) => {
       receivedOptions = options;
 
       return {
@@ -46,8 +44,7 @@ describe('createSandboxCloseAccountCommand', () => {
       };
     });
 
-    const output = await commandFacade.run(
-      command,
+    const output = await run(
       [
         'sandbox',
         'account',
@@ -57,8 +54,7 @@ describe('createSandboxCloseAccountCommand', () => {
         '--account-id=sandbox-account-id',
         '--confirm',
         '--format=json'
-      ],
-      undefined
+      ]
     );
 
     assert.deepEqual(receivedOptions, {

@@ -4,24 +4,21 @@
  * Здесь допустимы:
  * - объявление command path и option schema;
  * - преобразование CLI options в generated request;
- * - выполнение короткого SDK lifecycle через общий bootstrap helper;
+ * - вызов SDK из контекста команды и передача ответа в форматтер.
  *
  * Здесь не должно быть ручного table/json rendering или application report
  * contracts.
  */
 
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import {
   GetStopOrdersRequest,
   StopOrderStatusOption,
   type GetStopOrdersResponse
 } from '../../../generated/stoporders';
 import type { InferOptions } from 'icore';
-import { command } from '../../cli/contract';
-import { runSdkCommand } from '../sdk-command-lifecycle';
+import { sdkCommand } from '../../cli/contract';
 import type { CommandRequestOptions } from '../../args/command-options';
 import { withSdkOptions } from '../../args/command-options';
-import { TInvestNodeSDK } from '../../t-invest-node-sdk';
 import { formatStopOrders, stopOrdersFormats } from './reporter';
 
 type StopOrdersSdk = {
@@ -30,8 +27,6 @@ type StopOrdersSdk = {
   };
   close(): void;
 };
-
-type StopOrdersSdkFactory = (options: TInvestOptions) => StopOrdersSdk;
 
 type StopOrdersOptions = InferOptions<typeof stopOrdersOptionsSchema>;
 type StopOrdersRequestOptions = CommandRequestOptions<StopOrdersOptions, 'account-id'>;
@@ -48,27 +43,22 @@ const stopOrdersOptionsSchema = withSdkOptions({
   }
 });
 
-export function createStopOrdersCommand(
-  createSdk: StopOrdersSdkFactory = (options) =>
-    new TInvestNodeSDK(options)
-) {
-  return command.define({
-    path: ['stop-order', 'list'] as const,
+export const stopOrdersCommand = sdkCommand<StopOrdersSdk>().define(
+  {
+    path: ['stop-order', 'list'],
     options: stopOrdersOptionsSchema,
-    async handle({ options }) {
-      const request = createStopOrdersRequest(options);
-      const { format } = options;
-
-      return runSdkCommand(options, createSdk, async (sdk) => {
-        const response = await sdk.stopOrders.getStopOrders(request);
-
-        return formatStopOrders(response, format);
-      });
+    prepare({ options }) {
+      return createStopOrdersRequest(options);
     }
-  });
-}
+  },
+  {
+    async handle({ context: sdk, payload: request, options: { format } }) {
+      const response = await sdk.stopOrders.getStopOrders(request);
 
-export const stopOrdersCommand = createStopOrdersCommand();
+      return formatStopOrders(response, format);
+    }
+  }
+);
 
 export function createStopOrdersRequest(options: StopOrdersRequestOptions): GetStopOrdersRequest {
   return {

@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
-import { command as commandFacade } from '../../cli/contract';
+import { createCommandRunner } from '../command.test.runner';
 import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import {
   OrderDirection,
@@ -9,7 +9,7 @@ import {
   type PostOrderResponse,
   type ReplaceOrderRequest
 } from '../../../generated/orders';
-import { createSandboxReplaceOrderCommand } from './cli';
+import { sandboxReplaceOrderCommand } from './cli';
 
 function replaceOrderResponse(overrides: Partial<PostOrderResponse> = {}): PostOrderResponse {
   return {
@@ -35,18 +35,17 @@ function replaceOrderResponse(overrides: Partial<PostOrderResponse> = {}): PostO
   } as PostOrderResponse;
 }
 
-describe('createSandboxReplaceOrderCommand', () => {
+describe('sandboxReplaceOrderCommand', () => {
   test('requires explicit confirmation before creating sdk', async () => {
     let sdkCreated = false;
-    const command = createSandboxReplaceOrderCommand(() => {
+    const run = createCommandRunner(sandboxReplaceOrderCommand, () => {
       sdkCreated = true;
       throw new Error('must not create sdk');
     });
 
     await assert.rejects(
       () =>
-        commandFacade.run(
-          command,
+        run(
           [
             'sandbox',
             'order',
@@ -57,8 +56,7 @@ describe('createSandboxReplaceOrderCommand', () => {
             '--quantity=5',
             '--price=101.5',
             '--price-type=currency'
-          ],
-          undefined
+          ]
         ),
       /Expected '--confirm' to execute side-effect command/
     );
@@ -69,7 +67,7 @@ describe('createSandboxReplaceOrderCommand', () => {
     let receivedOptions: TInvestOptions | undefined;
     let receivedRequest: ReplaceOrderRequest | undefined;
     let closeCalls = 0;
-    const command = createSandboxReplaceOrderCommand((options) => {
+    const run = createCommandRunner(sandboxReplaceOrderCommand, (options) => {
       receivedOptions = options;
 
       return {
@@ -86,8 +84,7 @@ describe('createSandboxReplaceOrderCommand', () => {
       };
     });
 
-    const output = await commandFacade.run(
-      command,
+    const output = await run(
       [
         'sandbox',
         'order',
@@ -102,8 +99,7 @@ describe('createSandboxReplaceOrderCommand', () => {
         '--price-type=currency',
         '--confirm',
         '--format=json'
-      ],
-      undefined
+      ]
     );
 
     assert.deepEqual(receivedOptions, {

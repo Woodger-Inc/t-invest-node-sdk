@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
-import { command as commandFacade } from '../../cli/contract';
+import { createCommandRunner } from '../command.test.runner';
 import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import {
   OrderDirection,
@@ -9,7 +9,7 @@ import {
   type PostOrderRequest,
   type PostOrderResponse
 } from '../../../generated/orders';
-import { createPostOrderCommand } from './cli';
+import { postOrderCommand } from './cli';
 
 function postOrderResponse(overrides: Partial<PostOrderResponse> = {}): PostOrderResponse {
   return {
@@ -35,18 +35,17 @@ function postOrderResponse(overrides: Partial<PostOrderResponse> = {}): PostOrde
   } as PostOrderResponse;
 }
 
-describe('createPostOrderCommand', () => {
+describe('postOrderCommand', () => {
   test('requires explicit confirmation before creating sdk', async () => {
     let sdkCreated = false;
-    const command = createPostOrderCommand(() => {
+    const run = createCommandRunner(postOrderCommand, () => {
       sdkCreated = true;
       throw new Error('must not create sdk');
     });
 
     await assert.rejects(
       () =>
-        commandFacade.run(
-          command,
+        run(
           [
             'order',
             'place',
@@ -56,8 +55,7 @@ describe('createPostOrderCommand', () => {
             '--direction=buy',
             '--order-type=market',
             '--order-id=idempotency-key'
-          ],
-          undefined
+          ]
         ),
       /Expected '--confirm' to execute side-effect command/
     );
@@ -66,15 +64,14 @@ describe('createPostOrderCommand', () => {
 
   test('rejects an unsafe quantity before creating sdk', async () => {
     let sdkCreated = false;
-    const command = createPostOrderCommand(() => {
+    const run = createCommandRunner(postOrderCommand, () => {
       sdkCreated = true;
       throw new Error('must not create sdk');
     });
 
     await assert.rejects(
       () =>
-        commandFacade.run(
-          command,
+        run(
           [
             'order',
             'place',
@@ -85,8 +82,7 @@ describe('createPostOrderCommand', () => {
             '--order-type=market',
             '--order-id=idempotency-key',
             '--confirm'
-          ],
-          undefined
+          ]
         ),
       /Expected '--quantity' as a safe integer/
     );
@@ -97,7 +93,7 @@ describe('createPostOrderCommand', () => {
     let receivedOptions: TInvestOptions | undefined;
     let receivedRequest: PostOrderRequest | undefined;
     let closeCalls = 0;
-    const command = createPostOrderCommand((options) => {
+    const run = createCommandRunner(postOrderCommand, (options) => {
       receivedOptions = options;
 
       return {
@@ -114,8 +110,7 @@ describe('createPostOrderCommand', () => {
       };
     });
 
-    const output = await commandFacade.run(
-      command,
+    const output = await run(
       [
         'order',
         'place',
@@ -130,8 +125,7 @@ describe('createPostOrderCommand', () => {
         '--order-id=idempotency-key',
         '--confirm',
         '--format=json'
-      ],
-      undefined
+      ]
     );
 
     assert.deepEqual(receivedOptions, {

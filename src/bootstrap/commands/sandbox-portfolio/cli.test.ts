@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
-import { command as commandFacade } from '../../cli/contract';
+import { createCommandRunner } from '../command.test.runner';
 import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import type { MoneyValue, Quotation } from '../../../generated/common';
 import {
@@ -8,7 +8,7 @@ import {
   type PortfolioRequest,
   type PortfolioResponse
 } from '../../../generated/operations';
-import { createSandboxPortfolioCommand } from './cli';
+import { sandboxPortfolioCommand } from './cli';
 
 function money(units: number, nano: number, currency = 'rub'): MoneyValue {
   return {
@@ -43,12 +43,12 @@ function portfolioResponse(overrides: Partial<PortfolioResponse> = {}): Portfoli
   } as PortfolioResponse;
 }
 
-describe('createSandboxPortfolioCommand', () => {
+describe('sandboxPortfolioCommand', () => {
   test('calls getSandboxPortfolio and closes sdk', async () => {
     let receivedOptions: TInvestOptions | undefined;
     let receivedRequest: PortfolioRequest | undefined;
     let closeCalls = 0;
-    const command = createSandboxPortfolioCommand((options) => {
+    const run = createCommandRunner(sandboxPortfolioCommand, (options) => {
       receivedOptions = options;
 
       return {
@@ -65,8 +65,7 @@ describe('createSandboxPortfolioCommand', () => {
       };
     });
 
-    const output = await commandFacade.run(
-      command,
+    const output = await run(
       [
         'sandbox',
         'portfolio',
@@ -75,8 +74,7 @@ describe('createSandboxPortfolioCommand', () => {
         '--account-id=sandbox-account-id',
         '--currency=usd',
         '--format=json'
-      ],
-      undefined
+      ]
     );
 
     assert.deepEqual(receivedOptions, {

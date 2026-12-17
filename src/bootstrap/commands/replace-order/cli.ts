@@ -4,18 +4,15 @@
  * Здесь допустимы:
  * - объявление command path и option schema;
  * - делегирование request mapping в command-owned mapper;
- * - выполнение короткого SDK lifecycle через общий bootstrap helper;
+ * - вызов SDK из контекста команды и передача ответа в форматтер.
  *
  * Здесь не должно быть ручного table/json rendering или application report
  * contracts.
  */
 
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import { type PostOrderResponse, type ReplaceOrderRequest } from '../../../generated/orders';
-import { command } from '../../cli/contract';
-import { runSdkCommand } from '../sdk-command-lifecycle';
+import { sdkCommand } from '../../cli/contract';
 import { positiveSafeIntegerOption, withSdkOptions } from '../../args/command-options';
-import { TInvestNodeSDK } from '../../t-invest-node-sdk';
 import {
   assertSideEffectConfirmed,
   sideEffectConfirmationOptionsSchema
@@ -30,16 +27,11 @@ type ReplaceOrderSdk = {
   close(): void;
 };
 
-type ReplaceOrderSdkFactory = (options: TInvestOptions) => ReplaceOrderSdk;
-
 const replaceOrderPriceTypeNames = ['point', 'currency'] as const;
 
-export function createReplaceOrderCommand(
-  createSdk: ReplaceOrderSdkFactory = (options) =>
-    new TInvestNodeSDK(options)
-) {
-  return command.define({
-    path: ['order', 'replace'] as const,
+export const replaceOrderCommand = sdkCommand<ReplaceOrderSdk>().define(
+  {
+    path: ['order', 'replace'],
     options: withSdkOptions({
       'account-id': {
         type: 'string',
@@ -73,19 +65,17 @@ export function createReplaceOrderCommand(
         default: 'table'
       }
     }),
-    async handle({ options }) {
+    prepare({ options }) {
       assertSideEffectConfirmed(options.confirm);
 
-      const request = createReplaceOrderRequest(options);
-      const { format } = options;
-
-      return runSdkCommand(options, createSdk, async (sdk) => {
-        const response = await sdk.orders.replaceOrder(request);
-
-        return formatReplaceOrder(response, format);
-      });
+      return createReplaceOrderRequest(options);
     }
-  });
-}
+  },
+  {
+    async handle({ context: sdk, payload: request, options: { format } }) {
+      const response = await sdk.orders.replaceOrder(request);
 
-export const replaceOrderCommand = createReplaceOrderCommand();
+      return formatReplaceOrder(response, format);
+    }
+  }
+);

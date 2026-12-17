@@ -1,9 +1,9 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
-import { command as commandFacade } from '../../cli/contract';
+import { createCommandRunner } from '../command.test.runner';
 import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import type { SandboxPayInRequest } from '../../../generated/sandbox';
-import { createSandboxPayInCommand, createSandboxPayInRequest } from './cli';
+import { sandboxPayInCommand, createSandboxPayInRequest } from './cli';
 
 describe('sandbox-pay-in/cli', () => {
   describe('createSandboxPayInRequest', () => {
@@ -34,24 +34,22 @@ describe('sandbox-pay-in/cli', () => {
     });
   });
 
-  describe('createSandboxPayInCommand', () => {
+  describe('sandboxPayInCommand', () => {
     test('requires explicit confirmation before creating sdk', async () => {
       let sdkCreated = false;
-      const command = createSandboxPayInCommand(() => {
+      const run = createCommandRunner(sandboxPayInCommand, () => {
         sdkCreated = true;
         throw new Error('must not create sdk');
       });
 
       await assert.rejects(
-        () => commandFacade.run(
-          command,
+        () => run(
           [
             'sandbox',
             'pay-in',
             '--account-id=sandbox-account-id',
             '--amount=100'
-          ],
-          undefined
+          ]
         ),
         /Expected '--confirm' to execute side-effect command/
       );
@@ -62,7 +60,7 @@ describe('sandbox-pay-in/cli', () => {
       let receivedOptions: TInvestOptions | undefined;
       let receivedRequest: SandboxPayInRequest | undefined;
       let closeCalls = 0;
-      const command = createSandboxPayInCommand((options) => {
+      const run = createCommandRunner(sandboxPayInCommand, (options) => {
         receivedOptions = options;
 
         return {
@@ -85,8 +83,7 @@ describe('sandbox-pay-in/cli', () => {
         };
       });
 
-      const output = await commandFacade.run(
-        command,
+      const output = await run(
         [
           'sandbox',
           'pay-in',
@@ -97,8 +94,7 @@ describe('sandbox-pay-in/cli', () => {
           '--currency=rub',
           '--confirm',
           '--format=json'
-        ],
-        undefined
+        ]
       );
 
       assert.deepEqual(receivedOptions, {

@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
-import { command as commandFacade } from '../../cli/contract';
+import { createCommandRunner } from '../command.test.runner';
 import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import { InstrumentType } from '../../../generated/common';
 import {
@@ -8,7 +8,7 @@ import {
   EditFavoritesRequest,
   type EditFavoritesResponse
 } from '../../../generated/instruments';
-import { createEditFavoritesCommand, createEditFavoritesRequest } from './cli';
+import { editFavoritesCommand, createEditFavoritesRequest } from './cli';
 
 function editFavoritesResponse(): EditFavoritesResponse {
   return {
@@ -52,26 +52,24 @@ describe('edit-favorites/cli', () => {
     });
   });
 
-  describe('createEditFavoritesCommand', () => {
+  describe('editFavoritesCommand', () => {
     test('requires explicit confirmation before creating sdk', async () => {
       let sdkCreated = false;
-      const command = createEditFavoritesCommand(() => {
+      const run = createCommandRunner(editFavoritesCommand, () => {
         sdkCreated = true;
         throw new Error('must not create sdk');
       });
 
       await assert.rejects(
         () =>
-          commandFacade.run(
-            command,
+          run(
             [
               'instrument',
               'favorite',
               'edit',
               '--instrument-id=figi-1',
               '--action=add'
-            ],
-            undefined
+            ]
           ),
         /Expected '--confirm' to execute side-effect command/
       );
@@ -82,7 +80,7 @@ describe('edit-favorites/cli', () => {
       let receivedOptions: TInvestOptions | undefined;
       let receivedRequest: EditFavoritesRequest | undefined;
       let closeCalls = 0;
-      const command = createEditFavoritesCommand((options) => {
+      const run = createCommandRunner(editFavoritesCommand, (options) => {
         receivedOptions = options;
 
         return {
@@ -99,8 +97,7 @@ describe('edit-favorites/cli', () => {
         };
       });
 
-      const output = await commandFacade.run(
-        command,
+      const output = await run(
         [
           'instrument',
           'favorite',
@@ -111,8 +108,7 @@ describe('edit-favorites/cli', () => {
           '--action=add',
           '--confirm',
           '--format=json'
-        ],
-        undefined
+        ]
       );
 
       assert.deepEqual(receivedOptions, {

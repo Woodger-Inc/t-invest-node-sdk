@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
-import { command as commandFacade } from '../../cli/contract';
+import { createCommandRunner } from '../command.test.runner';
 import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import {
   OrderDirection,
@@ -9,7 +9,7 @@ import {
   type PostOrderRequest,
   type PostOrderResponse
 } from '../../../generated/orders';
-import { createSandboxPostOrderCommand } from './cli';
+import { sandboxPostOrderCommand } from './cli';
 
 function postOrderResponse(overrides: Partial<PostOrderResponse> = {}): PostOrderResponse {
   return {
@@ -35,18 +35,17 @@ function postOrderResponse(overrides: Partial<PostOrderResponse> = {}): PostOrde
   } as PostOrderResponse;
 }
 
-describe('createSandboxPostOrderCommand', () => {
+describe('sandboxPostOrderCommand', () => {
   test('requires explicit confirmation before creating sdk', async () => {
     let sdkCreated = false;
-    const command = createSandboxPostOrderCommand(() => {
+    const run = createCommandRunner(sandboxPostOrderCommand, () => {
       sdkCreated = true;
       throw new Error('must not create sdk');
     });
 
     await assert.rejects(
       () =>
-        commandFacade.run(
-          command,
+        run(
           [
             'sandbox',
             'order',
@@ -57,8 +56,7 @@ describe('createSandboxPostOrderCommand', () => {
             '--direction=buy',
             '--order-type=market',
             '--order-id=idempotency-key'
-          ],
-          undefined
+          ]
         ),
       /Expected '--confirm' to execute side-effect command/
     );
@@ -69,7 +67,7 @@ describe('createSandboxPostOrderCommand', () => {
     let receivedOptions: TInvestOptions | undefined;
     let receivedRequest: PostOrderRequest | undefined;
     let closeCalls = 0;
-    const command = createSandboxPostOrderCommand((options) => {
+    const run = createCommandRunner(sandboxPostOrderCommand, (options) => {
       receivedOptions = options;
 
       return {
@@ -86,8 +84,7 @@ describe('createSandboxPostOrderCommand', () => {
       };
     });
 
-    const output = await commandFacade.run(
-      command,
+    const output = await run(
       [
         'sandbox',
         'order',
@@ -103,8 +100,7 @@ describe('createSandboxPostOrderCommand', () => {
         '--order-id=idempotency-key',
         '--confirm',
         '--format=json'
-      ],
-      undefined
+      ]
     );
 
     assert.deepEqual(receivedOptions, {

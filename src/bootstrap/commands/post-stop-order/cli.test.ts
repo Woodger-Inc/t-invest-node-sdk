@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
-import { command as commandFacade } from '../../cli/contract';
+import { createCommandRunner } from '../command.test.runner';
 import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import { PriceType } from '../../../generated/common';
 import {
@@ -11,7 +11,7 @@ import {
   TakeProfitType,
   type PostStopOrderRequest
 } from '../../../generated/stoporders';
-import { createPostStopOrderCommand, createPostStopOrderRequest } from './cli';
+import { postStopOrderCommand, createPostStopOrderRequest } from './cli';
 
 describe('post-stop-order/cli', () => {
   describe('createPostStopOrderRequest', () => {
@@ -88,18 +88,17 @@ describe('post-stop-order/cli', () => {
     });
   });
 
-  describe('createPostStopOrderCommand', () => {
+  describe('postStopOrderCommand', () => {
     test('requires explicit confirmation before creating sdk', async () => {
       let sdkCreated = false;
-      const command = createPostStopOrderCommand(() => {
+      const run = createCommandRunner(postStopOrderCommand, () => {
         sdkCreated = true;
         throw new Error('must not create sdk');
       });
 
       await assert.rejects(
         () =>
-          commandFacade.run(
-            command,
+          run(
             [
               'stop-order',
               'place',
@@ -110,8 +109,7 @@ describe('post-stop-order/cli', () => {
               '--direction=sell',
               '--expiration-type=good-till-cancel',
               '--stop-order-type=stop-loss'
-            ],
-            undefined
+            ]
           ),
         /Expected '--confirm' to execute side-effect command/
       );
@@ -122,7 +120,7 @@ describe('post-stop-order/cli', () => {
       let receivedOptions: TInvestOptions | undefined;
       let receivedRequest: PostStopOrderRequest | undefined;
       let closeCalls = 0;
-      const command = createPostStopOrderCommand((options) => {
+      const run = createCommandRunner(postStopOrderCommand, (options) => {
         receivedOptions = options;
 
         return {
@@ -143,8 +141,7 @@ describe('post-stop-order/cli', () => {
         };
       });
 
-      const output = await commandFacade.run(
-        command,
+      const output = await run(
         [
           'stop-order',
           'place',
@@ -159,8 +156,7 @@ describe('post-stop-order/cli', () => {
           '--stop-order-type=stop-loss',
           '--confirm',
           '--format=json'
-        ],
-        undefined
+        ]
       );
 
       assert.deepEqual(receivedOptions, {

@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
-import { command as commandFacade } from '../../cli/contract';
+import { createCommandRunner } from '../command.test.runner';
 import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import type { Quotation } from '../../../generated/common';
 import type {
@@ -8,7 +8,7 @@ import type {
   GetOrderBookResponse,
   Order
 } from '../../../generated/marketdata';
-import { createOrderBookCommand, createOrderBookRequest } from './cli';
+import { orderBookCommand, createOrderBookRequest } from './cli';
 
 function quotation(units: number, nano: number): Quotation {
   return {
@@ -59,12 +59,12 @@ describe('order-book/cli', () => {
     });
   });
 
-  describe('createOrderBookCommand', () => {
+  describe('orderBookCommand', () => {
     test('calls getOrderBook and closes sdk', async () => {
       let receivedOptions: TInvestOptions | undefined;
       let receivedRequest: GetOrderBookRequest | undefined;
       let closeCalls = 0;
-      const command = createOrderBookCommand((options) => {
+      const run = createCommandRunner(orderBookCommand, (options) => {
         receivedOptions = options;
 
         return {
@@ -81,8 +81,7 @@ describe('order-book/cli', () => {
         };
       });
 
-      const output = await commandFacade.run(
-        command,
+      const output = await run(
         [
           'market',
           'order-book',
@@ -91,8 +90,7 @@ describe('order-book/cli', () => {
           '--instrument-id=BBG00QPYJ5H0',
           '--depth=10',
           '--format=json'
-        ],
-        undefined
+        ]
       );
 
       assert.deepEqual(receivedOptions, {

@@ -4,18 +4,15 @@
  * Здесь допустимы:
  * - объявление command path и option schema;
  * - делегирование request mapping в command-owned mapper;
- * - выполнение короткого SDK lifecycle через общий bootstrap helper;
+ * - вызов SDK из контекста команды и передача ответа в форматтер.
  *
  * Здесь не должно быть ручного table/json rendering или application report
  * contracts.
  */
 
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import type { GetOrderStateRequest, OrderState } from '../../../generated/orders';
-import { command } from '../../cli/contract';
-import { runSdkCommand } from '../sdk-command-lifecycle';
+import { sdkCommand } from '../../cli/contract';
 import { withSdkOptions } from '../../args/command-options';
-import { TInvestNodeSDK } from '../../t-invest-node-sdk';
 import { formatOrderState, orderStateFormats } from './reporter';
 import { createOrderStateRequest } from './request.mapper';
 
@@ -26,14 +23,9 @@ type OrderStateSdk = {
   close(): void;
 };
 
-type OrderStateSdkFactory = (options: TInvestOptions) => OrderStateSdk;
-
-export function createOrderStateCommand(
-  createSdk: OrderStateSdkFactory = (options) =>
-    new TInvestNodeSDK(options)
-) {
-  return command.define({
-    path: ['order', 'show'] as const,
+export const orderStateCommand = sdkCommand<OrderStateSdk>().define(
+  {
+    path: ['order', 'show'],
     options: withSdkOptions({
       'account-id': {
         type: 'string',
@@ -52,17 +44,15 @@ export function createOrderStateCommand(
         default: 'table'
       }
     }),
-    async handle({ options }) {
-      const request = createOrderStateRequest(options);
-      const { format } = options;
-
-      return runSdkCommand(options, createSdk, async (sdk) => {
-        const response = await sdk.orders.getOrderState(request);
-
-        return formatOrderState(response, format);
-      });
+    prepare({ options }) {
+      return createOrderStateRequest(options);
     }
-  });
-}
+  },
+  {
+    async handle({ context: sdk, payload: request, options: { format } }) {
+      const response = await sdk.orders.getOrderState(request);
 
-export const orderStateCommand = createOrderStateCommand();
+      return formatOrderState(response, format);
+    }
+  }
+);

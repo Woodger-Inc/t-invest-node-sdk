@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
-import { command as commandFacade } from '../../cli/contract';
+import { createCommandRunner } from '../command.test.runner';
 import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import type { MoneyValue } from '../../../generated/common';
 import {
@@ -10,7 +10,7 @@ import {
   type GetOrdersRequest,
   type GetOrdersResponse
 } from '../../../generated/orders';
-import { createOrdersCommand } from './cli';
+import { ordersCommand } from './cli';
 
 function money(units: number, nano: number, currency = 'rub'): MoneyValue {
   return {
@@ -51,12 +51,12 @@ function ordersResponse(overrides: Partial<GetOrdersResponse> = {}): GetOrdersRe
   } as GetOrdersResponse;
 }
 
-describe('createOrdersCommand', () => {
+describe('ordersCommand', () => {
   test('calls getOrders and closes sdk', async () => {
     let receivedOptions: TInvestOptions | undefined;
     let receivedRequest: GetOrdersRequest | undefined;
     let closeCalls = 0;
-    const command = createOrdersCommand((options) => {
+    const run = createCommandRunner(ordersCommand, (options) => {
       receivedOptions = options;
 
       return {
@@ -73,8 +73,7 @@ describe('createOrdersCommand', () => {
       };
     });
 
-    const output = await commandFacade.run(
-      command,
+    const output = await run(
       [
         'order',
         'list',
@@ -82,8 +81,7 @@ describe('createOrdersCommand', () => {
         '--endpoint=localhost:50051',
         '--account-id=account-id',
         '--format=json'
-      ],
-      undefined
+      ]
     );
 
     assert.deepEqual(receivedOptions, {

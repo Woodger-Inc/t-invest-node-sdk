@@ -1,12 +1,12 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
-import { command as commandFacade } from '../../cli/contract';
+import { createCommandRunner } from '../command.test.runner';
 import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import type {
   GetDividendsForeignIssuerRequest,
   GetDividendsForeignIssuerResponse
 } from '../../../generated/operations';
-import { createDividendsForeignIssuerCommand, createDividendsForeignIssuerRequest } from './cli';
+import { dividendsForeignIssuerCommand, createDividendsForeignIssuerRequest } from './cli';
 
 function response(
   overrides: Partial<GetDividendsForeignIssuerResponse> = {}
@@ -107,12 +107,12 @@ describe('dividends-foreign-issuer/cli', () => {
     });
   });
 
-  describe('createDividendsForeignIssuerCommand', () => {
+  describe('dividendsForeignIssuerCommand', () => {
     test('calls getDividendsForeignIssuer and closes sdk', async () => {
       let receivedOptions: TInvestOptions | undefined;
       let receivedRequest: GetDividendsForeignIssuerRequest | undefined;
       let closeCalls = 0;
-      const command = createDividendsForeignIssuerCommand((options) => {
+      const run = createCommandRunner(dividendsForeignIssuerCommand, (options) => {
         receivedOptions = options;
 
         return {
@@ -133,8 +133,7 @@ describe('dividends-foreign-issuer/cli', () => {
         };
       });
 
-      const output = await commandFacade.run(
-        command,
+      const output = await run(
         [
           'operation',
           'foreign-dividends-report',
@@ -144,8 +143,7 @@ describe('dividends-foreign-issuer/cli', () => {
           '--from=2026-01-01T00:00:00.000Z',
           '--to=2026-12-31T00:00:00.000Z',
           '--format=json'
-        ],
-        undefined
+        ]
       );
 
       assert.deepEqual(receivedOptions, {

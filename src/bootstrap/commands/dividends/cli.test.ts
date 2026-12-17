@@ -1,13 +1,13 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
-import { command as commandFacade } from '../../cli/contract';
+import { createCommandRunner } from '../command.test.runner';
 import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import type {
   Dividend,
   GetDividendsRequest,
   GetDividendsResponse
 } from '../../../generated/instruments';
-import { createDividendsCommand, createDividendsRequest } from './cli';
+import { dividendsCommand, createDividendsRequest } from './cli';
 
 function dividend(overrides: Partial<Dividend> = {}): Dividend {
   return {
@@ -73,13 +73,13 @@ describe('dividends/cli', () => {
     });
   });
 
-  describe('createDividendsCommand', () => {
+  describe('dividendsCommand', () => {
     test('calls getDividends and closes sdk', async () => {
       let receivedOptions: TInvestOptions | undefined;
       let receivedRequest: GetDividendsRequest | undefined;
       let getDividendsCalls = 0;
       let closeCalls = 0;
-      const command = createDividendsCommand((options) => {
+      const run = createCommandRunner(dividendsCommand, (options) => {
         receivedOptions = options;
 
         return {
@@ -97,8 +97,7 @@ describe('dividends/cli', () => {
         };
       });
 
-      const output = await commandFacade.run(
-        command,
+      const output = await run(
         [
           'instrument',
           'dividends',
@@ -108,8 +107,7 @@ describe('dividends/cli', () => {
           '--from=2026-01-01T00:00:00Z',
           '--to=2026-01-31T00:00:00Z',
           '--format=json'
-        ],
-        undefined
+        ]
       );
 
       assert.deepEqual(receivedOptions, {

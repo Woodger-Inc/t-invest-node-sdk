@@ -4,21 +4,18 @@
  * Здесь допустимы:
  * - объявление command path и option schema;
  * - преобразование CLI options в generated request;
- * - выполнение короткого SDK lifecycle через общий bootstrap helper;
+ * - вызов SDK из контекста команды и передача ответа в форматтер.
  *
  * Здесь не должно быть ручного table/json rendering или application report
  * contracts.
  */
 
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import type {
   OpenSandboxAccountRequest,
   OpenSandboxAccountResponse
 } from '../../../generated/sandbox';
-import { command } from '../../cli/contract';
-import { runSdkCommand } from '../sdk-command-lifecycle';
+import { sdkCommand } from '../../cli/contract';
 import { withSdkOptions } from '../../args/command-options';
-import { TInvestNodeSDK } from '../../t-invest-node-sdk';
 import {
   assertSideEffectConfirmed,
   sideEffectConfirmationOptionsSchema
@@ -32,14 +29,9 @@ type SandboxOpenAccountSdk = {
   close(): void;
 };
 
-type SandboxOpenAccountSdkFactory = (options: TInvestOptions) => SandboxOpenAccountSdk;
-
-export function createSandboxOpenAccountCommand(
-  createSdk: SandboxOpenAccountSdkFactory = (options) =>
-    new TInvestNodeSDK(options)
-) {
-  return command.define({
-    path: ['sandbox', 'account', 'open'] as const,
+export const sandboxOpenAccountCommand = sdkCommand<SandboxOpenAccountSdk>().define(
+  {
+    path: ['sandbox', 'account', 'open'],
     options: withSdkOptions({
       ...sideEffectConfirmationOptionsSchema,
       format: {
@@ -48,18 +40,17 @@ export function createSandboxOpenAccountCommand(
         default: 'table'
       }
     }),
-    async handle({ options }) {
+    prepare({ options }) {
       assertSideEffectConfirmed(options.confirm);
 
-      const { format } = options;
-
-      return runSdkCommand(options, createSdk, async (sdk) => {
-        const response = await sdk.sandbox.openSandboxAccount({});
-
-        return formatOpenSandboxAccount(response, format);
-      });
+      return {};
     }
-  });
-}
+  },
+  {
+    async handle({ context: sdk, payload: request, options: { format } }) {
+      const response = await sdk.sandbox.openSandboxAccount(request);
 
-export const sandboxOpenAccountCommand = createSandboxOpenAccountCommand();
+      return formatOpenSandboxAccount(response, format);
+    }
+  }
+);

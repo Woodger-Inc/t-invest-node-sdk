@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
-import { command as commandFacade } from '../../cli/contract';
+import { createCommandRunner } from '../command.test.runner';
 import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import type { Quotation } from '../../../generated/common';
 import type {
@@ -8,7 +8,7 @@ import type {
   GetClosePricesResponse,
   InstrumentClosePriceResponse
 } from '../../../generated/marketdata';
-import { createClosePricesCommand, createClosePricesRequest } from './cli';
+import { closePricesCommand, createClosePricesRequest } from './cli';
 
 function quotation(units: number, nano: number): Quotation {
   return {
@@ -52,12 +52,12 @@ describe('close-prices/cli', () => {
     });
   });
 
-  describe('createClosePricesCommand', () => {
+  describe('closePricesCommand', () => {
     test('calls getClosePrices and closes sdk', async () => {
       let receivedOptions: TInvestOptions | undefined;
       let receivedRequest: GetClosePricesRequest | undefined;
       let closeCalls = 0;
-      const command = createClosePricesCommand((options) => {
+      const run = createCommandRunner(closePricesCommand, (options) => {
         receivedOptions = options;
 
         return {
@@ -74,8 +74,7 @@ describe('close-prices/cli', () => {
         };
       });
 
-      const output = await commandFacade.run(
-        command,
+      const output = await run(
         [
           'market',
           'close-prices',
@@ -83,8 +82,7 @@ describe('close-prices/cli', () => {
           '--endpoint=localhost:50051',
           '--instrument-id=BBG00QPYJ5H0,instrument-uid',
           '--format=json'
-        ],
-        undefined
+        ]
       );
 
       assert.deepEqual(receivedOptions, {

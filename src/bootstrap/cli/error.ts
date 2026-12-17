@@ -30,6 +30,23 @@ export function renderCommandError(error: unknown): string {
     return `Unknown command: ${command}\n\n${renderCliHelp()}`;
   }
 
+  if (isIcoreError(error, 'UNEXPECTED_ARGUMENT')) {
+    // Опция перед путём может содержать токен. В подсказку попадает только её имя.
+    const [flag] = error.details.argument.split('=', 1);
+
+    if (flag === '--h' || flag === '--no-h') {
+      return `Unexpected option '${flag}', use '--help' or '-h'\n`;
+    }
+
+    if (flag === '--v' || flag === '--no-v') {
+      return `Unexpected option '${flag}', use '--version' or '-v'\n`;
+    }
+
+    if (error.details.reason === 'option-before-command') {
+      return `Unexpected option '${flag}', specify the full command path before options\n`;
+    }
+  }
+
   if (error instanceof Error) {
     return `${error.message}\n`;
   }

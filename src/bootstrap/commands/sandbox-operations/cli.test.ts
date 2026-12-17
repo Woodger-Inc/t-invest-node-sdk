@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
-import { command as commandFacade } from '../../cli/contract';
+import { createCommandRunner } from '../command.test.runner';
 import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import type { MoneyValue } from '../../../generated/common';
 import {
@@ -10,7 +10,7 @@ import {
   type OperationsRequest,
   type OperationsResponse
 } from '../../../generated/operations';
-import { createSandboxOperationsCommand } from './cli';
+import { sandboxOperationsCommand } from './cli';
 
 function money(units: number, nano: number, currency = 'rub'): MoneyValue {
   return {
@@ -50,12 +50,12 @@ function operationsResponse(overrides: Partial<OperationsResponse> = {}): Operat
   } as OperationsResponse;
 }
 
-describe('createSandboxOperationsCommand', () => {
+describe('sandboxOperationsCommand', () => {
   test('calls getSandboxOperations and closes sdk', async () => {
     let receivedOptions: TInvestOptions | undefined;
     let receivedRequest: OperationsRequest | undefined;
     let closeCalls = 0;
-    const command = createSandboxOperationsCommand((options) => {
+    const run = createCommandRunner(sandboxOperationsCommand, (options) => {
       receivedOptions = options;
 
       return {
@@ -72,8 +72,7 @@ describe('createSandboxOperationsCommand', () => {
       };
     });
 
-    const output = await commandFacade.run(
-      command,
+    const output = await run(
       [
         'sandbox',
         'operation',
@@ -85,8 +84,7 @@ describe('createSandboxOperationsCommand', () => {
         '--to=2026-06-19T00:00:00.000Z',
         '--state=executed',
         '--format=json'
-      ],
-      undefined
+      ]
     );
 
     assert.deepEqual(receivedOptions, {

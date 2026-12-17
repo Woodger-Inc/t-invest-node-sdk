@@ -1,9 +1,9 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
-import { command as commandFacade } from '../../cli/contract';
+import { createCommandRunner } from '../command.test.runner';
 import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import type { Brand, GetBrandsRequest, GetBrandsResponse } from '../../../generated/instruments';
-import { createBrandsCommand } from './cli';
+import { brandsCommand } from './cli';
 
 function brand(overrides: Partial<Brand> = {}): Brand {
   return {
@@ -26,13 +26,13 @@ function response(overrides: Partial<GetBrandsResponse> = {}): GetBrandsResponse
   } as GetBrandsResponse;
 }
 
-describe('createBrandsCommand', () => {
+describe('brandsCommand', () => {
   test('calls getBrands and closes sdk', async () => {
     let receivedOptions: TInvestOptions | undefined;
     let receivedRequest: GetBrandsRequest | undefined;
     let getBrandsCalls = 0;
     let closeCalls = 0;
-    const command = createBrandsCommand((options) => {
+    const run = createCommandRunner(brandsCommand, (options) => {
       receivedOptions = options;
 
       return {
@@ -50,8 +50,7 @@ describe('createBrandsCommand', () => {
       };
     });
 
-    const output = await commandFacade.run(
-      command,
+    const output = await run(
       [
         'instrument',
         'brand',
@@ -59,8 +58,7 @@ describe('createBrandsCommand', () => {
         '--token=token',
         '--endpoint=localhost:50051',
         '--format=json'
-      ],
-      undefined
+      ]
     );
 
     assert.deepEqual(receivedOptions, {

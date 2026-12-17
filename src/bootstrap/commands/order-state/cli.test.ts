@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
-import { command as commandFacade } from '../../cli/contract';
+import { createCommandRunner } from '../command.test.runner';
 import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import { PriceType, type MoneyValue } from '../../../generated/common';
 import {
@@ -10,7 +10,7 @@ import {
   type GetOrderStateRequest,
   type OrderState
 } from '../../../generated/orders';
-import { createOrderStateCommand } from './cli';
+import { orderStateCommand } from './cli';
 
 function money(units: number, nano: number, currency = 'rub'): MoneyValue {
   return {
@@ -47,7 +47,7 @@ function orderState(overrides: Partial<OrderState> = {}): OrderState {
   } as OrderState;
 }
 
-describe('createOrderStateCommand', () => {
+describe('orderStateCommand', () => {
   const args = [
     'order',
     'show',
@@ -62,7 +62,7 @@ describe('createOrderStateCommand', () => {
     let receivedOptions: TInvestOptions | undefined;
     let receivedRequest: GetOrderStateRequest | undefined;
     let closeCalls = 0;
-    const command = createOrderStateCommand((options) => {
+    const run = createCommandRunner(orderStateCommand, (options) => {
       receivedOptions = options;
 
       return {
@@ -79,7 +79,7 @@ describe('createOrderStateCommand', () => {
       };
     });
 
-    const output = await commandFacade.run(command, args, undefined);
+    const output = await run(args);
 
     assert.deepEqual(receivedOptions, {
       token: 'token',
@@ -96,10 +96,8 @@ describe('createOrderStateCommand', () => {
     assert.equal(closeCalls, 1);
     assert.equal(JSON.parse(output).orderId, 'order-id');
 
-    await commandFacade.run(
-      command,
-      [...args, '--order-date=2026-06-19T13:00:00+03:00'],
-      undefined
+    await run(
+      [...args, '--order-date=2026-06-19T13:00:00+03:00']
     );
 
     assert.deepEqual(receivedRequest, {
@@ -110,12 +108,12 @@ describe('createOrderStateCommand', () => {
   });
 
   test('rejects an order date without a timezone before creating sdk', async () => {
-    const command = createOrderStateCommand(() => {
+    const run = createCommandRunner(orderStateCommand, () => {
       assert.fail('SDK should not be created for an invalid date');
     });
 
     await assert.rejects(
-      commandFacade.run(command, [...args, '--order-date=2026-06-19T10:00:00'], undefined),
+      run([...args, '--order-date=2026-06-19T10:00:00']),
       /--order-date.*explicit timezone/
     );
   });

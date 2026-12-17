@@ -1,13 +1,13 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
-import { command as commandFacade } from '../../cli/contract';
+import { createCommandRunner } from '../command.test.runner';
 import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import {
   InstrumentIdType,
   type InstrumentRequest,
   type ShareResponse
 } from '../../../generated/instruments';
-import { createShareCommand } from './cli';
+import { shareCommand } from './cli';
 
 function shareResponse(overrides: Partial<ShareResponse> = {}): ShareResponse {
   return {
@@ -16,12 +16,12 @@ function shareResponse(overrides: Partial<ShareResponse> = {}): ShareResponse {
   } as ShareResponse;
 }
 
-describe('createShareCommand', () => {
+describe('shareCommand', () => {
   test('calls shareBy and closes sdk', async () => {
     let receivedOptions: TInvestOptions | undefined;
     let receivedRequest: InstrumentRequest | undefined;
     let closeCalls = 0;
-    const command = createShareCommand((options) => {
+    const run = createCommandRunner(shareCommand, (options) => {
       receivedOptions = options;
 
       return {
@@ -38,8 +38,7 @@ describe('createShareCommand', () => {
       };
     });
 
-    const output = await commandFacade.run(
-      command,
+    const output = await run(
       [
         'instrument',
         'share',
@@ -50,8 +49,7 @@ describe('createShareCommand', () => {
         '--id-type=ticker',
         '--class-code=TQBR',
         '--format=json'
-      ],
-      undefined
+      ]
     );
 
     assert.deepEqual(receivedOptions, {

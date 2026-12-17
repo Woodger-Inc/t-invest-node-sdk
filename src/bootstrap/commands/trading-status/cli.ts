@@ -4,23 +4,20 @@
  * Здесь допустимы:
  * - объявление command path и option schema;
  * - преобразование CLI options в generated request;
- * - выполнение короткого SDK lifecycle через общий bootstrap helper;
+ * - вызов SDK из контекста команды и передача ответа в форматтер.
  *
  * Здесь не должно быть ручного table/json rendering или application report
  * contracts.
  */
 
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import {
   GetTradingStatusRequest,
   type GetTradingStatusResponse
 } from '../../../generated/marketdata';
 import type { InferOptions } from 'icore';
-import { command } from '../../cli/contract';
-import { runSdkCommand } from '../sdk-command-lifecycle';
+import { sdkCommand } from '../../cli/contract';
 import type { CommandRequestOptions } from '../../args/command-options';
 import { withSdkOptions } from '../../args/command-options';
-import { TInvestNodeSDK } from '../../t-invest-node-sdk';
 import { formatTradingStatus, tradingStatusFormats } from './reporter';
 
 type TradingStatusSdk = {
@@ -29,8 +26,6 @@ type TradingStatusSdk = {
   };
   close(): void;
 };
-
-type TradingStatusSdkFactory = (options: TInvestOptions) => TradingStatusSdk;
 
 type TradingStatusOptions = InferOptions<typeof tradingStatusOptionsSchema>;
 type TradingStatusRequestOptions = CommandRequestOptions<TradingStatusOptions, 'instrument-id'>;
@@ -47,27 +42,22 @@ const tradingStatusOptionsSchema = withSdkOptions({
   }
 });
 
-export function createTradingStatusCommand(
-  createSdk: TradingStatusSdkFactory = (options) =>
-    new TInvestNodeSDK(options)
-) {
-  return command.define({
-    path: ['market', 'status'] as const,
+export const tradingStatusCommand = sdkCommand<TradingStatusSdk>().define(
+  {
+    path: ['market', 'status'],
     options: tradingStatusOptionsSchema,
-    async handle({ options }) {
-      const request = createTradingStatusRequest(options);
-      const { format } = options;
-
-      return runSdkCommand(options, createSdk, async (sdk) => {
-        const response = await sdk.marketData.getTradingStatus(request);
-
-        return formatTradingStatus(response, format);
-      });
+    prepare({ options }) {
+      return createTradingStatusRequest(options);
     }
-  });
-}
+  },
+  {
+    async handle({ context: sdk, payload: request, options: { format } }) {
+      const response = await sdk.marketData.getTradingStatus(request);
 
-export const tradingStatusCommand = createTradingStatusCommand();
+      return formatTradingStatus(response, format);
+    }
+  }
+);
 
 export function createTradingStatusRequest(
   options: TradingStatusRequestOptions

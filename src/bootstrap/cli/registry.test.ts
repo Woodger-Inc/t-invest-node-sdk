@@ -262,6 +262,37 @@ describe('commandLineCommands', () => {
     }
   );
 
+  test('prepares the SDK request before opening a connection', async () => {
+    const prepared = await commandLineCommands.prepare([
+      'marketdata', 'get-order-book', '--instrument-id=uid', '--depth=5'
+    ]);
+
+    if (!isPreparedCommandName(prepared, 'market order-book')) {
+      assert.fail(`Unexpected command '${prepared.name}'`);
+    }
+
+    assert.equal(prepared.metadata, 'sdk');
+    assert.equal(prepared.payload.instrumentId, 'uid');
+    assert.equal(prepared.payload.depth, 5);
+  });
+
+  test('rejects unconfirmed requests during preparation', async () => {
+    await assert.rejects(
+      commandLineCommands.prepare(['sandbox', 'account', 'open']),
+      /Expected '--confirm'/
+    );
+  });
+
+  test('rejects an invalid date before acquiring any credentials', async () => {
+    await assert.rejects(
+      commandLineCommands.prepare([
+        'instrument', 'dividends', '--instrument-id=uid',
+        '--from=invalid', '--to=2026-01-01T00:00:00Z'
+      ]),
+      /Expected '--from' as date-time/
+    );
+  });
+
   test('runs a command through the native registry', async () => {
     const output = await commandLineCommands.runFromArgs(
       ['version'],

@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
-import { command as commandFacade } from '../../cli/contract';
+import { createCommandRunner } from '../command.test.runner';
 import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import { PriceType, type MoneyValue } from '../../../generated/common';
 import {
@@ -10,7 +10,7 @@ import {
   type GetOrderStateRequest,
   type OrderState
 } from '../../../generated/orders';
-import { createSandboxOrderStateCommand } from './cli';
+import { sandboxOrderStateCommand } from './cli';
 
 function money(units: number, nano: number, currency = 'rub'): MoneyValue {
   return {
@@ -47,12 +47,12 @@ function orderState(overrides: Partial<OrderState> = {}): OrderState {
   } as OrderState;
 }
 
-describe('createSandboxOrderStateCommand', () => {
+describe('sandboxOrderStateCommand', () => {
   test('passes the order date to getSandboxOrderState and closes sdk', async () => {
     let receivedOptions: TInvestOptions | undefined;
     let receivedRequest: GetOrderStateRequest | undefined;
     let closeCalls = 0;
-    const command = createSandboxOrderStateCommand((options) => {
+    const run = createCommandRunner(sandboxOrderStateCommand, (options) => {
       receivedOptions = options;
 
       return {
@@ -69,8 +69,7 @@ describe('createSandboxOrderStateCommand', () => {
       };
     });
 
-    const output = await commandFacade.run(
-      command,
+    const output = await run(
       [
         'sandbox',
         'order',
@@ -81,8 +80,7 @@ describe('createSandboxOrderStateCommand', () => {
         '--order-id=sandbox-order-id',
         '--order-date=2026-06-19T10:00:00Z',
         '--format=json'
-      ],
-      undefined
+      ]
     );
 
     assert.deepEqual(receivedOptions, {

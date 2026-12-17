@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
-import { command as commandFacade } from '../../cli/contract';
+import { createCommandRunner } from '../command.test.runner';
 import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import { SecurityTradingStatus } from '../../../generated/common';
 import type {
@@ -8,7 +8,7 @@ import type {
   GetTradingStatusesRequest,
   GetTradingStatusesResponse
 } from '../../../generated/marketdata';
-import { createTradingStatusesCommand, createTradingStatusesRequest } from './cli';
+import { tradingStatusesCommand, createTradingStatusesRequest } from './cli';
 
 function tradingStatus(
   overrides: Partial<GetTradingStatusResponse> = {}
@@ -53,12 +53,12 @@ describe('trading-statuses/cli', () => {
     });
   });
 
-  describe('createTradingStatusesCommand', () => {
+  describe('tradingStatusesCommand', () => {
     test('calls getTradingStatuses and closes sdk', async () => {
       let receivedOptions: TInvestOptions | undefined;
       let receivedRequest: GetTradingStatusesRequest | undefined;
       let closeCalls = 0;
-      const command = createTradingStatusesCommand((options) => {
+      const run = createCommandRunner(tradingStatusesCommand, (options) => {
         receivedOptions = options;
 
         return {
@@ -75,8 +75,7 @@ describe('trading-statuses/cli', () => {
         };
       });
 
-      const output = await commandFacade.run(
-        command,
+      const output = await run(
         [
           'market',
           'statuses',
@@ -84,8 +83,7 @@ describe('trading-statuses/cli', () => {
           '--endpoint=localhost:50051',
           '--instrument-id=BBG00QPYJ5H0,instrument-uid',
           '--format=json'
-        ],
-        undefined
+        ]
       );
 
       assert.deepEqual(receivedOptions, {

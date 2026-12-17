@@ -1,9 +1,9 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
-import { command as commandFacade } from '../../cli/contract';
+import { createCommandRunner } from '../command.test.runner';
 import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import { AccessLevel, AccountStatus, AccountType, type Account } from '../../../generated/users';
-import { createAccountsCommand } from './cli';
+import { accountsCommand } from './cli';
 
 function account(overrides: Partial<Account> = {}): Account {
   return {
@@ -18,12 +18,12 @@ function account(overrides: Partial<Account> = {}): Account {
   } as Account;
 }
 
-describe('createAccountsCommand', () => {
+describe('accountsCommand', () => {
   test('calls getAccounts and closes sdk', async () => {
     let receivedOptions: TInvestOptions | undefined;
     let closeCalls = 0;
     let getAccountsCalls = 0;
-    const command = createAccountsCommand((options) => {
+    const run = createCommandRunner(accountsCommand, (options) => {
       receivedOptions = options;
 
       return {
@@ -42,16 +42,14 @@ describe('createAccountsCommand', () => {
       };
     });
 
-    const output = await commandFacade.run(
-      command,
+    const output = await run(
       [
         'account',
         'list',
         '--token=token',
         '--endpoint=localhost:50051',
         '--format=json'
-      ],
-      undefined
+      ]
     );
 
     assert.deepEqual(receivedOptions, {
@@ -73,7 +71,7 @@ describe('createAccountsCommand', () => {
 
   test('closes sdk when getAccounts rejects', async () => {
     let closeCalls = 0;
-    const command = createAccountsCommand(() => ({
+    const run = createCommandRunner(accountsCommand, () => ({
       users: {
         async getAccounts() {
           throw new Error('api failed');
@@ -85,15 +83,13 @@ describe('createAccountsCommand', () => {
     }));
 
     await assert.rejects(
-      () => commandFacade.run(
-        command,
+      () => run(
         [
           'account',
           'list',
           '--token=token',
           '--endpoint=localhost:50051'
-        ],
-        undefined
+        ]
       ),
       /api failed/
     );

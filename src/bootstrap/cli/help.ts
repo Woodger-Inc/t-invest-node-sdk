@@ -2,7 +2,6 @@
  * Модуль CLI help разрешает help target и рендерит справку.
  *
  * Здесь допустимы:
- * - распознавание help-флагов;
  * - сборка общего и command-specific help текста.
  *
  * Здесь не должно быть исполнения команд, разбора raw CLI input или SDK runtime
@@ -21,10 +20,6 @@ import {
 } from './domains';
 import { cliName } from './version';
 import { commandHelp, type CommandHelp, type CommandHelpName } from './help-catalog';
-
-type HelpOptions = {
-  help?: unknown;
-};
 
 /** Исключает унаследованные свойства при поиске статьи по имени команды. */
 export function isCommandHelpName(value: unknown): value is CommandHelpName {
@@ -53,11 +48,6 @@ export function resolveDomainHelpName(positionals: readonly unknown[]): CliDomai
   const [domain] = positionals;
 
   return isCliDomainName(domain) ? domain : undefined;
-}
-
-/** Проверяет разобранный флаг, чтобы отрицательная форма --no-help не включала справку. */
-export function isHelpRequested(options: HelpOptions): boolean {
-  return options.help === true;
 }
 
 /** Выбирает справку по домену или команде. Для неизвестного пути выводит общий список. */

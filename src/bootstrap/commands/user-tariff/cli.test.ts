@@ -1,9 +1,9 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
-import { command as commandFacade } from '../../cli/contract';
+import { createCommandRunner } from '../command.test.runner';
 import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import type { GetUserTariffResponse } from '../../../generated/users';
-import { createUserTariffCommand } from './cli';
+import { userTariffCommand } from './cli';
 
 function response(overrides: Partial<GetUserTariffResponse> = {}): GetUserTariffResponse {
   return {
@@ -25,13 +25,13 @@ function response(overrides: Partial<GetUserTariffResponse> = {}): GetUserTariff
   };
 }
 
-describe('createUserTariffCommand', () => {
+describe('userTariffCommand', () => {
   test('prints both rate-limit windows from getUserTariff and closes sdk', async () => {
     let receivedOptions: TInvestOptions | undefined;
     let receivedRequest: Record<string, never> | undefined;
     let getUserTariffCalls = 0;
     let closeCalls = 0;
-    const command = createUserTariffCommand((options) => {
+    const run = createCommandRunner(userTariffCommand, (options) => {
       receivedOptions = options;
 
       return {
@@ -49,16 +49,14 @@ describe('createUserTariffCommand', () => {
       };
     });
 
-    const output = await commandFacade.run(
-      command,
+    const output = await run(
       [
         'account',
         'tariff',
         '--token=token',
         '--endpoint=localhost:50051',
         '--format=json'
-      ],
-      undefined
+      ]
     );
 
     assert.deepEqual(receivedOptions, {

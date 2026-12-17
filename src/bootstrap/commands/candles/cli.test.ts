@@ -1,13 +1,13 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
-import { command as commandFacade } from '../../cli/contract';
+import { createCommandRunner } from '../command.test.runner';
 import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import {
   CandleInterval,
   GetCandlesRequest,
   type HistoricCandle
 } from '../../../generated/marketdata';
-import { createCandlesCommand, createCandlesRequest } from './cli';
+import { candlesCommand, createCandlesRequest } from './cli';
 
 function candle(overrides: Partial<HistoricCandle> = {}): HistoricCandle {
   return {
@@ -74,12 +74,12 @@ describe('candles/cli', () => {
     });
   });
 
-  describe('createCandlesCommand', () => {
+  describe('candlesCommand', () => {
     test('calls getCandles and closes sdk', async () => {
       let receivedOptions: TInvestOptions | undefined;
       let receivedRequest: GetCandlesRequest | undefined;
       let closeCalls = 0;
-      const command = createCandlesCommand((options) => {
+      const run = createCommandRunner(candlesCommand, (options) => {
         receivedOptions = options;
 
         return {
@@ -99,8 +99,7 @@ describe('candles/cli', () => {
         };
       });
 
-      const output = await commandFacade.run(
-        command,
+      const output = await run(
         [
           'market',
           'candles',
@@ -111,8 +110,7 @@ describe('candles/cli', () => {
           '--to=2026-06-19T01:00:00.000Z',
           '--interval=1min',
           '--format=csv'
-        ],
-        undefined
+        ]
       );
 
       assert.deepEqual(receivedOptions, {

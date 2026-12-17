@@ -1,13 +1,13 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
-import { command as commandFacade } from '../../cli/contract';
+import { createCommandRunner } from '../command.test.runner';
 import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import {
   InstrumentIdType,
   type BondResponse,
   type InstrumentRequest
 } from '../../../generated/instruments';
-import { createBondCommand } from './cli';
+import { bondCommand } from './cli';
 
 function bondResponse(overrides: Partial<BondResponse> = {}): BondResponse {
   return {
@@ -16,12 +16,12 @@ function bondResponse(overrides: Partial<BondResponse> = {}): BondResponse {
   } as BondResponse;
 }
 
-describe('createBondCommand', () => {
+describe('bondCommand', () => {
   test('calls bondBy and closes sdk', async () => {
     let receivedOptions: TInvestOptions | undefined;
     let receivedRequest: InstrumentRequest | undefined;
     let closeCalls = 0;
-    const command = createBondCommand((options) => {
+    const run = createCommandRunner(bondCommand, (options) => {
       receivedOptions = options;
 
       return {
@@ -38,8 +38,7 @@ describe('createBondCommand', () => {
       };
     });
 
-    const output = await commandFacade.run(
-      command,
+    const output = await run(
       [
         'instrument',
         'bond',
@@ -50,8 +49,7 @@ describe('createBondCommand', () => {
         '--id-type=ticker',
         '--class-code=TQOB',
         '--format=json'
-      ],
-      undefined
+      ]
     );
 
     assert.deepEqual(receivedOptions, {

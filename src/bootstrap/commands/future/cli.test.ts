@@ -1,13 +1,13 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
-import { command as commandFacade } from '../../cli/contract';
+import { createCommandRunner } from '../command.test.runner';
 import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import {
   InstrumentIdType,
   type FutureResponse,
   type InstrumentRequest
 } from '../../../generated/instruments';
-import { createFutureCommand } from './cli';
+import { futureCommand } from './cli';
 
 function futureResponse(overrides: Partial<FutureResponse> = {}): FutureResponse {
   return {
@@ -16,12 +16,12 @@ function futureResponse(overrides: Partial<FutureResponse> = {}): FutureResponse
   } as FutureResponse;
 }
 
-describe('createFutureCommand', () => {
+describe('futureCommand', () => {
   test('calls futureBy and closes sdk', async () => {
     let receivedOptions: TInvestOptions | undefined;
     let receivedRequest: InstrumentRequest | undefined;
     let closeCalls = 0;
-    const command = createFutureCommand((options) => {
+    const run = createCommandRunner(futureCommand, (options) => {
       receivedOptions = options;
 
       return {
@@ -38,8 +38,7 @@ describe('createFutureCommand', () => {
       };
     });
 
-    const output = await commandFacade.run(
-      command,
+    const output = await run(
       [
         'instrument',
         'future',
@@ -50,8 +49,7 @@ describe('createFutureCommand', () => {
         '--id-type=ticker',
         '--class-code=SPBFUT',
         '--format=json'
-      ],
-      undefined
+      ]
     );
 
     assert.deepEqual(receivedOptions, {

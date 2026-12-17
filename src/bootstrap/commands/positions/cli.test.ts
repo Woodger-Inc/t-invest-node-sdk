@@ -1,10 +1,10 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
-import { command as commandFacade } from '../../cli/contract';
+import { createCommandRunner } from '../command.test.runner';
 import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import type { MoneyValue } from '../../../generated/common';
 import type { PositionsRequest, PositionsResponse } from '../../../generated/operations';
-import { createPositionsCommand } from './cli';
+import { positionsCommand } from './cli';
 
 function money(units: number, nano: number, currency = 'rub'): MoneyValue {
   return {
@@ -26,12 +26,12 @@ function positionsResponse(overrides: Partial<PositionsResponse> = {}): Position
   } as PositionsResponse;
 }
 
-describe('createPositionsCommand', () => {
+describe('positionsCommand', () => {
   test('calls getPositions and closes sdk', async () => {
     let receivedOptions: TInvestOptions | undefined;
     let receivedRequest: PositionsRequest | undefined;
     let closeCalls = 0;
-    const command = createPositionsCommand((options) => {
+    const run = createCommandRunner(positionsCommand, (options) => {
       receivedOptions = options;
 
       return {
@@ -48,8 +48,7 @@ describe('createPositionsCommand', () => {
       };
     });
 
-    const output = await commandFacade.run(
-      command,
+    const output = await run(
       [
         'operation',
         'positions',
@@ -57,8 +56,7 @@ describe('createPositionsCommand', () => {
         '--endpoint=localhost:50051',
         '--account-id=account-id',
         '--format=json'
-      ],
-      undefined
+      ]
     );
 
     assert.deepEqual(receivedOptions, {

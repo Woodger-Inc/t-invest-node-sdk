@@ -4,20 +4,17 @@
  * Здесь допустимы:
  * - объявление command path и option schema;
  * - преобразование CLI options в generated request;
- * - выполнение короткого SDK lifecycle через общий bootstrap helper;
+ * - вызов SDK из контекста команды и передача ответа в форматтер.
  *
  * Здесь не должно быть ручного table/json rendering или application report
  * contracts.
  */
 
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import type { AssetRequest, AssetResponse } from '../../../generated/instruments';
 import type { InferOptions } from 'icore';
-import { command } from '../../cli/contract';
-import { runSdkCommand } from '../sdk-command-lifecycle';
+import { sdkCommand } from '../../cli/contract';
 import type { CommandRequestOptions } from '../../args/command-options';
 import { withSdkOptions } from '../../args/command-options';
-import { TInvestNodeSDK } from '../../t-invest-node-sdk';
 import { assetFormats, formatAsset } from './reporter';
 
 type AssetSdk = {
@@ -26,8 +23,6 @@ type AssetSdk = {
   };
   close(): void;
 };
-
-type AssetSdkFactory = (options: TInvestOptions) => AssetSdk;
 
 type AssetOptions = InferOptions<typeof assetOptionsSchema>;
 type AssetRequestOptions = CommandRequestOptions<AssetOptions, 'id'>;
@@ -44,27 +39,22 @@ const assetOptionsSchema = withSdkOptions({
   }
 });
 
-export function createAssetCommand(
-  createSdk: AssetSdkFactory = (options) =>
-    new TInvestNodeSDK(options)
-) {
-  return command.define({
-    path: ['instrument', 'asset', 'show'] as const,
+export const assetCommand = sdkCommand<AssetSdk>().define(
+  {
+    path: ['instrument', 'asset', 'show'],
     options: assetOptionsSchema,
-    async handle({ options }) {
-      const request = createAssetRequest(options);
-      const { format } = options;
-
-      return runSdkCommand(options, createSdk, async (sdk) => {
-        const response = await sdk.instruments.getAssetBy(request);
-
-        return formatAsset(response, format);
-      });
+    prepare({ options }) {
+      return createAssetRequest(options);
     }
-  });
-}
+  },
+  {
+    async handle({ context: sdk, payload: request, options: { format } }) {
+      const response = await sdk.instruments.getAssetBy(request);
 
-export const assetCommand = createAssetCommand();
+      return formatAsset(response, format);
+    }
+  }
+);
 
 export function createAssetRequest(options: AssetRequestOptions): AssetRequest {
   return {

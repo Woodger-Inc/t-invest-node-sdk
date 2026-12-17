@@ -4,18 +4,15 @@
  * Здесь допустимы:
  * - объявление command path и option schema;
  * - преобразование CLI options в generated request;
- * - выполнение короткого SDK lifecycle через общий bootstrap helper;
+ * - вызов SDK из контекста команды и передача ответа в форматтер.
  *
  * Здесь не должно быть ручного table/json rendering или application report
  * contracts.
  */
 
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import { type InstrumentsRequest, type SharesResponse } from '../../../generated/instruments';
-import { command } from '../../cli/contract';
-import { runSdkCommand } from '../sdk-command-lifecycle';
+import { sdkCommand } from '../../cli/contract';
 import { withSdkOptions } from '../../args/command-options';
-import { TInvestNodeSDK } from '../../t-invest-node-sdk';
 import {
   createInstrumentsRequestFromOptions,
   instrumentStatusOptionsSchema
@@ -29,14 +26,9 @@ type SharesSdk = {
   close(): void;
 };
 
-type SharesSdkFactory = (options: TInvestOptions) => SharesSdk;
-
-export function createSharesCommand(
-  createSdk: SharesSdkFactory = (options) =>
-    new TInvestNodeSDK(options)
-) {
-  return command.define({
-    path: ['instrument', 'share', 'list'] as const,
+export const sharesCommand = sdkCommand<SharesSdk>().define(
+  {
+    path: ['instrument', 'share', 'list'],
     options: withSdkOptions({
       ...instrumentStatusOptionsSchema,
       format: {
@@ -45,17 +37,15 @@ export function createSharesCommand(
         default: 'table'
       }
     }),
-    async handle({ options }) {
-      const { format } = options;
-      const request = createInstrumentsRequestFromOptions(options);
-
-      return runSdkCommand(options, createSdk, async (sdk) => {
-        const response = await sdk.instruments.shares(request);
-
-        return formatShares(response.instruments, format);
-      });
+    prepare({ options }) {
+      return createInstrumentsRequestFromOptions(options);
     }
-  });
-}
+  },
+  {
+    async handle({ context: sdk, payload: request, options: { format } }) {
+      const response = await sdk.instruments.shares(request);
 
-export const sharesCommand = createSharesCommand();
+      return formatShares(response.instruments, format);
+    }
+  }
+);

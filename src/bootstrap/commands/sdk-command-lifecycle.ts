@@ -1,31 +1,21 @@
 /**
- * Модуль владеет повторяемым lifecycle короткой SDK-команды.
- *
- * Здесь допустимы создание SDK из общих CLI options и гарантированное закрытие
- * ресурса после завершения handler-а.
- *
- * Здесь не должно быть request mapping, rendering или lifecycle stream-сессий.
+ * Открывает одно подключение для подготовленной команды или сервиса.
+ * Сроком жизни подключения управляет icore, включая запись результата в stdout.
  */
 
+import type { ResourceScope } from 'icore';
 import type { TInvestOptions } from '../../application/dto/t-invest-options';
 import { resolveSdkOptionsFromCommandOptions, type SdkCommandOptions } from '../args/sdk-options';
 
-interface ClosableSdk {
-  close(): void;
-}
-
-/** Создаёт SDK после проверки параметров подключения и закрывает его при любом исходе execute. */
-export async function runSdkCommand<Sdk extends ClosableSdk, Result>(
+/** Регистрирует закрытие сразу после создания SDK, до передачи управления обработчику. */
+export function openSdk<Sdk extends { close(): void }>(
   options: SdkCommandOptions,
-  createSdk: (options: TInvestOptions) => Sdk,
-  execute: (sdk: Sdk) => Promise<Result>
-): Promise<Result> {
+  scope: ResourceScope,
+  createSdk: (options: TInvestOptions) => Sdk
+): Sdk {
   const sdk = createSdk(resolveSdkOptionsFromCommandOptions(options));
 
-  try {
-    return await execute(sdk);
-  }
-  finally {
-    sdk.close();
-  }
+  scope.defer(() => sdk.close());
+
+  return sdk;
 }

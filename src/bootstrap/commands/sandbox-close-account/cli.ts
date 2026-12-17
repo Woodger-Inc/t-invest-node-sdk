@@ -4,23 +4,20 @@
  * Здесь допустимы:
  * - объявление command path и option schema;
  * - преобразование CLI options в generated request;
- * - выполнение короткого SDK lifecycle через общий bootstrap helper;
+ * - вызов SDK из контекста команды и передача ответа в форматтер.
  *
  * Здесь не должно быть ручного table/json rendering или application report
  * contracts.
  */
 
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import type {
   CloseSandboxAccountRequest,
   CloseSandboxAccountResponse
 } from '../../../generated/sandbox';
 import type { InferOptions } from 'icore';
-import { command } from '../../cli/contract';
-import { runSdkCommand } from '../sdk-command-lifecycle';
+import { sdkCommand } from '../../cli/contract';
 import type { CommandRequestOptions } from '../../args/command-options';
 import { withSdkOptions } from '../../args/command-options';
-import { TInvestNodeSDK } from '../../t-invest-node-sdk';
 import {
   assertSideEffectConfirmed,
   sideEffectConfirmationOptionsSchema
@@ -33,8 +30,6 @@ type SandboxCloseAccountSdk = {
   };
   close(): void;
 };
-
-type SandboxCloseAccountSdkFactory = (options: TInvestOptions) => SandboxCloseAccountSdk;
 
 type SandboxCloseAccountOptions = InferOptions<typeof sandboxCloseAccountOptionsSchema>;
 type SandboxCloseAccountRequestOptions = CommandRequestOptions<
@@ -55,29 +50,24 @@ const sandboxCloseAccountOptionsSchema = withSdkOptions({
   }
 });
 
-export function createSandboxCloseAccountCommand(
-  createSdk: SandboxCloseAccountSdkFactory = (options) =>
-    new TInvestNodeSDK(options)
-) {
-  return command.define({
-    path: ['sandbox', 'account', 'close'] as const,
+export const sandboxCloseAccountCommand = sdkCommand<SandboxCloseAccountSdk>().define(
+  {
+    path: ['sandbox', 'account', 'close'],
     options: sandboxCloseAccountOptionsSchema,
-    async handle({ options }) {
+    prepare({ options }) {
       assertSideEffectConfirmed(options.confirm);
 
-      const request = createSandboxCloseAccountRequest(options);
-      const { format } = options;
-
-      return runSdkCommand(options, createSdk, async (sdk) => {
-        await sdk.sandbox.closeSandboxAccount(request);
-
-        return formatCloseSandboxAccount(request.accountId, format);
-      });
+      return createSandboxCloseAccountRequest(options);
     }
-  });
-}
+  },
+  {
+    async handle({ context: sdk, payload: request, options: { format } }) {
+      await sdk.sandbox.closeSandboxAccount(request);
 
-export const sandboxCloseAccountCommand = createSandboxCloseAccountCommand();
+      return formatCloseSandboxAccount(request.accountId, format);
+    }
+  }
+);
 
 export function createSandboxCloseAccountRequest(
   options: SandboxCloseAccountRequestOptions

@@ -2,7 +2,6 @@ import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
 import {
   isCommandHelpName,
-  isHelpRequested,
   renderDomainHelp,
   renderCliHelp,
   renderCommandHelp,
@@ -31,13 +30,6 @@ describe('isCommandHelpName', () => {
     for (const commandName of unknownHelpNames) {
       assert.equal(isCommandHelpName(commandName), false);
     }
-  });
-});
-
-describe('isHelpRequested', () => {
-  test('detects the canonical help flag', () => {
-    assert.equal(isHelpRequested({ help: true }), true);
-    assert.equal(isHelpRequested({ help: false }), false);
   });
 });
 
