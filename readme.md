@@ -7,6 +7,8 @@
 
 Модуль на [TypeScript](https://www.typescriptlang.org/) для T-Invest API. SDK предоставляет типизированный доступ ко всем gRPC-методам из закреплённых proto-контрактов и включает CLI. В сборке реализованы [107 gRPC-методов в 11 сервисах](docs/sdk-reference.md#сервисы-и-методы) — 100 одиночных и 7 потоковых.
 
+[Установка](#установить-модуль) · [Первый запрос](#попробовать) · [Справочник API](docs/sdk-reference.md) · [Сайт проекта](https://woodger.org/t-invest-node-sdk) · [Примеры](https://woodger.org/ru/t-invest-node-sdk/examples)
+
 Официальные ресурсы T-Invest:
 
 - [Документация T-Invest API](https://developer.tbank.ru/invest/intro/intro/) — начало работы, получение токена и адреса подключения;
@@ -15,7 +17,7 @@
 
 ## Установить модуль
 
-Чтобы использовать `sdk` в своём проекте, выполните:
+Добавьте SDK в зависимости проекта.
 
 ```sh
 npm install @woodger/t-invest-node-sdk
@@ -24,7 +26,6 @@ npm install @woodger/t-invest-node-sdk
 ## Попробовать
 
 Замените `YOUR_TOKEN` своим токеном доступа.
-
 
 ```ts
 import { TInvestNodeSDK } from '@woodger/t-invest-node-sdk';
@@ -43,18 +44,25 @@ finally {
 }
 ```
 
-## Выбрать следующий сценарий
+## Публичный API
 
-- [Получить список счетов и закрыть SDK](https://woodger.org/ru/t-invest-node-sdk/examples/getting-started) — выбрать счёт для следующего запроса.
-- [Выполнить связанные одиночные gRPC-запросы](https://woodger.org/ru/t-invest-node-sdk/examples/unary-calls) — получить портфель, свечи или активные сигналы.
-- [Читать и завершать поток](https://woodger.org/ru/t-invest-node-sdk/examples/streams-and-cancellation) — подписаться на события и отменить чтение через `AbortSignal`.
-- [Восстановить поток закрытых свечей](https://woodger.org/ru/t-invest-node-sdk/examples/market-data-recovery) — повторно подключиться и догрузить историю после разрыва.
-- [Обработать ошибки и закрыть SDK](https://woodger.org/ru/t-invest-node-sdk/examples/errors-and-lifecycle) — различить причины ошибки и принять решение о повторе.
-- [Ограничить частоту одиночных gRPC-запросов](https://woodger.org/ru/t-invest-node-sdk/examples/unary-limits) — подключить готовый ограничитель или изменить квоты экземпляра.
-- [Проверить приложение с тестовым gRPC-сервером](https://woodger.org/ru/t-invest-node-sdk/examples/testing-with-service-definitions) — выполнить интеграционный тест без брокера.
-- [Выполнить команду CLI](docs/cli-reference.md) — передать аргументы, получить вывод и код завершения.
+| Вызов | Назначение |
+| --- | --- |
+| [`new TInvestNodeSDK(options)`](docs/api/client.md) | Создаёт общий gRPC-канал для сервисов. |
+| [`sdk.users.getAccounts(request, options?)`](docs/api/services/users.md#getaccounts) | Возвращает список счетов. |
+| [`sdk.marketData.getCandles(request, options?)`](docs/api/services/market-data.md#getcandles) | Возвращает свечи инструмента за период. |
+| [`sdk.close()`](docs/api/client.md#close) | Закрывает канал и прекращает ожидание локальной квоты. |
 
-Другие примеры работы с SDK см. [Примеры на сайте проекта](https://woodger.org/ru/t-invest-node-sdk/examples). Настройки TLS и квот, а также материалы для разработки [документация API](docs/index.md).
+[Все сервисы и методы](docs/sdk-reference.md#сервисы-и-методы) · [Параметры вызова](docs/api/call-options.md) · [Ошибки](docs/api/errors.md) · [Квоты](docs/api/unary-limits.md) · [CLI и MCP](docs/cli-reference.md)
+
+## Примеры на сайте проекта
+
+- [Список счетов](https://woodger.org/ru/t-invest-node-sdk/examples/getting-started) · [Портфель, свечи и сигналы](https://woodger.org/ru/t-invest-node-sdk/examples/unary-calls)
+- [Подписка и отмена](https://woodger.org/ru/t-invest-node-sdk/examples/streams-and-cancellation) · [Восстановление потока свечей](https://woodger.org/ru/t-invest-node-sdk/examples/market-data-recovery)
+- [Обработка ошибок](https://woodger.org/ru/t-invest-node-sdk/examples/errors-and-lifecycle) · [Ограничение частоты запросов](https://woodger.org/ru/t-invest-node-sdk/examples/unary-limits)
+- [Тестовый gRPC-сервер](https://woodger.org/ru/t-invest-node-sdk/examples/testing-with-service-definitions)
+
+[Все примеры](https://woodger.org/ru/t-invest-node-sdk/examples) · [Техническая документация](docs/index.md)
 
 Если хотите внести вклад в проект, ознакомьтесь с [политиками разработки](https://woodger.org/ru/development).
 
