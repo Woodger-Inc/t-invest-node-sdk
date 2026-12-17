@@ -7,6 +7,7 @@
 
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
+import { BinaryReader, WireType } from '@bufbuild/protobuf/wire';
 import * as packageExports from './index';
 import type {
   GetTechAnalysisRequest,
@@ -215,6 +216,21 @@ describe('package entrypoint', () => {
       packageExports.Timestamp.toJSON({ seconds: 0, nanos: 0 }),
       {}
     );
+  });
+
+  test('encodes dates before the Unix epoch with non-negative Timestamp nanos', () => {
+    const ping = packageExports.Ping.create({ time: new Date(-1) });
+
+    const bytes = packageExports.Ping.encode(ping).finish();
+
+    // Преобразование обратно в Date скрыло бы отрицательное значение nanos.
+    const reader = new BinaryReader(bytes);
+
+    assert.deepEqual(reader.tag(), [1, WireType.LengthDelimited]);
+
+    const timestamp = packageExports.Timestamp.decode(reader.bytes());
+
+    assert.deepEqual(timestamp, { seconds: -1, nanos: 999_000_000 });
   });
 
   test('keeps Date fields as ISO strings in message JSON', () => {
