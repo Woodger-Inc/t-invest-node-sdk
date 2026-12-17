@@ -21,6 +21,7 @@ export function createOrderStateRequest(options: OrderStateRequestOptions): GetO
     orderId: options['order-id'],
     priceType: PriceType.PRICE_TYPE_UNSPECIFIED
   };
+
   const orderDate = options['order-date'];
 
   if (orderDate !== undefined) {

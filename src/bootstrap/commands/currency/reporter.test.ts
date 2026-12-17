@@ -58,7 +58,7 @@ function response(overrides: Partial<CurrencyResponse> = {}): CurrencyResponse {
   } as CurrencyResponse;
 }
 
-describe('currency reporter', () => {
+describe('currency/reporter', () => {
   describe('createCurrencyReport', () => {
     test('maps generated currency fields to stable report values', () => {
       const report = createCurrencyReport(response());
@@ -128,6 +128,7 @@ describe('currency reporter', () => {
 
     test('formats report as json', () => {
       const report = createCurrencyReport(response());
+
       const output = formatCurrencyReport(report, 'json');
 
       assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);

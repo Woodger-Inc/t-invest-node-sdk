@@ -37,9 +37,7 @@ type DividendsForeignIssuerSdk = {
   close(): void;
 };
 
-type DividendsForeignIssuerSdkFactory = (
-  options: TInvestOptions
-) => DividendsForeignIssuerSdk;
+type DividendsForeignIssuerSdkFactory = (options: TInvestOptions) => DividendsForeignIssuerSdk;
 
 type DividendsForeignIssuerOptions = InferOptions<typeof dividendsForeignIssuerOptionsSchema>;
 type DividendsForeignIssuerRequestOptions = CommandRequestOptions<

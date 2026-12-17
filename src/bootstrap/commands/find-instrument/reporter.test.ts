@@ -26,7 +26,7 @@ function instrument(overrides: Partial<InstrumentShort> = {}): InstrumentShort {
   } as InstrumentShort;
 }
 
-describe('find-instrument reporter', () => {
+describe('find-instrument/reporter', () => {
   describe('createFindInstrumentReport', () => {
     test('maps generated instruments to stable report values', () => {
       const report = createFindInstrumentReport([instrument()]);
@@ -54,15 +54,16 @@ describe('find-instrument reporter', () => {
     });
 
     test('maps missing dates to empty strings', () => {
-      const report = createFindInstrumentReport([
+      const [row] = createFindInstrumentReport([
         instrument({
           first1minCandleDate: undefined,
           first1dayCandleDate: undefined
         })
       ]);
 
-      assert.equal(report.at(0)?.first1minCandleDate, '');
-      assert.equal(report.at(0)?.first1dayCandleDate, '');
+      assert.ok(row);
+      assert.equal(row.first1minCandleDate, '');
+      assert.equal(row.first1dayCandleDate, '');
     });
   });
 
@@ -85,6 +86,7 @@ describe('find-instrument reporter', () => {
 
     test('formats report as json', () => {
       const report = createFindInstrumentReport([instrument()]);
+
       const output = formatFindInstrumentReport(report, 'json');
 
       assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);

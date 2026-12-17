@@ -64,52 +64,50 @@ function operationsByCursorResponse(
   } as GetOperationsByCursorResponse;
 }
 
-describe('sandbox-operations-by-cursor command', () => {
-  describe('createSandboxOperationsByCursorCommand', () => {
-    test('calls getSandboxOperationsByCursor and closes sdk', async () => {
-      let receivedOptions: TInvestOptions | undefined;
-      let receivedRequest: GetOperationsByCursorRequest | undefined;
-      let closeCalls = 0;
-      const command = createSandboxOperationsByCursorCommand((options) => {
-        receivedOptions = options;
+describe('createSandboxOperationsByCursorCommand', () => {
+  test('calls getSandboxOperationsByCursor and closes sdk', async () => {
+    let receivedOptions: TInvestOptions | undefined;
+    let receivedRequest: GetOperationsByCursorRequest | undefined;
+    let closeCalls = 0;
+    const command = createSandboxOperationsByCursorCommand((options) => {
+      receivedOptions = options;
 
-        return {
-          sandbox: {
-            async getSandboxOperationsByCursor(request) {
-              receivedRequest = request;
+      return {
+        sandbox: {
+          async getSandboxOperationsByCursor(request) {
+            receivedRequest = request;
 
-              return operationsByCursorResponse();
-            }
-          },
-          close() {
-            closeCalls += 1;
+            return operationsByCursorResponse();
           }
-        };
-      });
-
-      const output = await commandFacade.run(
-        command,
-        [
-          'sandbox',
-          'operation',
-          'page',
-          '--token=token',
-          '--endpoint=localhost:50051',
-          '--account-id=sandbox-account-id',
-          '--limit=100',
-          '--format=json'
-        ],
-        undefined
-      );
-
-      assert.deepEqual(receivedOptions, {
-        token: 'token',
-        endpoint: 'localhost:50051'
-      });
-      assert.equal(receivedRequest?.accountId, 'sandbox-account-id');
-      assert.equal(receivedRequest?.limit, 100);
-      assert.equal(closeCalls, 1);
-      assert.equal(JSON.parse(output).page.nextCursor, 'next-cursor');
+        },
+        close() {
+          closeCalls += 1;
+        }
+      };
     });
+
+    const output = await commandFacade.run(
+      command,
+      [
+        'sandbox',
+        'operation',
+        'page',
+        '--token=token',
+        '--endpoint=localhost:50051',
+        '--account-id=sandbox-account-id',
+        '--limit=100',
+        '--format=json'
+      ],
+      undefined
+    );
+
+    assert.deepEqual(receivedOptions, {
+      token: 'token',
+      endpoint: 'localhost:50051'
+    });
+    assert.equal(receivedRequest?.accountId, 'sandbox-account-id');
+    assert.equal(receivedRequest?.limit, 100);
+    assert.equal(closeCalls, 1);
+    assert.equal(JSON.parse(output).page.nextCursor, 'next-cursor');
   });
 });

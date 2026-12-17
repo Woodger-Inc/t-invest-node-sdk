@@ -3,9 +3,7 @@ import { describe, test } from 'node:test';
 import type { AccruedInterest } from '../../../generated/instruments';
 import { createAccruedInterestsReport, formatAccruedInterestsReport } from './reporter';
 
-function accruedInterest(
-  overrides: Partial<AccruedInterest> = {}
-): AccruedInterest {
+function accruedInterest(overrides: Partial<AccruedInterest> = {}): AccruedInterest {
   return {
     date: new Date('2026-01-02T03:04:05Z'),
     value: {
@@ -24,7 +22,7 @@ function accruedInterest(
   } as AccruedInterest;
 }
 
-describe('accrued-interests reporter', () => {
+describe('accrued-interests/reporter', () => {
   describe('createAccruedInterestsReport', () => {
     test('maps generated accrued interests to stable report values', () => {
       const report = createAccruedInterestsReport([accruedInterest()]);
@@ -71,6 +69,7 @@ describe('accrued-interests reporter', () => {
 
     test('formats report as json', () => {
       const report = createAccruedInterestsReport([accruedInterest()]);
+
       const output = formatAccruedInterestsReport(report, 'json');
 
       assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);

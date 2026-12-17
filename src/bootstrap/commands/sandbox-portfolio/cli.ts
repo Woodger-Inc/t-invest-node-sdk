@@ -26,9 +26,7 @@ type SandboxPortfolioSdk = {
   close(): void;
 };
 
-type SandboxPortfolioSdkFactory = (
-  options: TInvestOptions
-) => SandboxPortfolioSdk;
+type SandboxPortfolioSdkFactory = (options: TInvestOptions) => SandboxPortfolioSdk;
 
 export function createSandboxPortfolioCommand(
   createSdk: SandboxPortfolioSdkFactory = (options) =>

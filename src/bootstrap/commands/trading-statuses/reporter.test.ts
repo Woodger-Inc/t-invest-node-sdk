@@ -21,9 +21,7 @@ function tradingStatus(
   } as GetTradingStatusResponse;
 }
 
-function response(
-  overrides: Partial<GetTradingStatusesResponse> = {}
-): GetTradingStatusesResponse {
+function response(overrides: Partial<GetTradingStatusesResponse> = {}): GetTradingStatusesResponse {
   return {
     tradingStatuses: [
       tradingStatus(),
@@ -41,7 +39,7 @@ function response(
   } as GetTradingStatusesResponse;
 }
 
-describe('trading-statuses reporter', () => {
+describe('trading-statuses/reporter', () => {
   describe('createTradingStatusesReport', () => {
     test('maps generated trading statuses to stable report values', () => {
       const report = createTradingStatusesReport(response());
@@ -90,6 +88,7 @@ describe('trading-statuses reporter', () => {
 
     test('formats report as json', () => {
       const report = createTradingStatusesReport(response());
+
       const output = formatTradingStatusesReport(report, 'json');
 
       assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);

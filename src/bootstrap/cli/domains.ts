@@ -546,24 +546,31 @@ const explicitAliasDomains = createExplicitAliasDomains(cliPathAliases);
 
 export const cliDomainNames = Object.keys(cliDomains) as CliDomainName[];
 
+/** Принимает только собственные ключи каталога доменов CLI. */
 export function isCliDomainName(value: unknown): value is CliDomainName {
   return typeof value === 'string' && Object.hasOwn(cliDomains, value);
 }
 
+/** Соединяет слова пути одним пробелом для поиска в каталоге команд и справке. */
 export function commandPathToName(path: readonly string[]): string {
   return path.join(' ');
 }
 
+/** Разбирает имя из каталога без обработки кавычек. Пустое первое слово считается ошибкой. */
 export function commandNameToPath(name: string): CliCommandPath {
-  const path = name.split(' ');
+  const [head, ...tail] = name.split(' ');
 
-  if (path[0] === undefined || path[0] === '') {
+  if (head === undefined || head === '') {
     throw new Error('Expected command name');
   }
 
-  return path as unknown as CliCommandPath;
+  return [head, ...tail];
 }
 
+/**
+ * Сначала ищет полный псевдоним. Для доменов с явным списком сохраняет незнакомый путь для
+ * диагностики.
+ */
 export function canonicalizeCommandPath(path: CliCommandPath): CliCommandPath {
   const preferredPath = preferredPathByAliasName.get(commandPathToName(path));
 
@@ -584,10 +591,12 @@ export function canonicalizeCommandPath(path: CliCommandPath): CliCommandPath {
     : publicPath;
 }
 
+/** Приводит имя из справки к основному пути команды с учётом псевдонимов. */
 export function canonicalizeCommandName(name: string): string {
   return commandPathToName(canonicalizeCommandPath(commandNameToPath(name)));
 }
 
+/** Первым возвращает основной путь, затем допустимые псевдонимы без повторов. */
 export function commandPathAliases(path: CliCommandPath): CliCommandPath[] {
   const canonicalPath = canonicalizeCommandPath(path);
   const aliasPaths = aliasPathsByPreferredName.get(
@@ -601,20 +610,24 @@ export function commandPathAliases(path: CliCommandPath): CliCommandPath[] {
   return uniqueCommandPaths([canonicalPath, legacyCommandPath(canonicalPath)]);
 }
 
+/** Распознаёт домен по первому слову основного имени. У одиночных служебных команд домена нет. */
 export function commandDomainName(commandName: string): CliDomainName | undefined {
   const [domain] = commandName.split(' ');
 
   return isCliDomainName(domain) ? domain : undefined;
 }
 
+/** Для справки домена убирает его имя и сохраняет все слова вложенной команды. */
 export function commandActionName(commandName: string): string {
   return commandName.split(' ').slice(1).join(' ');
 }
 
+/** Разрешает замену первого слова только для явно перечисленных прежних имён доменов. */
 function isLegacyPathHead(value: string): value is keyof typeof publicDomainByLegacyHead {
   return Object.hasOwn(publicDomainByLegacyHead, value);
 }
 
+/** Связывает каждое допустимое написание команды с основным путём, включая сам основной путь. */
 function createPreferredPathByAliasName(
   pathAliases: readonly CliPathAliasDefinition[]
 ): Map<string, CliCommandPath> {
@@ -631,6 +644,7 @@ function createPreferredPathByAliasName(
   return result;
 }
 
+/** Индексирует псевдонимы для регистрации команд, сохраняя порядок в каталоге. */
 function createAliasPathsByPreferredName(
   pathAliases: readonly CliPathAliasDefinition[]
 ): Map<string, readonly CliCommandPath[]> {
@@ -643,6 +657,7 @@ function createAliasPathsByPreferredName(
   return result;
 }
 
+/** Отмечает домены, где допустимые варианты пути задаются отдельно для каждой команды. */
 function createExplicitAliasDomains(
   pathAliases: readonly CliPathAliasDefinition[]
 ): ReadonlySet<CliDomainName> {
@@ -659,6 +674,7 @@ function createExplicitAliasDomains(
   return result;
 }
 
+/** Меняет прежнее имя домена, сохраняя остальные слова пути без преобразований. */
 function publicDomainPath(path: CliCommandPath): CliCommandPath {
   const [head, ...tail] = path;
 
@@ -673,6 +689,7 @@ function publicDomainPath(path: CliCommandPath): CliCommandPath {
   return [domain, ...tail];
 }
 
+/** Восстанавливает совместимый путь только для доменов с прежним именем. */
 function legacyCommandPath(path: CliCommandPath): CliCommandPath | undefined {
   const [head, ...tail] = path;
 
@@ -685,6 +702,7 @@ function legacyCommandPath(path: CliCommandPath): CliCommandPath | undefined {
   return legacyHead === undefined ? undefined : [legacyHead, ...tail];
 }
 
+/** Находит первое прежнее имя домена в порядке объявления таблицы совместимости. */
 function legacyHeadForDomain(domain: CliDomainName): string | undefined {
   for (
     const [legacyHead, publicDomain] of Object.entries(publicDomainByLegacyHead)
@@ -697,9 +715,8 @@ function legacyHeadForDomain(domain: CliDomainName): string | undefined {
   return undefined;
 }
 
-function uniqueCommandPaths(
-  paths: readonly (CliCommandPath | undefined)[]
-): CliCommandPath[] {
+/** Пропускает отсутствующие пути и сохраняет первое вхождение каждого имени. */
+function uniqueCommandPaths(paths: readonly (CliCommandPath | undefined)[]): CliCommandPath[] {
   const names = new Set<string>();
   const result: CliCommandPath[] = [];
 

@@ -21,7 +21,7 @@ function lastPrice(overrides: Partial<LastPrice> = {}): LastPrice {
   } as LastPrice;
 }
 
-describe('last-prices reporter', () => {
+describe('last-prices/reporter', () => {
   describe('createLastPricesReport', () => {
     test('maps generated last price fields to stable report values', () => {
       const report = createLastPricesReport([lastPrice()]);
@@ -35,15 +35,16 @@ describe('last-prices reporter', () => {
     });
 
     test('maps missing optional values to empty strings', () => {
-      const report = createLastPricesReport([
+      const [row] = createLastPricesReport([
         lastPrice({
           price: undefined,
           time: undefined
         })
       ]);
 
-      assert.equal(report.at(0)?.price, '');
-      assert.equal(report.at(0)?.time, '');
+      assert.ok(row);
+      assert.equal(row.price, '');
+      assert.equal(row.time, '');
     });
   });
 
@@ -63,6 +64,7 @@ describe('last-prices reporter', () => {
 
     test('formats report as json', () => {
       const report = createLastPricesReport([lastPrice()]);
+
       const output = formatLastPricesReport(report, 'json');
 
       assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);

@@ -41,8 +41,7 @@ describe('installWarningInterceptor', () => {
 
     process.emitWarning('This is important');
 
-    assert.strictEqual(calls.length, 1);
-    assert.strictEqual(calls.at(0)?.warning, 'This is important');
+    assert.deepEqual(calls, [{ warning: 'This is important', args: [] }]);
   });
 
   test('suppresses Error warning when message matches rule', () => {

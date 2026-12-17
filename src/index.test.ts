@@ -7,6 +7,7 @@
 
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
+import { BinaryReader, WireType } from '@bufbuild/protobuf/wire';
 import * as packageExports from './index';
 import type {
   GetTechAnalysisRequest,
@@ -217,6 +218,21 @@ describe('package entrypoint', () => {
     );
   });
 
+  test('encodes dates before the Unix epoch with non-negative Timestamp nanos', () => {
+    const ping = packageExports.Ping.create({ time: new Date(-1) });
+
+    const bytes = packageExports.Ping.encode(ping).finish();
+
+    // Преобразование обратно в Date скрыло бы отрицательное значение nanos.
+    const reader = new BinaryReader(bytes);
+
+    assert.deepEqual(reader.tag(), [1, WireType.LengthDelimited]);
+
+    const timestamp = packageExports.Timestamp.decode(reader.bytes());
+
+    assert.deepEqual(timestamp, { seconds: -1, nanos: 999_000_000 });
+  });
+
   test('keeps Date fields as ISO strings in message JSON', () => {
     const orderDate = new Date('2026-10-20T08:16:50.123Z');
     const request = packageExports.GetOrderStateRequest.fromPartial({
@@ -282,9 +298,8 @@ describe('package entrypoint', () => {
     assert.equal(hasPackageExport('UsersServiceClient'), false);
   });
 
-  test('exposes rebranded public SDK runtime exports', () => {
-    assert.equal(hasPackageExport('TInvestNodeSDK'), true);
-    assert.equal(hasPackageExport('TinkoffInvestNodeSDK'), false);
+  test('exposes the public SDK runtime contracts', () => {
+    assert.equal(typeof packageExports.TInvestNodeSDK, 'function');
     assert.equal(hasPackageExport('CandleInterval'), true);
     assert.equal(hasPackageExport('OrderType'), true);
     assert.equal(hasPackageExport('defaultConfig'), true);

@@ -8,9 +8,7 @@ import type {
 } from '../../../generated/instruments';
 import { createFuturesMarginCommand, createFuturesMarginRequest } from './cli';
 
-function response(
-  overrides: Partial<GetFuturesMarginResponse> = {}
-): GetFuturesMarginResponse {
+function response(overrides: Partial<GetFuturesMarginResponse> = {}): GetFuturesMarginResponse {
   return {
     initialMarginOnBuy: {
       currency: 'rub',
@@ -34,7 +32,7 @@ function response(
   } as GetFuturesMarginResponse;
 }
 
-describe('futures-margin command', () => {
+describe('futures-margin/cli', () => {
   describe('createFuturesMarginRequest', () => {
     test('returns generated getFuturesMargin request', () => {
       const request = createFuturesMarginRequest({

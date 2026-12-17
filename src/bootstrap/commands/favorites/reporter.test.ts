@@ -4,9 +4,7 @@ import { InstrumentType } from '../../../generated/common';
 import type { FavoriteInstrument } from '../../../generated/instruments';
 import { createFavoritesReport, formatFavoritesReport } from './reporter';
 
-function favoriteInstrument(
-  overrides: Partial<FavoriteInstrument> = {}
-): FavoriteInstrument {
+function favoriteInstrument(overrides: Partial<FavoriteInstrument> = {}): FavoriteInstrument {
   return {
     figi: 'BBG00QPYJ5H0',
     ticker: 'TCSG',
@@ -20,7 +18,7 @@ function favoriteInstrument(
   } as FavoriteInstrument;
 }
 
-describe('favorites reporter', () => {
+describe('favorites/reporter', () => {
   describe('createFavoritesReport', () => {
     test('maps generated favorites to stable report values', () => {
       const report = createFavoritesReport([favoriteInstrument()]);
@@ -56,6 +54,7 @@ describe('favorites reporter', () => {
 
     test('formats report as json', () => {
       const report = createFavoritesReport([favoriteInstrument()]);
+
       const output = formatFavoritesReport(report, 'json');
 
       assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);

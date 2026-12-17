@@ -19,9 +19,7 @@ function order(overrides: Partial<Order> = {}): Order {
   } as Order;
 }
 
-function response(
-  overrides: Partial<GetOrderBookResponse> = {}
-): GetOrderBookResponse {
+function response(overrides: Partial<GetOrderBookResponse> = {}): GetOrderBookResponse {
   return {
     figi: 'BBG00QPYJ5H0',
     depth: 2,
@@ -39,7 +37,7 @@ function response(
   } as GetOrderBookResponse;
 }
 
-describe('order-book reporter', () => {
+describe('order-book/reporter', () => {
   describe('createOrderBookReport', () => {
     test('maps generated order book fields to stable report values', () => {
       const report = createOrderBookReport(response());
@@ -90,7 +88,11 @@ describe('order-book reporter', () => {
       assert.equal(report.lastPriceTime, '');
       assert.equal(report.closePriceTime, '');
       assert.equal(report.orderBookTime, '');
-      assert.equal(report.levels.at(0)?.price, '');
+
+      const [level] = report.levels;
+
+      assert.ok(level);
+      assert.equal(level.price, '');
     });
   });
 
@@ -122,6 +124,7 @@ describe('order-book reporter', () => {
 
     test('formats report as json', () => {
       const report = createOrderBookReport(response());
+
       const output = formatOrderBookReport(report, 'json');
 
       assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);

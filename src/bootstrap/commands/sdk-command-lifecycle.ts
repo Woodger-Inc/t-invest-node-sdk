@@ -14,6 +14,7 @@ interface ClosableSdk {
   close(): void;
 }
 
+/** Создаёт SDK после проверки параметров подключения и закрывает его при любом исходе execute. */
 export async function runSdkCommand<Sdk extends ClosableSdk, Result>(
   options: SdkCommandOptions,
   createSdk: (options: TInvestOptions) => Sdk,

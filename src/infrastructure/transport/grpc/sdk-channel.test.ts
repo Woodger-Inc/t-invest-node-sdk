@@ -70,6 +70,7 @@ describe('createSdkChannel', () => {
       }, 2_097_152);
 
       const client = createClient(payloadServiceDefinition, channel);
+
       const response = await client.getPayload({});
 
       assert.ok(response instanceof Uint8Array);

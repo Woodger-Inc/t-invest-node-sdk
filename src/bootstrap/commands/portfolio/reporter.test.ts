@@ -19,9 +19,7 @@ function quotation(units: number, nano: number): Quotation {
   };
 }
 
-function position(
-  overrides: Partial<PortfolioPosition> = {}
-): PortfolioPosition {
+function position(overrides: Partial<PortfolioPosition> = {}): PortfolioPosition {
   return {
     figi: 'BBG00QPYJ5H0',
     instrumentType: 'share',
@@ -41,9 +39,7 @@ function position(
   } as PortfolioPosition;
 }
 
-function portfolio(
-  overrides: Partial<PortfolioResponse> = {}
-): PortfolioResponse {
+function portfolio(overrides: Partial<PortfolioResponse> = {}): PortfolioResponse {
   return {
     totalAmountShares: money(1000, 0),
     totalAmountBonds: money(200, 0),
@@ -61,7 +57,7 @@ function portfolio(
   } as PortfolioResponse;
 }
 
-describe('portfolio reporter', () => {
+describe('portfolio/reporter', () => {
   describe('createPortfolioReport', () => {
     test('maps generated portfolio fields to stable report values', () => {
       const report = createPortfolioReport(portfolio());
@@ -143,6 +139,7 @@ describe('portfolio reporter', () => {
 
     test('formats report as json', () => {
       const report = createPortfolioReport(portfolio());
+
       const output = formatPortfolioReport(report, 'json');
 
       assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);

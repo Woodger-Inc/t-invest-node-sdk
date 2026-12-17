@@ -30,9 +30,7 @@ type SandboxCancelOrderSdk = {
   close(): void;
 };
 
-type SandboxCancelOrderSdkFactory = (
-  options: TInvestOptions
-) => SandboxCancelOrderSdk;
+type SandboxCancelOrderSdkFactory = (options: TInvestOptions) => SandboxCancelOrderSdk;
 
 export function createSandboxCancelOrderCommand(
   createSdk: SandboxCancelOrderSdkFactory = (options) =>

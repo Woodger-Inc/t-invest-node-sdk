@@ -2,7 +2,7 @@ import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
 import { createCloseSandboxAccountReport, formatCloseSandboxAccountReport } from './reporter';
 
-describe('sandbox-close-account reporter', () => {
+describe('sandbox-close-account/reporter', () => {
   describe('createCloseSandboxAccountReport', () => {
     test('maps closed account id to stable report values', () => {
       assert.deepEqual(createCloseSandboxAccountReport('sandbox-account-id'), {

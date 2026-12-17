@@ -38,7 +38,7 @@ function closePricesResponse(
   } as GetClosePricesResponse;
 }
 
-describe('close-prices command', () => {
+describe('close-prices/cli', () => {
   describe('createClosePricesRequest', () => {
     test('returns generated getClosePrices request', () => {
       const request = createClosePricesRequest({
@@ -96,7 +96,15 @@ describe('close-prices command', () => {
         { instrumentId: 'instrument-uid' }
       ]);
       assert.equal(closeCalls, 1);
-      assert.equal(JSON.parse(output)[0].figi, 'BBG00QPYJ5H0');
+
+      const rows: unknown = JSON.parse(output);
+
+      assert.ok(Array.isArray(rows));
+
+      const row: unknown = rows[0];
+
+      assert.ok(typeof row === 'object' && row !== null && 'figi' in row);
+      assert.equal(row.figi, 'BBG00QPYJ5H0');
     });
   });
 });

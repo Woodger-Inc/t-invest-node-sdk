@@ -17,9 +17,7 @@ function money(units: number, nano: number, currency = 'rub'): MoneyValue {
   };
 }
 
-function security(
-  overrides: Partial<PositionsSecurities> = {}
-): PositionsSecurities {
+function security(overrides: Partial<PositionsSecurities> = {}): PositionsSecurities {
   return {
     figi: 'BBG00QPYJ5H0',
     blocked: 1,
@@ -53,9 +51,7 @@ function option(overrides: Partial<PositionsOptions> = {}): PositionsOptions {
   } as PositionsOptions;
 }
 
-function positions(
-  overrides: Partial<PositionsResponse> = {}
-): PositionsResponse {
+function positions(overrides: Partial<PositionsResponse> = {}): PositionsResponse {
   return {
     money: [money(100, 500000000)],
     blocked: [money(10, 250000000, 'usd')],
@@ -67,7 +63,7 @@ function positions(
   } as PositionsResponse;
 }
 
-describe('positions reporter', () => {
+describe('positions/reporter', () => {
   describe('createPositionsReport', () => {
     test('maps generated positions fields to stable report values', () => {
       const report = createPositionsReport(positions());
@@ -129,6 +125,7 @@ describe('positions reporter', () => {
 
     test('formats report as json', () => {
       const report = createPositionsReport(positions());
+
       const output = formatPositionsReport(report, 'json');
 
       assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);

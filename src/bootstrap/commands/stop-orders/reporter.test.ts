@@ -35,16 +35,14 @@ function stopOrder(overrides: Partial<StopOrder> = {}): StopOrder {
   } as StopOrder;
 }
 
-function response(
-  overrides: Partial<GetStopOrdersResponse> = {}
-): GetStopOrdersResponse {
+function response(overrides: Partial<GetStopOrdersResponse> = {}): GetStopOrdersResponse {
   return {
     stopOrders: [stopOrder()],
     ...overrides
   } as GetStopOrdersResponse;
 }
 
-describe('stop-orders reporter', () => {
+describe('stop-orders/reporter', () => {
   describe('createStopOrdersReport', () => {
     test('maps generated stop order fields to stable report values', () => {
       const report = createStopOrdersReport(response());
@@ -72,7 +70,7 @@ describe('stop-orders reporter', () => {
     });
 
     test('maps missing optional values to nulls and empty strings', () => {
-      const report = createStopOrdersReport(response({
+      const [row] = createStopOrdersReport(response({
         stopOrders: [
           stopOrder({
             createDate: undefined,
@@ -84,11 +82,12 @@ describe('stop-orders reporter', () => {
         ]
       }));
 
-      assert.equal(report.at(0)?.createDate, '');
-      assert.equal(report.at(0)?.activationDateTime, '');
-      assert.equal(report.at(0)?.expirationTime, '');
-      assert.equal(report.at(0)?.price, null);
-      assert.equal(report.at(0)?.stopPrice, null);
+      assert.ok(row);
+      assert.equal(row.createDate, '');
+      assert.equal(row.activationDateTime, '');
+      assert.equal(row.expirationTime, '');
+      assert.equal(row.price, null);
+      assert.equal(row.stopPrice, null);
     });
   });
 
@@ -111,6 +110,7 @@ describe('stop-orders reporter', () => {
 
     test('formats report as json', () => {
       const report = createStopOrdersReport(response());
+
       const output = formatStopOrdersReport(report, 'json');
 
       assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);

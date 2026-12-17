@@ -34,9 +34,7 @@ type CancelStopOrderSdk = {
   close(): void;
 };
 
-type CancelStopOrderSdkFactory = (
-  options: TInvestOptions
-) => CancelStopOrderSdk;
+type CancelStopOrderSdkFactory = (options: TInvestOptions) => CancelStopOrderSdk;
 
 type CancelStopOrderOptions = InferOptions<typeof cancelStopOrderOptionsSchema>;
 type CancelStopOrderRequestOptions = CommandRequestOptions<

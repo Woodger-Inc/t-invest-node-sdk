@@ -75,6 +75,10 @@ export const defaultConfig: TInvestNodeSDKConfig = {
   requireSideEffectConfirmation: packageConfig.requireSideEffectConfirmation
 };
 
+/**
+ * Проверяет параметры до создания канала. Настройку TLS берёт из пакета только при отсутствии
+ * useSsl.
+ */
 export function resolveSdkInstanceOptions(options: TInvestOptions): ResolvedTInvestOptions {
   assertRemovedTrackLimitsOption(options);
   assertNonBlankSdkOption(options.token, 'token');
@@ -93,6 +97,9 @@ export function resolveSdkInstanceOptions(options: TInvestOptions): ResolvedTInv
   };
 }
 
+/**
+ * Объединяет квоты пакета и экземпляра. Несогласованные переопределения выводит из общей группы.
+ */
 export function resolveUnaryLimitConfig(overrides?: UnaryLimits): UnaryLimitConfig {
   try {
     const buckets = {
@@ -102,6 +109,7 @@ export function resolveUnaryLimitConfig(overrides?: UnaryLimits): UnaryLimitConf
       ...defaultConfig.unaryLimits,
       ...overrides
     });
+
     const limitsByBucket = new Map<
       string,
       (UnaryLimits[string] | undefined)[]
@@ -155,6 +163,10 @@ export function resolveUnaryLimitConfig(overrides?: UnaryLimits): UnaryLimitConf
   }
 }
 
+/**
+ * Явно отклоняет trackLimits, чтобы код на JavaScript не рассчитывал на несуществующее
+ * ограничение.
+ */
 function assertRemovedTrackLimitsOption(options: TInvestOptions): void {
   if (Object.hasOwn(options, 'trackLimits')) {
     throw new SdkError(
@@ -167,6 +179,7 @@ function assertRemovedTrackLimitsOption(options: TInvestOptions): void {
   }
 }
 
+/** Проверяет наличие вызываемого acquire до первого обращения к пользовательскому ограничителю. */
 function assertUnaryLimiter(limiter: TInvestOptions['unaryLimiter']): void {
   if (
     limiter !== undefined
@@ -186,6 +199,7 @@ function assertUnaryLimiter(limiter: TInvestOptions['unaryLimiter']): void {
   }
 }
 
+/** Отклоняет правила для сервисов и методов, которых нет в контракте установленной сборки. */
 function assertKnownUnaryLimitRules(limits: UnaryLimits): void {
   for (const rule of Object.keys(limits)) {
     if (!knownUnaryLimitRules.has(rule)) {
@@ -196,6 +210,7 @@ function assertKnownUnaryLimitRules(limits: UnaryLimits): void {
 
 const grpcMetadataValuePattern = /^[ -~]*$/;
 
+/** Допускает только печатные символы ASCII и сообщает имя опции без её содержимого. */
 function assertGrpcMetadataValue(
   value: unknown,
   name: 'token' | 'appName'
@@ -211,6 +226,7 @@ function assertGrpcMetadataValue(
   }
 }
 
+/** Отклоняет отсутствующие и пустые параметры подключения до создания транспорта. */
 function assertNonBlankSdkOption(
   value: unknown,
   name: 'token' | 'endpoint'
@@ -226,6 +242,9 @@ function assertNonBlankSdkOption(
   }
 }
 
+/**
+ * Сохраняет строковую диагностику проверки квот, иначе использует сообщение об ошибке настройки.
+ */
 function errorMessage(error: unknown, fallback: string): string {
   if (typeof error !== 'object' || error === null) {
     return fallback;

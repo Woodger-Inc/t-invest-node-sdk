@@ -26,9 +26,7 @@ type SandboxWithdrawLimitsSdk = {
   close(): void;
 };
 
-type SandboxWithdrawLimitsSdkFactory = (
-  options: TInvestOptions
-) => SandboxWithdrawLimitsSdk;
+type SandboxWithdrawLimitsSdkFactory = (options: TInvestOptions) => SandboxWithdrawLimitsSdk;
 
 export function createSandboxWithdrawLimitsCommand(
   createSdk: SandboxWithdrawLimitsSdkFactory = (options) =>

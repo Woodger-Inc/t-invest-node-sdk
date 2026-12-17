@@ -2,6 +2,7 @@ import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
 import {
   canonicalizeCommandName,
+  commandNameToPath,
   commandPathAliases,
   commandPathToName,
   isCliDomainName
@@ -11,7 +12,19 @@ function commandAliasNames(path: readonly [string, ...string[]]): string[] {
   return commandPathAliases(path).map(commandPathToName);
 }
 
-describe('CLI domains', () => {
+describe('domains', () => {
+  describe('commandNameToPath', () => {
+    test('preserves the order of command words', () => {
+      assert.deepEqual(commandNameToPath('help'), ['help']);
+      assert.deepEqual(commandNameToPath('order list'), ['order', 'list']);
+    });
+
+    test('rejects a missing first word', () => {
+      assert.throws(() => commandNameToPath(''), /Expected command name/);
+      assert.throws(() => commandNameToPath(' list'), /Expected command name/);
+    });
+  });
+
   describe('isCliDomainName', () => {
     test('rejects inherited object property names', () => {
       for (const name of ['toString', 'constructor', '__proto__']) {

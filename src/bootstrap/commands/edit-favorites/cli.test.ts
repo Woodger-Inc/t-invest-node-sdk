@@ -29,7 +29,7 @@ function editFavoritesResponse(): EditFavoritesResponse {
   };
 }
 
-describe('edit-favorites command', () => {
+describe('edit-favorites/cli', () => {
   describe('createEditFavoritesRequest', () => {
     test('returns generated editFavorites request', () => {
       const request = createEditFavoritesRequest({
@@ -130,7 +130,15 @@ describe('edit-favorites command', () => {
         groupId: undefined
       });
       assert.equal(closeCalls, 1);
-      assert.equal(JSON.parse(output)[0].ticker, 'TCSG');
+
+      const rows: unknown = JSON.parse(output);
+
+      assert.ok(Array.isArray(rows));
+
+      const row: unknown = rows[0];
+
+      assert.ok(typeof row === 'object' && row !== null && 'ticker' in row);
+      assert.equal(row.ticker, 'TCSG');
     });
   });
 });

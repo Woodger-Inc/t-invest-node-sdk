@@ -20,7 +20,7 @@ function configJson(value: unknown): string {
   return JSON.stringify(value);
 }
 
-describe('stream request mapper', () => {
+describe('stream-run/request.mapper', () => {
   test('возвращает initial requests bidirectional market data stream', () => {
     const config = parseStreamRunConfig(configJson({
       stream: 'marketdata.marketDataStream',
@@ -135,6 +135,7 @@ describe('stream request mapper', () => {
         lastPrices: [{ instrumentId: 'last-price-id' }]
       }
     }));
+
     const request = createMarketDataServerSideStreamRequest(config);
 
     assert.deepEqual(request.subscribeCandlesRequest, {

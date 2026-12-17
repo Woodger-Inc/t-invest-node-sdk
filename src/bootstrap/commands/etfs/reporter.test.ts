@@ -51,7 +51,7 @@ function etf(overrides: Partial<Etf> = {}): Etf {
   } as Etf;
 }
 
-describe('etfs reporter', () => {
+describe('etfs/reporter', () => {
   describe('createEtfsReport', () => {
     test('maps generated etfs to stable report values', () => {
       const report = createEtfsReport([etf()]);
@@ -118,6 +118,7 @@ describe('etfs reporter', () => {
 
     test('formats report as json', () => {
       const report = createEtfsReport([etf()]);
+
       const output = formatEtfsReport(report, 'json');
 
       assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);

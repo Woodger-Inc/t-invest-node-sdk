@@ -29,16 +29,14 @@ function coupon(overrides: Partial<Coupon> = {}): Coupon {
   } as Coupon;
 }
 
-function response(
-  overrides: Partial<GetBondCouponsResponse> = {}
-): GetBondCouponsResponse {
+function response(overrides: Partial<GetBondCouponsResponse> = {}): GetBondCouponsResponse {
   return {
     events: [coupon()],
     ...overrides
   } as GetBondCouponsResponse;
 }
 
-describe('bond-coupons command', () => {
+describe('bond-coupons/cli', () => {
   describe('createBondCouponsRequest', () => {
     test('returns generated getBondCoupons request', () => {
       const request = createBondCouponsRequest({
@@ -120,7 +118,15 @@ describe('bond-coupons command', () => {
         to: new Date('2026-01-31T00:00:00Z')
       });
       assert.equal(closeCalls, 1);
-      assert.equal(JSON.parse(output)[0].couponType, 'COUPON_TYPE_CONSTANT');
+
+      const rows: unknown = JSON.parse(output);
+
+      assert.ok(Array.isArray(rows));
+
+      const row: unknown = rows[0];
+
+      assert.ok(typeof row === 'object' && row !== null && 'couponType' in row);
+      assert.equal(row.couponType, 'COUPON_TYPE_CONSTANT');
     });
   });
 });

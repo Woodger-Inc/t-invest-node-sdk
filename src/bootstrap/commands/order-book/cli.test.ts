@@ -25,9 +25,7 @@ function order(overrides: Partial<Order> = {}): Order {
   } as Order;
 }
 
-function orderBookResponse(
-  overrides: Partial<GetOrderBookResponse> = {}
-): GetOrderBookResponse {
+function orderBookResponse(overrides: Partial<GetOrderBookResponse> = {}): GetOrderBookResponse {
   return {
     figi: 'BBG00QPYJ5H0',
     depth: 10,
@@ -45,7 +43,7 @@ function orderBookResponse(
   } as GetOrderBookResponse;
 }
 
-describe('order-book command', () => {
+describe('order-book/cli', () => {
   describe('createOrderBookRequest', () => {
     test('returns generated getOrderBook request', () => {
       const request = createOrderBookRequest({

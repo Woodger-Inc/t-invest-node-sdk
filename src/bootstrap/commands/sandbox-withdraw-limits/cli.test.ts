@@ -25,51 +25,53 @@ function withdrawLimitsResponse(
   } as WithdrawLimitsResponse;
 }
 
-describe('sandbox-withdraw-limits command', () => {
-  describe('createSandboxWithdrawLimitsCommand', () => {
-    test('calls getSandboxWithdrawLimits and closes sdk', async () => {
-      let receivedOptions: TInvestOptions | undefined;
-      let receivedRequest: WithdrawLimitsRequest | undefined;
-      let closeCalls = 0;
-      const command = createSandboxWithdrawLimitsCommand((options) => {
-        receivedOptions = options;
+describe('createSandboxWithdrawLimitsCommand', () => {
+  test('calls getSandboxWithdrawLimits and closes sdk', async () => {
+    let receivedOptions: TInvestOptions | undefined;
+    let receivedRequest: WithdrawLimitsRequest | undefined;
+    let closeCalls = 0;
+    const command = createSandboxWithdrawLimitsCommand((options) => {
+      receivedOptions = options;
 
-        return {
-          sandbox: {
-            async getSandboxWithdrawLimits(request) {
-              receivedRequest = request;
+      return {
+        sandbox: {
+          async getSandboxWithdrawLimits(request) {
+            receivedRequest = request;
 
-              return withdrawLimitsResponse();
-            }
-          },
-          close() {
-            closeCalls += 1;
+            return withdrawLimitsResponse();
           }
-        };
-      });
-
-      const output = await commandFacade.run(
-        command,
-        [
-          'sandbox',
-          'withdraw-limits',
-          '--token=token',
-          '--endpoint=localhost:50051',
-          '--account-id=sandbox-account-id',
-          '--format=json'
-        ],
-        undefined
-      );
-
-      assert.deepEqual(receivedOptions, {
-        token: 'token',
-        endpoint: 'localhost:50051'
-      });
-      assert.deepEqual(receivedRequest, {
-        accountId: 'sandbox-account-id'
-      });
-      assert.equal(closeCalls, 1);
-      assert.equal(JSON.parse(output).money[0].amount, '100');
+        },
+        close() {
+          closeCalls += 1;
+        }
+      };
     });
+
+    const output = await commandFacade.run(
+      command,
+      [
+        'sandbox',
+        'withdraw-limits',
+        '--token=token',
+        '--endpoint=localhost:50051',
+        '--account-id=sandbox-account-id',
+        '--format=json'
+      ],
+      undefined
+    );
+
+    assert.deepEqual(receivedOptions, {
+      token: 'token',
+      endpoint: 'localhost:50051'
+    });
+    assert.deepEqual(receivedRequest, {
+      accountId: 'sandbox-account-id'
+    });
+    assert.equal(closeCalls, 1);
+
+    const report: unknown = JSON.parse(output);
+
+    assert.ok(typeof report === 'object' && report !== null && 'money' in report);
+    assert.deepEqual(report.money, [{ currency: 'rub', amount: '100' }]);
   });
 });

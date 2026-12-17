@@ -43,66 +43,70 @@ function operation(overrides: Partial<Operation> = {}): Operation {
   } as Operation;
 }
 
-function operationsResponse(
-  overrides: Partial<OperationsResponse> = {}
-): OperationsResponse {
+function operationsResponse(overrides: Partial<OperationsResponse> = {}): OperationsResponse {
   return {
     operations: [operation()],
     ...overrides
   } as OperationsResponse;
 }
 
-describe('sandbox-operations command', () => {
-  describe('createSandboxOperationsCommand', () => {
-    test('calls getSandboxOperations and closes sdk', async () => {
-      let receivedOptions: TInvestOptions | undefined;
-      let receivedRequest: OperationsRequest | undefined;
-      let closeCalls = 0;
-      const command = createSandboxOperationsCommand((options) => {
-        receivedOptions = options;
+describe('createSandboxOperationsCommand', () => {
+  test('calls getSandboxOperations and closes sdk', async () => {
+    let receivedOptions: TInvestOptions | undefined;
+    let receivedRequest: OperationsRequest | undefined;
+    let closeCalls = 0;
+    const command = createSandboxOperationsCommand((options) => {
+      receivedOptions = options;
 
-        return {
-          sandbox: {
-            async getSandboxOperations(request) {
-              receivedRequest = request;
+      return {
+        sandbox: {
+          async getSandboxOperations(request) {
+            receivedRequest = request;
 
-              return operationsResponse();
-            }
-          },
-          close() {
-            closeCalls += 1;
+            return operationsResponse();
           }
-        };
-      });
-
-      const output = await commandFacade.run(
-        command,
-        [
-          'sandbox',
-          'operation',
-          'list',
-          '--token=token',
-          '--endpoint=localhost:50051',
-          '--account-id=sandbox-account-id',
-          '--from=2026-06-01T00:00:00.000Z',
-          '--to=2026-06-19T00:00:00.000Z',
-          '--state=executed',
-          '--format=json'
-        ],
-        undefined
-      );
-
-      assert.deepEqual(receivedOptions, {
-        token: 'token',
-        endpoint: 'localhost:50051'
-      });
-      assert.equal(receivedRequest?.accountId, 'sandbox-account-id');
-      assert.equal(
-        receivedRequest?.state,
-        OperationState.OPERATION_STATE_EXECUTED
-      );
-      assert.equal(closeCalls, 1);
-      assert.equal(JSON.parse(output)[0].id, 'sandbox-operation-id');
+        },
+        close() {
+          closeCalls += 1;
+        }
+      };
     });
+
+    const output = await commandFacade.run(
+      command,
+      [
+        'sandbox',
+        'operation',
+        'list',
+        '--token=token',
+        '--endpoint=localhost:50051',
+        '--account-id=sandbox-account-id',
+        '--from=2026-06-01T00:00:00.000Z',
+        '--to=2026-06-19T00:00:00.000Z',
+        '--state=executed',
+        '--format=json'
+      ],
+      undefined
+    );
+
+    assert.deepEqual(receivedOptions, {
+      token: 'token',
+      endpoint: 'localhost:50051'
+    });
+    assert.equal(receivedRequest?.accountId, 'sandbox-account-id');
+    assert.equal(
+      receivedRequest?.state,
+      OperationState.OPERATION_STATE_EXECUTED
+    );
+    assert.equal(closeCalls, 1);
+
+    const rows: unknown = JSON.parse(output);
+
+    assert.ok(Array.isArray(rows));
+
+    const row: unknown = rows[0];
+
+    assert.ok(typeof row === 'object' && row !== null && 'id' in row);
+    assert.equal(row.id, 'sandbox-operation-id');
   });
 });

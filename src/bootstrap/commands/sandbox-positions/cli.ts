@@ -26,9 +26,7 @@ type SandboxPositionsSdk = {
   close(): void;
 };
 
-type SandboxPositionsSdkFactory = (
-  options: TInvestOptions
-) => SandboxPositionsSdk;
+type SandboxPositionsSdkFactory = (options: TInvestOptions) => SandboxPositionsSdk;
 
 export function createSandboxPositionsCommand(
   createSdk: SandboxPositionsSdkFactory = (options) =>

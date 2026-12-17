@@ -16,56 +16,54 @@ function etfResponse(overrides: Partial<EtfResponse> = {}): EtfResponse {
   } as EtfResponse;
 }
 
-describe('etf command', () => {
-  describe('createEtfCommand', () => {
-    test('calls etfBy and closes sdk', async () => {
-      let receivedOptions: TInvestOptions | undefined;
-      let receivedRequest: InstrumentRequest | undefined;
-      let closeCalls = 0;
-      const command = createEtfCommand((options) => {
-        receivedOptions = options;
+describe('createEtfCommand', () => {
+  test('calls etfBy and closes sdk', async () => {
+    let receivedOptions: TInvestOptions | undefined;
+    let receivedRequest: InstrumentRequest | undefined;
+    let closeCalls = 0;
+    const command = createEtfCommand((options) => {
+      receivedOptions = options;
 
-        return {
-          instruments: {
-            async etfBy(request) {
-              receivedRequest = request;
+      return {
+        instruments: {
+          async etfBy(request) {
+            receivedRequest = request;
 
-              return etfResponse();
-            }
-          },
-          close() {
-            closeCalls += 1;
+            return etfResponse();
           }
-        };
-      });
-
-      const output = await commandFacade.run(
-        command,
-        [
-          'instrument',
-          'etf',
-          'show',
-          '--token=token',
-          '--endpoint=localhost:50051',
-          '--id=TMOS',
-          '--id-type=ticker',
-          '--class-code=TQTF',
-          '--format=json'
-        ],
-        undefined
-      );
-
-      assert.deepEqual(receivedOptions, {
-        token: 'token',
-        endpoint: 'localhost:50051'
-      });
-      assert.deepEqual(receivedRequest, {
-        id: 'TMOS',
-        idType: InstrumentIdType.INSTRUMENT_ID_TYPE_TICKER,
-        classCode: 'TQTF'
-      });
-      assert.equal(closeCalls, 1);
-      assert.equal(JSON.parse(output), null);
+        },
+        close() {
+          closeCalls += 1;
+        }
+      };
     });
+
+    const output = await commandFacade.run(
+      command,
+      [
+        'instrument',
+        'etf',
+        'show',
+        '--token=token',
+        '--endpoint=localhost:50051',
+        '--id=TMOS',
+        '--id-type=ticker',
+        '--class-code=TQTF',
+        '--format=json'
+      ],
+      undefined
+    );
+
+    assert.deepEqual(receivedOptions, {
+      token: 'token',
+      endpoint: 'localhost:50051'
+    });
+    assert.deepEqual(receivedRequest, {
+      id: 'TMOS',
+      idType: InstrumentIdType.INSTRUMENT_ID_TYPE_TICKER,
+      classCode: 'TQTF'
+    });
+    assert.equal(closeCalls, 1);
+    assert.equal(JSON.parse(output), null);
   });
 });

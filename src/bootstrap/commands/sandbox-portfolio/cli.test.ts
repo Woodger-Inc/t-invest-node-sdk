@@ -25,9 +25,7 @@ function quotation(units: number, nano: number): Quotation {
   };
 }
 
-function portfolioResponse(
-  overrides: Partial<PortfolioResponse> = {}
-): PortfolioResponse {
+function portfolioResponse(overrides: Partial<PortfolioResponse> = {}): PortfolioResponse {
   return {
     totalAmountShares: money(1000, 0),
     totalAmountBonds: undefined,
@@ -45,51 +43,49 @@ function portfolioResponse(
   } as PortfolioResponse;
 }
 
-describe('sandbox-portfolio command', () => {
-  describe('createSandboxPortfolioCommand', () => {
-    test('calls getSandboxPortfolio and closes sdk', async () => {
-      let receivedOptions: TInvestOptions | undefined;
-      let receivedRequest: PortfolioRequest | undefined;
-      let closeCalls = 0;
-      const command = createSandboxPortfolioCommand((options) => {
-        receivedOptions = options;
+describe('createSandboxPortfolioCommand', () => {
+  test('calls getSandboxPortfolio and closes sdk', async () => {
+    let receivedOptions: TInvestOptions | undefined;
+    let receivedRequest: PortfolioRequest | undefined;
+    let closeCalls = 0;
+    const command = createSandboxPortfolioCommand((options) => {
+      receivedOptions = options;
 
-        return {
-          sandbox: {
-            async getSandboxPortfolio(request) {
-              receivedRequest = request;
+      return {
+        sandbox: {
+          async getSandboxPortfolio(request) {
+            receivedRequest = request;
 
-              return portfolioResponse();
-            }
-          },
-          close() {
-            closeCalls += 1;
+            return portfolioResponse();
           }
-        };
-      });
-
-      const output = await commandFacade.run(
-        command,
-        [
-          'sandbox',
-          'portfolio',
-          '--token=token',
-          '--endpoint=localhost:50051',
-          '--account-id=sandbox-account-id',
-          '--currency=usd',
-          '--format=json'
-        ],
-        undefined
-      );
-
-      assert.deepEqual(receivedOptions, {
-        token: 'token',
-        endpoint: 'localhost:50051'
-      });
-      assert.equal(receivedRequest?.accountId, 'sandbox-account-id');
-      assert.equal(receivedRequest?.currency, PortfolioCurrency.USD);
-      assert.equal(closeCalls, 1);
-      assert.equal(JSON.parse(output).summary.accountId, 'sandbox-account-id');
+        },
+        close() {
+          closeCalls += 1;
+        }
+      };
     });
+
+    const output = await commandFacade.run(
+      command,
+      [
+        'sandbox',
+        'portfolio',
+        '--token=token',
+        '--endpoint=localhost:50051',
+        '--account-id=sandbox-account-id',
+        '--currency=usd',
+        '--format=json'
+      ],
+      undefined
+    );
+
+    assert.deepEqual(receivedOptions, {
+      token: 'token',
+      endpoint: 'localhost:50051'
+    });
+    assert.equal(receivedRequest?.accountId, 'sandbox-account-id');
+    assert.equal(receivedRequest?.currency, PortfolioCurrency.USD);
+    assert.equal(closeCalls, 1);
+    assert.equal(JSON.parse(output).summary.accountId, 'sandbox-account-id');
   });
 });

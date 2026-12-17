@@ -25,6 +25,7 @@ import {
 } from './sdk-middleware';
 import type { UnaryLimitResolver } from './unary-limit-resolver';
 
+/** Подключает к общему каналу клиент сервиса с проверкой квот и метаданными экземпляра SDK. */
 export function createSdkClient<Service extends CompatServiceDefinition>(
   serviceDefinition: Service,
   channel: Channel,
@@ -45,7 +46,9 @@ export function createSdkClient<Service extends CompatServiceDefinition>(
     .create(serviceDefinition, channel);
 }
 
+/** Закрепляет общие заголовки экземпляра за всеми вызовами клиента. */
 function createSdkMetadataMiddleware(metadata: Metadata) {
+  // Для каждого RPC копируем заголовки вызова. При совпадении ключей приоритет у SDK.
   return async function* <Request, Response>(
     call: ClientMiddlewareCall<Request, Response>,
     options: CallOptions

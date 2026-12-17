@@ -134,6 +134,7 @@ export function assertUnaryLimitConfig(config: UnaryLimitConfig): void {
   }
 }
 
+/** Изолирует таблицу и значения квот экземпляра от последующих изменений исходной конфигурации. */
 export function cloneUnaryLimits(limits: UnaryLimits): UnaryLimits {
   return Object.fromEntries(
     Object.entries(limits).map(([rule, limit]) => [
@@ -143,6 +144,9 @@ export function cloneUnaryLimits(limits: UnaryLimits): UnaryLimits {
   );
 }
 
+/**
+ * Считает квоты одинаковыми только при наличии обеих и совпадении размера окна и числа запросов.
+ */
 export function sameUnaryLimit(
   first: TInvestUnaryLimit | undefined,
   second: TInvestUnaryLimit | undefined
@@ -153,6 +157,7 @@ export function sameUnaryLimit(
     && first.windowMs === second.windowMs;
 }
 
+/** Копирует только параметры квоты, которые использует ограничитель. */
 function cloneUnaryLimit(limit: TInvestUnaryLimit): TInvestUnaryLimit {
   return {
     maxRequests: limit.maxRequests,
@@ -160,6 +165,7 @@ function cloneUnaryLimit(limit: TInvestUnaryLimit): TInvestUnaryLimit {
   };
 }
 
+/** Требует конечные положительные значения и указывает проблемное правило в сообщении об ошибке. */
 function assertUnaryLimit(limit: TInvestUnaryLimit, rule: string): void {
   if (
     typeof limit !== 'object'

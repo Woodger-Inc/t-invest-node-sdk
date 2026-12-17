@@ -29,7 +29,9 @@ describe('defaultConfig', () => {
     };
 
     for (const [path, limit] of Object.entries(expectedLimits)) {
-      assert.equal(resolver.resolve(path)?.maxRequests, limit);
+      const quota = resolveRequiredQuota(resolver, path);
+
+      assert.equal(quota.maxRequests, limit, path);
     }
   });
 
@@ -55,7 +57,9 @@ describe('defaultConfig', () => {
     };
 
     for (const [path, limit] of Object.entries(expectedLimits)) {
-      assert.equal(resolver.resolve(path)?.maxRequests, limit);
+      const quota = resolveRequiredQuota(resolver, path);
+
+      assert.equal(quota.maxRequests, limit, path);
     }
   });
 
@@ -77,15 +81,17 @@ describe('defaultConfig', () => {
     };
 
     for (const [path, limit] of Object.entries(expectedLimits)) {
-      assert.equal(resolver.resolve(path)?.maxRequests, limit);
+      const quota = resolveRequiredQuota(resolver, path);
+
+      assert.equal(quota.maxRequests, limit, path);
     }
 
-    assert.equal(
-      resolver.resolve(
-        '/tinkoff.public.invest.api.contract.v1.OrdersService/PostOrder'
-      )?.windowMs,
-      1_000
+    const postOrder = resolveRequiredQuota(
+      resolver,
+      '/tinkoff.public.invest.api.contract.v1.OrdersService/PostOrder'
     );
+
+    assert.equal(postOrder.windowMs, 1_000);
   });
 });
 
@@ -98,6 +104,7 @@ describe('resolveSdkInstanceOptions', () => {
         endpoint: 'localhost:50051',
         useSsl: undefined
       } as unknown as TInvestOptions;
+
       const options = resolveSdkInstanceOptions(unsafeOptions);
 
       assert.equal(options.useSsl, true);
@@ -151,14 +158,15 @@ describe('resolveSdkInstanceOptions', () => {
     );
   });
 
-  test('rejects the removed trackLimits option instead of ignoring it', () => {
+  test('points callers to unaryLimiter when they pass trackLimits', () => {
+    const options = {
+      token: 'token',
+      endpoint: 'localhost:50051',
+      trackLimits: true
+    };
+
     assert.throws(
-      () =>
-        resolveSdkInstanceOptions({
-          token: 'token',
-          endpoint: 'localhost:50051',
-          trackLimits: true
-        } as never),
+      () => resolveSdkInstanceOptions(options),
       (error: unknown) =>
         isSdkError(error, SdkErrorCode.InvalidArgument)
         && error.source === 'sdk'
@@ -191,21 +199,21 @@ describe('resolveUnaryLimitConfig', () => {
         }
       }
     });
+
     const config = resolveUnaryLimitConfig(overrides);
     const resolver = new UnaryLimitResolver(config.limits, config.buckets);
 
-    assert.equal(
-      resolver.resolve(
-        '/tinkoff.public.invest.api.contract.v1.OrdersService/PostOrder'
-      )?.maxRequests,
-      300
+    const postOrder = resolveRequiredQuota(
+      resolver,
+      '/tinkoff.public.invest.api.contract.v1.OrdersService/PostOrder'
     );
-    assert.equal(
-      resolver.resolve(
-        '/tinkoff.public.invest.api.contract.v1.OrdersService/GetOrderState'
-      )?.maxRequests,
-      100
+    const getOrderState = resolveRequiredQuota(
+      resolver,
+      '/tinkoff.public.invest.api.contract.v1.OrdersService/GetOrderState'
     );
+
+    assert.equal(postOrder.maxRequests, 300);
+    assert.equal(getOrderState.maxRequests, 100);
   });
 
   test(
@@ -218,15 +226,16 @@ describe('resolveUnaryLimitConfig', () => {
           }
         }
       });
+
       const config = resolveUnaryLimitConfig(overrides);
       const resolver = new UnaryLimitResolver(config.limits, config.buckets);
 
-      assert.equal(
-        resolver.resolve(
-          '/tinkoff.public.invest.api.contract.v1.MarketDataService/GetOrderBook'
-        )?.maxRequests,
-        300
+      const orderBook = resolveRequiredQuota(
+        resolver,
+        '/tinkoff.public.invest.api.contract.v1.MarketDataService/GetOrderBook'
       );
+
+      assert.equal(orderBook.maxRequests, 300);
     }
   );
 
@@ -344,12 +353,14 @@ describe('resolveUnaryLimitConfig', () => {
       '/tinkoff.public.invest.api.contract.v1.OperationsService/GetBrokerReport',
       '/tinkoff.public.invest.api.contract.v1.OperationsService/GetDividendsForeignIssuer'
     ];
+
     const instrumentQuotas = instrumentPaths.map((path) => (
       resolveRequiredQuota(resolver, path)
     ));
     const reportQuotas = reportPaths.map((path) => (
       resolveRequiredQuota(resolver, path)
     ));
+
     const instrumentBucket = instrumentQuotas[0]?.bucket;
     const reportBucket = reportQuotas[0]?.bucket;
 
@@ -382,8 +393,10 @@ describe('resolveUnaryLimitConfig', () => {
           }
         }
       });
+
       const config = resolveUnaryLimitConfig(overrides);
       const resolver = new UnaryLimitResolver(config.limits, config.buckets);
+
       const brokerReport = resolveRequiredQuota(resolver, brokerReportPath);
       const dividendsReport = resolveRequiredQuota(
         resolver,
@@ -404,8 +417,10 @@ describe('resolveUnaryLimitConfig', () => {
           }
         }
       });
+
       const config = resolveUnaryLimitConfig(overrides);
       const resolver = new UnaryLimitResolver(config.limits, config.buckets);
+
       const brokerReport = resolveRequiredQuota(
         resolver,
         '/tinkoff.public.invest.api.contract.v1.OperationsService/GetBrokerReport'
@@ -428,8 +443,10 @@ describe('resolveUnaryLimitConfig', () => {
         }
       }
     });
+
     const config = resolveUnaryLimitConfig(overrides);
     const resolver = new UnaryLimitResolver(config.limits, config.buckets);
+
     const brokerReport = resolveRequiredQuota(
       resolver,
       '/tinkoff.public.invest.api.contract.v1.OperationsService/GetBrokerReport'
@@ -454,6 +471,7 @@ describe('resolveUnaryLimitConfig', () => {
 
       const { limits, buckets } = resolveUnaryLimitConfig();
       const resolver = new UnaryLimitResolver(limits, buckets);
+
       const quota = resolveRequiredQuota(resolver, path);
       const groupedQuota = resolveRequiredQuota(
         resolver,
@@ -483,6 +501,7 @@ describe('resolveUnaryLimitConfig', () => {
 
       const { limits, buckets } = resolveUnaryLimitConfig();
       const resolver = new UnaryLimitResolver(limits, buckets);
+
       const quota = resolveRequiredQuota(resolver, path);
       const fallbackQuota = resolveRequiredQuota(
         resolver,

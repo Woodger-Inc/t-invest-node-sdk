@@ -38,6 +38,7 @@ export function installWarningInterceptor(options: InstallOptions) {
 
   const originalEmitWarning = process.emitWarning;
 
+  // Проверяем текст предупреждения, сохраняя получателя и аргументы исходного обработчика.
   process.emitWarning = ((warning: string | Error, ...args: unknown[]) => {
     const message = typeof warning === 'string' ? warning : warning.message;
 
@@ -53,6 +54,7 @@ export function installWarningInterceptor(options: InstallOptions) {
     Reflect.apply(originalEmitWarning, process, [warning, ...args]);
   }) as typeof process.emitWarning;
 
+  // Восстанавливаем обработчик, который действовал на момент установки фильтра.
   return () => {
     process.emitWarning = originalEmitWarning;
   };

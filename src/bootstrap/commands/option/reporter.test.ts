@@ -79,7 +79,7 @@ function response(overrides: Partial<OptionResponse> = {}): OptionResponse {
   } as OptionResponse;
 }
 
-describe('option reporter', () => {
+describe('option/reporter', () => {
   describe('createOptionReport', () => {
     test('maps generated option fields to stable report values', () => {
       const report = createOptionReport(response());
@@ -163,6 +163,7 @@ describe('option reporter', () => {
 
     test('formats report as json', () => {
       const report = createOptionReport(response());
+
       const output = formatOptionReport(report, 'json');
 
       assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);

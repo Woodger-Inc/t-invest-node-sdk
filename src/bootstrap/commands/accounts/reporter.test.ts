@@ -16,7 +16,7 @@ function account(overrides: Partial<Account> = {}): Account {
   } as Account;
 }
 
-describe('accounts reporter', () => {
+describe('accounts/reporter', () => {
   describe('createAccountsReport', () => {
     test('maps generated account fields to stable report values', () => {
       const report = createAccountsReport([account()]);
@@ -50,6 +50,7 @@ describe('accounts reporter', () => {
 
     test('formats report as json', () => {
       const report = createAccountsReport([account()]);
+
       const output = formatAccountsReport(report, 'json');
 
       assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);
@@ -69,7 +70,14 @@ describe('accounts reporter', () => {
           'json'
         );
 
-        assert.equal(JSON.parse(output)[0].type, expected);
+        const rows: unknown = JSON.parse(output);
+
+        assert.ok(Array.isArray(rows));
+
+        const row: unknown = rows[0];
+
+        assert.ok(typeof row === 'object' && row !== null && 'type' in row);
+        assert.equal(row.type, expected);
       });
     }
   });

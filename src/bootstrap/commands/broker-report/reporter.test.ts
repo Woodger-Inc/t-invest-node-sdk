@@ -45,9 +45,7 @@ function item(overrides: Partial<BrokerReport> = {}): BrokerReport {
   } as BrokerReport;
 }
 
-function response(
-  overrides: Partial<BrokerReportResponse> = {}
-): BrokerReportResponse {
+function response(overrides: Partial<BrokerReportResponse> = {}): BrokerReportResponse {
   return {
     generateBrokerReportResponse: undefined,
     getBrokerReportResponse: undefined,
@@ -55,7 +53,7 @@ function response(
   } as BrokerReportResponse;
 }
 
-describe('broker-report reporter', () => {
+describe('broker-report/reporter', () => {
   describe('createBrokerReportReport', () => {
     test('maps generate response to stable report values', () => {
       const report = createBrokerReportReport(response({

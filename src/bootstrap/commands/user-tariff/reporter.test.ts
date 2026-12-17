@@ -3,9 +3,7 @@ import { describe, test } from 'node:test';
 import type { GetUserTariffResponse } from '../../../generated/users';
 import { createUserTariffReport, formatUserTariffReport } from './reporter';
 
-function response(
-  overrides: Partial<GetUserTariffResponse> = {}
-): GetUserTariffResponse {
+function response(overrides: Partial<GetUserTariffResponse> = {}): GetUserTariffResponse {
   return {
     unaryLimits: [
       {
@@ -24,7 +22,7 @@ function response(
   };
 }
 
-describe('user-tariff reporter', () => {
+describe('user-tariff/reporter', () => {
   describe('createUserTariffReport', () => {
     test('maps generated tariff limits to stable report values', () => {
       const report = createUserTariffReport(response());
@@ -75,6 +73,7 @@ describe('user-tariff reporter', () => {
 
     test('omits absent per-second limits from json', () => {
       const report = createUserTariffReport(response());
+
       const output = formatUserTariffReport(report, 'json');
 
       assert.deepEqual(JSON.parse(output), {
@@ -99,6 +98,7 @@ describe('user-tariff reporter', () => {
             methods: ['OrdersService/PostOrder']
           }]
         }));
+
         const output = formatUserTariffReport(report, 'json');
 
         assert.deepEqual(JSON.parse(output).unaryLimits, [{
@@ -116,6 +116,7 @@ describe('user-tariff reporter', () => {
             methods: ['OrdersService/PostOrder']
           }]
         }));
+
         const output = formatUserTariffReport(report, 'table');
 
         assert.match(

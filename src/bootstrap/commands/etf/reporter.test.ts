@@ -58,7 +58,7 @@ function response(overrides: Partial<EtfResponse> = {}): EtfResponse {
   } as EtfResponse;
 }
 
-describe('etf reporter', () => {
+describe('etf/reporter', () => {
   describe('createEtfReport', () => {
     test('maps generated etf fields to stable report values', () => {
       const report = createEtfReport(response());
@@ -127,6 +127,7 @@ describe('etf reporter', () => {
 
     test('formats report as json', () => {
       const report = createEtfReport(response());
+
       const output = formatEtfReport(report, 'json');
 
       assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);

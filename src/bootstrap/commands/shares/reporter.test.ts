@@ -61,7 +61,7 @@ function share(overrides: Partial<Share> = {}): Share {
   } as Share;
 }
 
-describe('shares reporter', () => {
+describe('shares/reporter', () => {
   describe('createSharesReport', () => {
     test('maps generated shares to stable report values', () => {
       const report = createSharesReport([share()]);
@@ -132,6 +132,7 @@ describe('shares reporter', () => {
 
     test('formats report as json', () => {
       const report = createSharesReport([share()]);
+
       const output = formatSharesReport(report, 'json');
 
       assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);

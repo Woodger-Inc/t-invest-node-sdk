@@ -30,7 +30,9 @@ describe('createInMemoryUnaryLimiter', () => {
       const acquired = recordPermit(limiter, ordersQuota, clock, granted);
 
       await clock.advanceTo(0);
+
       assert.deepEqual(granted, [0]);
+
       await acquired;
     });
   });
@@ -45,10 +47,13 @@ describe('createInMemoryUnaryLimiter', () => {
       const second = recordPermit(limiter, ordersQuota, clock, granted);
 
       await clock.advanceTo(599);
+
       assert.deepEqual(granted, [0]);
 
       await clock.advanceTo(600);
+
       assert.deepEqual(granted, [0, 600]);
+
       await second;
 
       // Интервал для 15 запросов в секунду округляется вверх до 67 мс.
@@ -63,10 +68,13 @@ describe('createInMemoryUnaryLimiter', () => {
       const fourth = recordPermit(limiter, methodQuota, clock, granted);
 
       await clock.advanceTo(666);
+
       assert.deepEqual(granted, [0, 600, 600]);
 
       await clock.advanceTo(667);
+
       assert.deepEqual(granted, [0, 600, 600, 667]);
+
       await fourth;
     });
   });
@@ -88,10 +96,13 @@ describe('createInMemoryUnaryLimiter', () => {
         const following = recordPermit(limiter, quota, clock, granted);
 
         await clock.advanceTo(1_999);
+
         assert.deepEqual(granted, [0]);
 
         await clock.advanceTo(2_000);
+
         assert.deepEqual(granted, [0, 2_000]);
+
         await following;
       });
     }
@@ -118,10 +129,13 @@ describe('createInMemoryUnaryLimiter', () => {
       const marketCall = recordPermit(limiter, marketQuota, clock, granted);
 
       await clock.advanceTo(199);
+
       assert.deepEqual(granted, [0]);
 
       await clock.advanceTo(200);
+
       assert.deepEqual(granted, [0, 200]);
+
       await marketCall;
 
       await recordPermit(limiter, reportQuota, clock, granted);
@@ -129,10 +143,13 @@ describe('createInMemoryUnaryLimiter', () => {
       const reportCall = recordPermit(limiter, reportQuota, clock, granted);
 
       await clock.advanceTo(30_199);
+
       assert.deepEqual(granted, [0, 200, 200]);
 
       await clock.advanceTo(30_200);
+
       assert.deepEqual(granted, [0, 200, 200, 30_200]);
+
       await reportCall;
     });
   });
@@ -174,10 +191,13 @@ describe('createInMemoryUnaryLimiter', () => {
         const following = recordPermit(limiter, quota, clock, granted);
 
         await clock.advanceTo(299_999);
+
         assert.deepEqual(granted, [0]);
 
         await clock.advanceTo(300_000);
+
         assert.deepEqual(granted, [0, 300_000]);
+
         await following;
       });
     }
@@ -211,7 +231,9 @@ describe('createInMemoryUnaryLimiter', () => {
       );
 
       await clock.advanceTo(0);
+
       assert.deepEqual(granted, [0, 0]);
+
       await independent;
     });
   });
@@ -242,16 +264,21 @@ describe('createInMemoryUnaryLimiter', () => {
       ]);
 
       await clock.advanceTo(599);
+
       assert.deepEqual(granted, [0]);
 
       await clock.advanceTo(600);
+
       assert.deepEqual(granted, [0, 600]);
 
       await clock.advanceTo(1_199);
+
       assert.deepEqual(granted, [0, 600]);
 
       await clock.advanceTo(1_200);
+
       assert.deepEqual(granted, [0, 600, 1_200]);
+
       await acquired;
     });
   });
@@ -275,14 +302,19 @@ describe('createInMemoryUnaryLimiter', () => {
 
         clock.setCurrentTime(2_000);
         await clock.advanceTo(2_000);
+
         assert.deepEqual(granted, [0, 2_000]);
+
         await delayedCall;
 
         await clock.advanceTo(2_599);
+
         assert.deepEqual(granted, [0, 2_000]);
 
         await clock.advanceTo(2_600);
+
         assert.deepEqual(granted, [0, 2_000, 2_600]);
+
         await followingCall;
       });
     }
@@ -307,10 +339,13 @@ describe('createInMemoryUnaryLimiter', () => {
       await cancelled;
 
       await clock.advanceTo(599);
+
       assert.deepEqual(granted, [0]);
 
       await clock.advanceTo(600);
+
       assert.deepEqual(granted, [0, 600]);
+
       await followingCall;
     });
   });
@@ -332,7 +367,9 @@ describe('createInMemoryUnaryLimiter', () => {
       const following = recordPermit(limiter, ordersQuota, clock, granted);
 
       await clock.advanceTo(0);
+
       assert.deepEqual(granted, [0]);
+
       await following;
     });
   });
@@ -357,14 +394,19 @@ describe('createInMemoryUnaryLimiter', () => {
       await cancelled;
 
       await clock.advanceTo(600);
+
       assert.deepEqual(granted, [0, 600]);
+
       await waitingCall;
 
       await clock.advanceTo(1_199);
+
       assert.deepEqual(granted, [0, 600]);
 
       await clock.advanceTo(1_200);
+
       assert.deepEqual(granted, [0, 600, 1_200]);
+
       await followingCall;
     });
   });
@@ -404,7 +446,9 @@ describe('createInMemoryUnaryLimiter', () => {
 
         await Promise.all(cancelled.map(({ acquired }) => acquired));
         await clock.advanceTo(2_400);
+
         assert.deepEqual(granted, [0, 2, 4, 6]);
+
         await Promise.all(waiting.map(({ acquired }) => acquired));
       });
     }
@@ -441,19 +485,25 @@ describe('createInMemoryUnaryLimiter', () => {
         const replacement = recordPermit(limiter, ordersQuota, clock, granted);
 
         await clock.advanceTo(599);
+
         assert.deepEqual(granted, [0]);
 
         await clock.advanceTo(600);
+
         assert.deepEqual(granted, [0, 600]);
+
         await replacement;
 
         const following = recordPermit(limiter, ordersQuota, clock, granted);
 
         await clock.advanceTo(1_199);
+
         assert.deepEqual(granted, [0, 600]);
 
         await clock.advanceTo(1_200);
+
         assert.deepEqual(granted, [0, 600, 1_200]);
+
         await following;
       });
     }
@@ -482,13 +532,16 @@ describe('createInMemoryUnaryLimiter', () => {
         );
 
         await clock.advanceTo(2_147_483_656);
+
         assert.deepEqual(granted, [0]);
         assert.ok(
           clock.delays.every((delay) => delay > 0 && delay <= 2_147_483_647)
         );
 
         await clock.advanceTo(2_147_483_657);
+
         assert.deepEqual(granted, [0, 2_147_483_657]);
+
         await waitingCall;
       });
     }
@@ -555,6 +608,7 @@ async function withControlledTimers(
       now: () => now,
       async advanceTo(value) {
         assert.ok(value >= now);
+
         await flushPromises();
 
         while (true) {

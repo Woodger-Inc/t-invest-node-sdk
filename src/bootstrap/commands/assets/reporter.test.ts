@@ -30,7 +30,7 @@ function asset(overrides: Partial<Asset> = {}): Asset {
   } as Asset;
 }
 
-describe('assets reporter', () => {
+describe('assets/reporter', () => {
   describe('createAssetsReport', () => {
     test('maps generated assets to stable report values', () => {
       const report = createAssetsReport([asset()]);
@@ -80,6 +80,7 @@ describe('assets reporter', () => {
 
     test('formats report as json', () => {
       const report = createAssetsReport([asset()]);
+
       const output = formatAssetsReport(report, 'json');
 
       assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);

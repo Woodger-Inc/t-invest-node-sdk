@@ -11,9 +11,7 @@ import {
 } from '../../../generated/orders';
 import { createSandboxPostOrderCommand } from './cli';
 
-function postOrderResponse(
-  overrides: Partial<PostOrderResponse> = {}
-): PostOrderResponse {
+function postOrderResponse(overrides: Partial<PostOrderResponse> = {}): PostOrderResponse {
   return {
     orderId: 'sandbox-created-order-id',
     executionReportStatus:
@@ -37,86 +35,84 @@ function postOrderResponse(
   } as PostOrderResponse;
 }
 
-describe('sandbox-post-order command', () => {
-  describe('createSandboxPostOrderCommand', () => {
-    test('requires explicit confirmation before creating sdk', async () => {
-      let sdkCreated = false;
-      const command = createSandboxPostOrderCommand(() => {
-        sdkCreated = true;
-        throw new Error('must not create sdk');
-      });
-
-      await assert.rejects(
-        () =>
-          commandFacade.run(
-            command,
-            [
-              'sandbox',
-              'order',
-              'place',
-              '--account-id=sandbox-account-id',
-              '--instrument-id=instrument-id',
-              '--quantity=10',
-              '--direction=buy',
-              '--order-type=market',
-              '--order-id=idempotency-key'
-            ],
-            undefined
-          ),
-        /Expected '--confirm' to execute side-effect command/
-      );
-      assert.equal(sdkCreated, false);
+describe('createSandboxPostOrderCommand', () => {
+  test('requires explicit confirmation before creating sdk', async () => {
+    let sdkCreated = false;
+    const command = createSandboxPostOrderCommand(() => {
+      sdkCreated = true;
+      throw new Error('must not create sdk');
     });
 
-    test('calls postSandboxOrder and closes sdk', async () => {
-      let receivedOptions: TInvestOptions | undefined;
-      let receivedRequest: PostOrderRequest | undefined;
-      let closeCalls = 0;
-      const command = createSandboxPostOrderCommand((options) => {
-        receivedOptions = options;
+    await assert.rejects(
+      () =>
+        commandFacade.run(
+          command,
+          [
+            'sandbox',
+            'order',
+            'place',
+            '--account-id=sandbox-account-id',
+            '--instrument-id=instrument-id',
+            '--quantity=10',
+            '--direction=buy',
+            '--order-type=market',
+            '--order-id=idempotency-key'
+          ],
+          undefined
+        ),
+      /Expected '--confirm' to execute side-effect command/
+    );
+    assert.equal(sdkCreated, false);
+  });
 
-        return {
-          sandbox: {
-            async postSandboxOrder(request) {
-              receivedRequest = request;
+  test('calls postSandboxOrder and closes sdk', async () => {
+    let receivedOptions: TInvestOptions | undefined;
+    let receivedRequest: PostOrderRequest | undefined;
+    let closeCalls = 0;
+    const command = createSandboxPostOrderCommand((options) => {
+      receivedOptions = options;
 
-              return postOrderResponse();
-            }
-          },
-          close() {
-            closeCalls += 1;
+      return {
+        sandbox: {
+          async postSandboxOrder(request) {
+            receivedRequest = request;
+
+            return postOrderResponse();
           }
-        };
-      });
-
-      const output = await commandFacade.run(
-        command,
-        [
-          'sandbox',
-          'order',
-          'place',
-          '--token=token',
-          '--endpoint=localhost:50051',
-          '--account-id=sandbox-account-id',
-          '--instrument-id=instrument-id',
-          '--quantity=10',
-          '--price=100.25',
-          '--direction=buy',
-          '--order-type=limit',
-          '--order-id=idempotency-key',
-          '--confirm',
-          '--format=json'
-        ],
-        undefined
-      );
-
-      assert.deepEqual(receivedOptions, {
-        token: 'token',
-        endpoint: 'localhost:50051'
-      });
-      assert.equal(receivedRequest?.accountId, 'sandbox-account-id');
-      assert.equal(closeCalls, 1);
-      assert.equal(JSON.parse(output).orderId, 'sandbox-created-order-id');
+        },
+        close() {
+          closeCalls += 1;
+        }
+      };
     });
+
+    const output = await commandFacade.run(
+      command,
+      [
+        'sandbox',
+        'order',
+        'place',
+        '--token=token',
+        '--endpoint=localhost:50051',
+        '--account-id=sandbox-account-id',
+        '--instrument-id=instrument-id',
+        '--quantity=10',
+        '--price=100.25',
+        '--direction=buy',
+        '--order-type=limit',
+        '--order-id=idempotency-key',
+        '--confirm',
+        '--format=json'
+      ],
+      undefined
+    );
+
+    assert.deepEqual(receivedOptions, {
+      token: 'token',
+      endpoint: 'localhost:50051'
+    });
+    assert.equal(receivedRequest?.accountId, 'sandbox-account-id');
+    assert.equal(closeCalls, 1);
+    assert.equal(JSON.parse(output).orderId, 'sandbox-created-order-id');
   });
 });

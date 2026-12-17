@@ -37,17 +37,17 @@ describe('resolveSdkOptionsFromCommandOptions', () => {
     });
   });
 
-  test('does not read the former environment names', () => {
+  test('requires an endpoint even when unrelated environment variables are set', () => {
     assert.throws(
       () =>
         resolveSdkOptionsFromCommandOptions(
           {},
           {
-            TINKOFF_TOKEN: 'env-token',
-            TINKOFF_ENDPOINT: 'env.example:443'
+            T_INVEST_TOKEN: 'env-token',
+            OTHER_ENDPOINT: 'env.example:443'
           }
         ),
-      /Expected '--token' or T_INVEST_TOKEN/
+      /Expected '--endpoint' or T_INVEST_ENDPOINT/
     );
   });
 

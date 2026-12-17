@@ -24,9 +24,7 @@ function quotation(units: number, nano: number): Quotation {
   };
 }
 
-function postOrderResponse(
-  overrides: Partial<PostOrderResponse> = {}
-): PostOrderResponse {
+function postOrderResponse(overrides: Partial<PostOrderResponse> = {}): PostOrderResponse {
   return {
     orderId: 'order-id',
     executionReportStatus:
@@ -50,7 +48,7 @@ function postOrderResponse(
   } as PostOrderResponse;
 }
 
-describe('post-order reporter', () => {
+describe('post-order/reporter', () => {
   describe('createOrderMutationReport', () => {
     test('maps generated post order response to stable report values', () => {
       const report = createOrderMutationReport(postOrderResponse());
@@ -115,6 +113,7 @@ describe('post-order reporter', () => {
 
     test('formats report as json', () => {
       const report = createOrderMutationReport(postOrderResponse());
+
       const output = formatOrderMutationReport(report, 'json');
 
       assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);

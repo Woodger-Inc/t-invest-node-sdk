@@ -30,16 +30,14 @@ function trade(overrides: Partial<Trade> = {}): Trade {
   } as Trade;
 }
 
-function lastTradesResponse(
-  overrides: Partial<GetLastTradesResponse> = {}
-): GetLastTradesResponse {
+function lastTradesResponse(overrides: Partial<GetLastTradesResponse> = {}): GetLastTradesResponse {
   return {
     trades: [trade()],
     ...overrides
   } as GetLastTradesResponse;
 }
 
-describe('last-trades command', () => {
+describe('last-trades/cli', () => {
   describe('createLastTradesRequest', () => {
     test('returns generated getLastTrades request', () => {
       const request = createLastTradesRequest({
@@ -121,7 +119,15 @@ describe('last-trades command', () => {
         '2026-06-19T11:00:00.000Z'
       );
       assert.equal(closeCalls, 1);
-      assert.equal(JSON.parse(output)[0].figi, 'BBG00QPYJ5H0');
+
+      const rows: unknown = JSON.parse(output);
+
+      assert.ok(Array.isArray(rows));
+
+      const row: unknown = rows[0];
+
+      assert.ok(typeof row === 'object' && row !== null && 'figi' in row);
+      assert.equal(row.figi, 'BBG00QPYJ5H0');
     });
   });
 });

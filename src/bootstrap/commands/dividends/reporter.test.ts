@@ -30,7 +30,7 @@ function dividend(overrides: Partial<Dividend> = {}): Dividend {
   } as Dividend;
 }
 
-describe('dividends reporter', () => {
+describe('dividends/reporter', () => {
   describe('createDividendsReport', () => {
     test('maps generated dividends to stable report values', () => {
       const report = createDividendsReport([dividend()]);
@@ -58,7 +58,7 @@ describe('dividends reporter', () => {
     });
 
     test('maps missing values to nulls and empty strings', () => {
-      const report = createDividendsReport([
+      const [row] = createDividendsReport([
         dividend({
           dividendNet: undefined,
           paymentDate: undefined,
@@ -71,10 +71,11 @@ describe('dividends reporter', () => {
         })
       ]);
 
-      assert.equal(report.at(0)?.dividendNet, null);
-      assert.equal(report.at(0)?.paymentDate, '');
-      assert.equal(report.at(0)?.yieldValue, '');
-      assert.equal(report.at(0)?.createdAt, '');
+      assert.ok(row);
+      assert.equal(row.dividendNet, null);
+      assert.equal(row.paymentDate, '');
+      assert.equal(row.yieldValue, '');
+      assert.equal(row.createdAt, '');
     });
   });
 
@@ -101,6 +102,7 @@ describe('dividends reporter', () => {
 
     test('formats report as json', () => {
       const report = createDividendsReport([dividend()]);
+
       const output = formatDividendsReport(report, 'json');
 
       assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);

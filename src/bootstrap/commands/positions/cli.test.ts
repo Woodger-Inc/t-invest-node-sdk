@@ -14,9 +14,7 @@ function money(units: number, nano: number, currency = 'rub'): MoneyValue {
   };
 }
 
-function positionsResponse(
-  overrides: Partial<PositionsResponse> = {}
-): PositionsResponse {
+function positionsResponse(overrides: Partial<PositionsResponse> = {}): PositionsResponse {
   return {
     money: [money(100, 0)],
     blocked: [],
@@ -28,49 +26,51 @@ function positionsResponse(
   } as PositionsResponse;
 }
 
-describe('positions command', () => {
-  describe('createPositionsCommand', () => {
-    test('calls getPositions and closes sdk', async () => {
-      let receivedOptions: TInvestOptions | undefined;
-      let receivedRequest: PositionsRequest | undefined;
-      let closeCalls = 0;
-      const command = createPositionsCommand((options) => {
-        receivedOptions = options;
+describe('createPositionsCommand', () => {
+  test('calls getPositions and closes sdk', async () => {
+    let receivedOptions: TInvestOptions | undefined;
+    let receivedRequest: PositionsRequest | undefined;
+    let closeCalls = 0;
+    const command = createPositionsCommand((options) => {
+      receivedOptions = options;
 
-        return {
-          operations: {
-            async getPositions(request) {
-              receivedRequest = request;
+      return {
+        operations: {
+          async getPositions(request) {
+            receivedRequest = request;
 
-              return positionsResponse();
-            }
-          },
-          close() {
-            closeCalls += 1;
+            return positionsResponse();
           }
-        };
-      });
-
-      const output = await commandFacade.run(
-        command,
-        [
-          'operation',
-          'positions',
-          '--token=token',
-          '--endpoint=localhost:50051',
-          '--account-id=account-id',
-          '--format=json'
-        ],
-        undefined
-      );
-
-      assert.deepEqual(receivedOptions, {
-        token: 'token',
-        endpoint: 'localhost:50051'
-      });
-      assert.deepEqual(receivedRequest, { accountId: 'account-id' });
-      assert.equal(closeCalls, 1);
-      assert.equal(JSON.parse(output).money[0].amount, '100');
+        },
+        close() {
+          closeCalls += 1;
+        }
+      };
     });
+
+    const output = await commandFacade.run(
+      command,
+      [
+        'operation',
+        'positions',
+        '--token=token',
+        '--endpoint=localhost:50051',
+        '--account-id=account-id',
+        '--format=json'
+      ],
+      undefined
+    );
+
+    assert.deepEqual(receivedOptions, {
+      token: 'token',
+      endpoint: 'localhost:50051'
+    });
+    assert.deepEqual(receivedRequest, { accountId: 'account-id' });
+    assert.equal(closeCalls, 1);
+
+    const report: unknown = JSON.parse(output);
+
+    assert.ok(typeof report === 'object' && report !== null && 'money' in report);
+    assert.deepEqual(report.money, [{ currency: 'rub', amount: '100' }]);
   });
 });

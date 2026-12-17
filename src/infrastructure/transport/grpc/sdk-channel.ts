@@ -13,6 +13,7 @@ import { ChannelCredentials, createChannel } from 'nice-grpc';
 import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import { loadBundledTlsRootCertificates } from './tls-root-certificates';
 
+/** Для TLS использует заданные корневые сертификаты или сертификат пакета. Канал закрывает SDK. */
 export function createSdkChannel(options: TInvestOptions, maxReceiveMessageLength: number) {
   const credentials = options.useSsl
     ? ChannelCredentials.createSsl(

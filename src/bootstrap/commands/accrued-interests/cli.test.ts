@@ -9,9 +9,7 @@ import {
 } from '../../../generated/instruments';
 import { createAccruedInterestsCommand, createAccruedInterestsRequest } from './cli';
 
-function accruedInterest(
-  overrides: Partial<AccruedInterest> = {}
-): AccruedInterest {
+function accruedInterest(overrides: Partial<AccruedInterest> = {}): AccruedInterest {
   return {
     date: new Date('2026-01-02T03:04:05Z'),
     value: {
@@ -39,7 +37,7 @@ function response(
   } as GetAccruedInterestsResponse;
 }
 
-describe('accrued-interests command', () => {
+describe('accrued-interests/cli', () => {
   describe('createAccruedInterestsRequest', () => {
     test('returns generated getAccruedInterests request', () => {
       const request = createAccruedInterestsRequest({
@@ -125,7 +123,15 @@ describe('accrued-interests command', () => {
         to: new Date('2026-01-31T00:00:00Z')
       });
       assert.equal(closeCalls, 1);
-      assert.equal(JSON.parse(output)[0].value, '10.25');
+
+      const rows: unknown = JSON.parse(output);
+
+      assert.ok(Array.isArray(rows));
+
+      const row: unknown = rows[0];
+
+      assert.ok(typeof row === 'object' && row !== null && 'value' in row);
+      assert.equal(row.value, '10.25');
     });
   });
 });

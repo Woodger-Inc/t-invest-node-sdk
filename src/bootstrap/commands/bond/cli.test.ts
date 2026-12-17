@@ -16,56 +16,54 @@ function bondResponse(overrides: Partial<BondResponse> = {}): BondResponse {
   } as BondResponse;
 }
 
-describe('bond command', () => {
-  describe('createBondCommand', () => {
-    test('calls bondBy and closes sdk', async () => {
-      let receivedOptions: TInvestOptions | undefined;
-      let receivedRequest: InstrumentRequest | undefined;
-      let closeCalls = 0;
-      const command = createBondCommand((options) => {
-        receivedOptions = options;
+describe('createBondCommand', () => {
+  test('calls bondBy and closes sdk', async () => {
+    let receivedOptions: TInvestOptions | undefined;
+    let receivedRequest: InstrumentRequest | undefined;
+    let closeCalls = 0;
+    const command = createBondCommand((options) => {
+      receivedOptions = options;
 
-        return {
-          instruments: {
-            async bondBy(request) {
-              receivedRequest = request;
+      return {
+        instruments: {
+          async bondBy(request) {
+            receivedRequest = request;
 
-              return bondResponse();
-            }
-          },
-          close() {
-            closeCalls += 1;
+            return bondResponse();
           }
-        };
-      });
-
-      const output = await commandFacade.run(
-        command,
-        [
-          'instrument',
-          'bond',
-          'show',
-          '--token=token',
-          '--endpoint=localhost:50051',
-          '--id=SU26238RMFS4',
-          '--id-type=ticker',
-          '--class-code=TQOB',
-          '--format=json'
-        ],
-        undefined
-      );
-
-      assert.deepEqual(receivedOptions, {
-        token: 'token',
-        endpoint: 'localhost:50051'
-      });
-      assert.deepEqual(receivedRequest, {
-        id: 'SU26238RMFS4',
-        idType: InstrumentIdType.INSTRUMENT_ID_TYPE_TICKER,
-        classCode: 'TQOB'
-      });
-      assert.equal(closeCalls, 1);
-      assert.equal(JSON.parse(output), null);
+        },
+        close() {
+          closeCalls += 1;
+        }
+      };
     });
+
+    const output = await commandFacade.run(
+      command,
+      [
+        'instrument',
+        'bond',
+        'show',
+        '--token=token',
+        '--endpoint=localhost:50051',
+        '--id=SU26238RMFS4',
+        '--id-type=ticker',
+        '--class-code=TQOB',
+        '--format=json'
+      ],
+      undefined
+    );
+
+    assert.deepEqual(receivedOptions, {
+      token: 'token',
+      endpoint: 'localhost:50051'
+    });
+    assert.deepEqual(receivedRequest, {
+      id: 'SU26238RMFS4',
+      idType: InstrumentIdType.INSTRUMENT_ID_TYPE_TICKER,
+      classCode: 'TQOB'
+    });
+    assert.equal(closeCalls, 1);
+    assert.equal(JSON.parse(output), null);
   });
 });

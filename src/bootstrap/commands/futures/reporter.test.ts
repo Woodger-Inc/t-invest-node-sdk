@@ -52,7 +52,7 @@ function future(overrides: Partial<Future> = {}): Future {
   } as Future;
 }
 
-describe('futures reporter', () => {
+describe('futures/reporter', () => {
   describe('createFuturesReport', () => {
     test('maps generated futures to stable report values', () => {
       const report = createFuturesReport([future()]);
@@ -123,6 +123,7 @@ describe('futures reporter', () => {
 
     test('formats report as json', () => {
       const report = createFuturesReport([future()]);
+
       const output = formatFuturesReport(report, 'json');
 
       assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);

@@ -19,6 +19,7 @@ export class CallCallbackBoundary {
   private readonly controller = new AbortController();
   private failure: CallCallbackFailure | undefined;
 
+  /** Объединяет отмену вызывающего кода и сбой обработчика в одном сигнале для конкретного RPC. */
   constructor(options: CallOptions) {
     this.options = {
       ...options,
@@ -50,6 +51,7 @@ export class CallCallbackBoundary {
   private protectCallback(
     callback: NonNullable<CallOptions['onHeader']>
   ): NonNullable<CallOptions['onHeader']> {
+    // Если оба обработчика выбросят исключения, вызывающий код получит первое из них.
     return (metadata) => {
       try {
         callback(metadata);

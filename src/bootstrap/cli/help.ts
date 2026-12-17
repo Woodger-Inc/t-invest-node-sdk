@@ -26,10 +26,12 @@ type HelpOptions = {
   help?: unknown;
 };
 
+/** Исключает унаследованные свойства при поиске статьи по имени команды. */
 export function isCommandHelpName(value: unknown): value is CommandHelpName {
   return typeof value === 'string' && Object.hasOwn(commandHelp, value);
 }
 
+/** Учитывает псевдонимы и возвращает имя только для команд с собственной справкой. */
 export function resolveCommandHelpName(
   positionals: readonly unknown[]
 ): CommandHelpName | undefined {
@@ -42,6 +44,7 @@ export function resolveCommandHelpName(
   return isCommandHelpName(commandName) ? commandName : undefined;
 }
 
+/** Считает запрос справкой по домену, только если передано единственное слово из каталога. */
 export function resolveDomainHelpName(positionals: readonly unknown[]): CliDomainName | undefined {
   if (positionals.length !== 1) {
     return undefined;
@@ -52,10 +55,12 @@ export function resolveDomainHelpName(positionals: readonly unknown[]): CliDomai
   return isCliDomainName(domain) ? domain : undefined;
 }
 
+/** Проверяет разобранный флаг, чтобы отрицательная форма --no-help не включала справку. */
 export function isHelpRequested(options: HelpOptions): boolean {
   return options.help === true;
 }
 
+/** Выбирает справку по домену или команде. Для неизвестного пути выводит общий список. */
 export function renderHelp(positionals: readonly unknown[]): string {
   const domainName = resolveDomainHelpName(positionals);
 
@@ -72,6 +77,7 @@ export function renderHelp(positionals: readonly unknown[]): string {
   return renderCommandHelp(commandName);
 }
 
+/** Пропускает заголовок и отступы, когда у раздела нет строк. */
 function renderSection(title: string, rows: readonly string[] | undefined): string[] {
   if (rows === undefined || rows.length === 0) {
     return [];
@@ -84,6 +90,7 @@ function renderSection(title: string, rows: readonly string[] | undefined): stri
   ];
 }
 
+/** Показывает вызов SDK и метод gRPC независимо друг от друга при наличии описаний. */
 function renderCommandContract(command: CommandHelp): string[] {
   return [
     ...renderSection(
@@ -97,6 +104,7 @@ function renderCommandContract(command: CommandHelp): string[] {
   ];
 }
 
+/** Приводит слова запроса к основному имени. Пустой запрос оставляет для общей справки. */
 function normalizeHelpCommandName(positionals: readonly unknown[]): string | undefined {
   if (positionals.length === 0) {
     return undefined;
@@ -107,6 +115,7 @@ function normalizeHelpCommandName(positionals: readonly unknown[]): string | und
   );
 }
 
+/** Собирает общую справку из каталога доменов без загрузки обработчиков команд. */
 export function renderCliHelp(): string {
   const domainNameWidth = Math.max(
     ...cliDomainNames.map((name) => name.length)
@@ -141,6 +150,7 @@ export function renderCliHelp(): string {
   ].join('\n');
 }
 
+/** Для выбранного домена выводит действия без повторения имени домена в каждой строке. */
 export function renderDomainHelp(domainName: CliDomainName): string {
   const commands = Object.entries(commandHelp)
     .filter(([name]) => commandDomainName(name) === domainName)
@@ -149,6 +159,7 @@ export function renderDomainHelp(domainName: CliDomainName): string {
       action: commandActionName(name),
       command
     }));
+
   const commandNameWidth = Math.max(
     ...commands.map(({ action }) => action.length)
   );
@@ -173,6 +184,7 @@ export function renderDomainHelp(domainName: CliDomainName): string {
   ].join('\n');
 }
 
+/** Собирает разделы в порядке вывода CLI. Отсутствие запрошенной статьи считается ошибкой. */
 export function renderCommandHelp(commandName: CommandHelpName): string {
   const command = commandHelp[commandName] as CommandHelp | undefined;
 

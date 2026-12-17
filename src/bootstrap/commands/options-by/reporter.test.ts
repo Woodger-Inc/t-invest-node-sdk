@@ -71,7 +71,7 @@ function option(overrides: Partial<Option> = {}): Option {
   } as Option;
 }
 
-describe('options-by reporter', () => {
+describe('options-by/reporter', () => {
   describe('createOptionsByReport', () => {
     test('maps generated options to stable report values', () => {
       const report = createOptionsByReport([option()]);
@@ -150,6 +150,7 @@ describe('options-by reporter', () => {
 
     test('formats report as json', () => {
       const report = createOptionsByReport([option()]);
+
       const output = formatOptionsByReport(report, 'json');
 
       assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);

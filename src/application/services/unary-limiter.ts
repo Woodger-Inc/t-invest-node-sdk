@@ -127,6 +127,7 @@ class InMemoryUnaryLimiter implements TInvestUnaryLimiter {
     const intervalMs = Math.ceil(
       context.quota.windowMs / effectiveMaxRequests
     );
+
     const schedule = this.getSchedule(context.quota);
 
     await new Promise<void>((resolve, reject) => {
@@ -152,6 +153,7 @@ class InMemoryUnaryLimiter implements TInvestUnaryLimiter {
       }
 
       schedule.tail = request;
+
       this.start(schedule);
     });
   }
@@ -241,9 +243,11 @@ class InMemoryUnaryLimiter implements TInvestUnaryLimiter {
 
     this.removeRequest(schedule, request);
     request.signal.removeEventListener('abort', request.onAbort);
+
     const dispatchedAt = Math.max(scheduledAt, performance.now());
 
     schedule.nextAvailableAt = dispatchedAt + request.intervalMs;
+
     request.resolve();
     this.start(schedule);
   }

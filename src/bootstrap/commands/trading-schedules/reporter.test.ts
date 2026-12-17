@@ -32,7 +32,7 @@ function schedule(overrides: Partial<TradingSchedule> = {}): TradingSchedule {
   } as TradingSchedule;
 }
 
-describe('trading-schedules reporter', () => {
+describe('trading-schedules/reporter', () => {
   describe('createTradingSchedulesReport', () => {
     test('flattens generated schedules to stable report values', () => {
       const report = createTradingSchedulesReport([schedule()]);
@@ -60,7 +60,7 @@ describe('trading-schedules reporter', () => {
     });
 
     test('maps missing dates to empty strings', () => {
-      const report = createTradingSchedulesReport([
+      const [row] = createTradingSchedulesReport([
         schedule({
           days: [
             tradingDay({
@@ -74,11 +74,12 @@ describe('trading-schedules reporter', () => {
         })
       ]);
 
-      assert.equal(report.at(0)?.date, '');
-      assert.equal(report.at(0)?.startTime, '');
-      assert.equal(report.at(0)?.endTime, '');
-      assert.equal(report.at(0)?.eveningStartTime, '');
-      assert.equal(report.at(0)?.eveningEndTime, '');
+      assert.ok(row);
+      assert.equal(row.date, '');
+      assert.equal(row.startTime, '');
+      assert.equal(row.endTime, '');
+      assert.equal(row.eveningStartTime, '');
+      assert.equal(row.eveningEndTime, '');
     });
   });
 
@@ -102,6 +103,7 @@ describe('trading-schedules reporter', () => {
 
     test('formats report as json', () => {
       const report = createTradingSchedulesReport([schedule()]);
+
       const output = formatTradingSchedulesReport(report, 'json');
 
       assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);

@@ -30,9 +30,7 @@ type TradingSchedulesSdk = {
   close(): void;
 };
 
-type TradingSchedulesSdkFactory = (
-  options: TInvestOptions
-) => TradingSchedulesSdk;
+type TradingSchedulesSdkFactory = (options: TInvestOptions) => TradingSchedulesSdk;
 
 type TradingSchedulesOptions = InferOptions<typeof tradingSchedulesOptionsSchema>;
 type TradingSchedulesRequestOptions = CommandRequestOptions<

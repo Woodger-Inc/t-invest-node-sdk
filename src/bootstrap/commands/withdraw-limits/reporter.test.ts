@@ -12,9 +12,7 @@ function money(units: number, nano: number, currency = 'rub'): MoneyValue {
   };
 }
 
-function response(
-  overrides: Partial<WithdrawLimitsResponse> = {}
-): WithdrawLimitsResponse {
+function response(overrides: Partial<WithdrawLimitsResponse> = {}): WithdrawLimitsResponse {
   return {
     money: [money(100, 0)],
     blocked: [money(10, 250000000)],
@@ -23,7 +21,7 @@ function response(
   } as WithdrawLimitsResponse;
 }
 
-describe('withdraw-limits reporter', () => {
+describe('withdraw-limits/reporter', () => {
   describe('createWithdrawLimitsReport', () => {
     test(
       'maps generated withdraw limits fields to stable report values',
@@ -72,6 +70,7 @@ describe('withdraw-limits reporter', () => {
 
     test('formats report as json', () => {
       const report = createWithdrawLimitsReport(response());
+
       const output = formatWithdrawLimitsReport(report, 'json');
 
       assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);

@@ -13,7 +13,7 @@ function response(overrides: Partial<GetInfoResponse> = {}): GetInfoResponse {
   } as GetInfoResponse;
 }
 
-describe('user-info reporter', () => {
+describe('user-info/reporter', () => {
   describe('createUserInfoReport', () => {
     test('maps generated user info fields to stable report values', () => {
       const report = createUserInfoReport(response());
@@ -43,6 +43,7 @@ describe('user-info reporter', () => {
 
     test('formats report as json', () => {
       const report = createUserInfoReport(response());
+
       const output = formatUserInfoReport(report, 'json');
 
       assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);

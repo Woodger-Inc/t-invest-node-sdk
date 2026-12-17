@@ -12,6 +12,7 @@ describe('UnaryLimitResolver', () => {
       const resolver = new UnaryLimitResolver({
         OrdersService: perMinute(100)
       });
+
       const getOrdersQuota = resolveRequiredQuota(resolver, ordersPath);
       const getOrderStateQuota = resolveRequiredQuota(
         resolver,
@@ -33,6 +34,7 @@ describe('UnaryLimitResolver', () => {
       OrdersService: perMinute(100),
       [ordersPath]: perMinute(200)
     });
+
     const methodFirstQuota = resolveRequiredQuota(methodFirst, ordersPath);
     const fallbackFirstQuota = resolveRequiredQuota(fallbackFirst, ordersPath);
     const serviceFallbackQuota = resolveRequiredQuota(
@@ -81,6 +83,7 @@ describe('UnaryLimitResolver', () => {
       [brokerReportPath]: 'reports',
       [dividendsReportPath]: 'reports'
     });
+
     const brokerReportQuota = resolveRequiredQuota(resolver, brokerReportPath);
     const dividendsReportQuota = resolveRequiredQuota(
       resolver,

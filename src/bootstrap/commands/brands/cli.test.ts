@@ -19,61 +19,65 @@ function brand(overrides: Partial<Brand> = {}): Brand {
   } as Brand;
 }
 
-function response(
-  overrides: Partial<GetBrandsResponse> = {}
-): GetBrandsResponse {
+function response(overrides: Partial<GetBrandsResponse> = {}): GetBrandsResponse {
   return {
     brands: [brand()],
     ...overrides
   } as GetBrandsResponse;
 }
 
-describe('brands command', () => {
-  describe('createBrandsCommand', () => {
-    test('calls getBrands and closes sdk', async () => {
-      let receivedOptions: TInvestOptions | undefined;
-      let receivedRequest: GetBrandsRequest | undefined;
-      let getBrandsCalls = 0;
-      let closeCalls = 0;
-      const command = createBrandsCommand((options) => {
-        receivedOptions = options;
+describe('createBrandsCommand', () => {
+  test('calls getBrands and closes sdk', async () => {
+    let receivedOptions: TInvestOptions | undefined;
+    let receivedRequest: GetBrandsRequest | undefined;
+    let getBrandsCalls = 0;
+    let closeCalls = 0;
+    const command = createBrandsCommand((options) => {
+      receivedOptions = options;
 
-        return {
-          instruments: {
-            async getBrands(request) {
-              receivedRequest = request;
-              getBrandsCalls += 1;
+      return {
+        instruments: {
+          async getBrands(request) {
+            receivedRequest = request;
+            getBrandsCalls += 1;
 
-              return response();
-            }
-          },
-          close() {
-            closeCalls += 1;
+            return response();
           }
-        };
-      });
-
-      const output = await commandFacade.run(
-        command,
-        [
-          'instrument',
-          'brand',
-          'list',
-          '--token=token',
-          '--endpoint=localhost:50051',
-          '--format=json'
-        ],
-        undefined
-      );
-
-      assert.deepEqual(receivedOptions, {
-        token: 'token',
-        endpoint: 'localhost:50051'
-      });
-      assert.equal(getBrandsCalls, 1);
-      assert.deepEqual(receivedRequest, { paging: undefined });
-      assert.equal(closeCalls, 1);
-      assert.equal(JSON.parse(output)[0].uid, 'brand-uid');
+        },
+        close() {
+          closeCalls += 1;
+        }
+      };
     });
+
+    const output = await commandFacade.run(
+      command,
+      [
+        'instrument',
+        'brand',
+        'list',
+        '--token=token',
+        '--endpoint=localhost:50051',
+        '--format=json'
+      ],
+      undefined
+    );
+
+    assert.deepEqual(receivedOptions, {
+      token: 'token',
+      endpoint: 'localhost:50051'
+    });
+    assert.equal(getBrandsCalls, 1);
+    assert.deepEqual(receivedRequest, { paging: undefined });
+    assert.equal(closeCalls, 1);
+
+    const rows: unknown = JSON.parse(output);
+
+    assert.ok(Array.isArray(rows));
+
+    const row: unknown = rows[0];
+
+    assert.ok(typeof row === 'object' && row !== null && 'uid' in row);
+    assert.equal(row.uid, 'brand-uid');
   });
 });

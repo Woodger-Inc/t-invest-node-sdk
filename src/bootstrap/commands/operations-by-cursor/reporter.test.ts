@@ -25,9 +25,7 @@ function quotation(units: number, nano: number): Quotation {
   };
 }
 
-function trade(
-  overrides: Partial<OperationItemTrade> = {}
-): OperationItemTrade {
+function trade(overrides: Partial<OperationItemTrade> = {}): OperationItemTrade {
   return {
     num: 'trade-num',
     date: new Date('2026-06-19T10:01:00.000Z'),
@@ -85,7 +83,7 @@ function response(
   } as GetOperationsByCursorResponse;
 }
 
-describe('operations-by-cursor reporter', () => {
+describe('operations-by-cursor/reporter', () => {
   describe('createOperationsByCursorReport', () => {
     test(
       'maps cursor response metadata and items to stable report values',
@@ -163,15 +161,18 @@ describe('operations-by-cursor reporter', () => {
           ]
         }));
 
-        assert.equal(report.items.at(0)?.date, '');
-        assert.equal(report.items.at(0)?.payment, null);
-        assert.equal(report.items.at(0)?.price, null);
-        assert.equal(report.items.at(0)?.commission, null);
-        assert.equal(report.items.at(0)?.yield, null);
-        assert.equal(report.items.at(0)?.yieldRelative, '');
-        assert.equal(report.items.at(0)?.accruedInt, null);
-        assert.equal(report.items.at(0)?.cancelDateTime, '');
-        assert.equal(report.items.at(0)?.tradesCount, 0);
+        const [row] = report.items;
+
+        assert.ok(row);
+        assert.equal(row.date, '');
+        assert.equal(row.payment, null);
+        assert.equal(row.price, null);
+        assert.equal(row.commission, null);
+        assert.equal(row.yield, null);
+        assert.equal(row.yieldRelative, '');
+        assert.equal(row.accruedInt, null);
+        assert.equal(row.cancelDateTime, '');
+        assert.equal(row.tradesCount, 0);
       }
     );
   });
@@ -195,6 +196,7 @@ describe('operations-by-cursor reporter', () => {
 
     test('formats report as json', () => {
       const report = createOperationsByCursorReport(response());
+
       const output = formatOperationsByCursorReport(report, 'json');
 
       assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);

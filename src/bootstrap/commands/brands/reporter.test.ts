@@ -17,7 +17,7 @@ function brand(overrides: Partial<Brand> = {}): Brand {
   } as Brand;
 }
 
-describe('brands reporter', () => {
+describe('brands/reporter', () => {
   describe('createBrandsReport', () => {
     test('maps generated brands to stable report values', () => {
       const report = createBrandsReport([brand()]);
@@ -54,6 +54,7 @@ describe('brands reporter', () => {
 
     test('formats report as json', () => {
       const report = createBrandsReport([brand()]);
+
       const output = formatBrandsReport(report, 'json');
 
       assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);

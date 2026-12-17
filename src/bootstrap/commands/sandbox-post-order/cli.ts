@@ -30,9 +30,7 @@ type SandboxPostOrderSdk = {
   close(): void;
 };
 
-type SandboxPostOrderSdkFactory = (
-  options: TInvestOptions
-) => SandboxPostOrderSdk;
+type SandboxPostOrderSdkFactory = (options: TInvestOptions) => SandboxPostOrderSdk;
 
 export function createSandboxPostOrderCommand(
   createSdk: SandboxPostOrderSdkFactory = (options) =>

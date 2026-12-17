@@ -87,6 +87,7 @@ describe('TInvestNodeSDK', () => {
       endpoint: `127.0.0.1:${port}`,
       useSsl: false
     } as const;
+
     const strategiesSdk = new TInvestNodeSDK(options);
     const signalsSdk = new TInvestNodeSDK(options);
 

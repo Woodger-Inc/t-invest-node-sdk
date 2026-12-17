@@ -22,7 +22,7 @@ function candle(overrides: Partial<HistoricCandle> = {}): HistoricCandle {
   } as HistoricCandle;
 }
 
-describe('candles command', () => {
+describe('candles/cli', () => {
   describe('createCandlesRequest', () => {
     test('returns generated getCandles request', () => {
       const request = createCandlesRequest({

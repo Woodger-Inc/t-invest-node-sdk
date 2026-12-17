@@ -16,7 +16,7 @@ function candle(overrides: Partial<HistoricCandle> = {}): HistoricCandle {
   } as HistoricCandle;
 }
 
-describe('candles reporter', () => {
+describe('candles/reporter', () => {
   describe('createCandlesReport', () => {
     test('maps generated candle fields to stable report values', () => {
       const report = createCandlesReport([candle()]);
@@ -36,6 +36,7 @@ describe('candles reporter', () => {
   describe('formatCandlesReport', () => {
     test('formats report as json', () => {
       const report = createCandlesReport([candle()]);
+
       const output = formatCandlesReport(report, 'json');
 
       assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);

@@ -27,16 +27,14 @@ function lastPrice(overrides: Partial<LastPrice> = {}): LastPrice {
   } as LastPrice;
 }
 
-function lastPricesResponse(
-  overrides: Partial<GetLastPricesResponse> = {}
-): GetLastPricesResponse {
+function lastPricesResponse(overrides: Partial<GetLastPricesResponse> = {}): GetLastPricesResponse {
   return {
     lastPrices: [lastPrice()],
     ...overrides
   } as GetLastPricesResponse;
 }
 
-describe('last-prices command', () => {
+describe('last-prices/cli', () => {
   describe('createLastPricesRequest', () => {
     test('returns generated getLastPrices request', () => {
       const request = createLastPricesRequest({
@@ -98,7 +96,15 @@ describe('last-prices command', () => {
         'instrument-uid'
       ]);
       assert.equal(closeCalls, 1);
-      assert.equal(JSON.parse(output)[0].figi, 'BBG00QPYJ5H0');
+
+      const rows: unknown = JSON.parse(output);
+
+      assert.ok(Array.isArray(rows));
+
+      const row: unknown = rows[0];
+
+      assert.ok(typeof row === 'object' && row !== null && 'figi' in row);
+      assert.equal(row.figi, 'BBG00QPYJ5H0');
     });
   });
 });

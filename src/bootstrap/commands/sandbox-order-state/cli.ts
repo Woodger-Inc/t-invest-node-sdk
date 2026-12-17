@@ -26,9 +26,7 @@ type SandboxOrderStateSdk = {
   close(): void;
 };
 
-type SandboxOrderStateSdkFactory = (
-  options: TInvestOptions
-) => SandboxOrderStateSdk;
+type SandboxOrderStateSdkFactory = (options: TInvestOptions) => SandboxOrderStateSdk;
 
 export function createSandboxOrderStateCommand(
   createSdk: SandboxOrderStateSdkFactory = (options) =>

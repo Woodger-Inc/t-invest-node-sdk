@@ -58,7 +58,7 @@ function orders(overrides: Partial<GetOrdersResponse> = {}): GetOrdersResponse {
   } as GetOrdersResponse;
 }
 
-describe('orders reporter', () => {
+describe('orders/reporter', () => {
   describe('createOrdersReport', () => {
     test('maps generated order fields to stable report values', () => {
       const report = createOrdersReport(orders());
@@ -117,7 +117,7 @@ describe('orders reporter', () => {
     });
 
     test('maps missing optional values to nulls and empty strings', () => {
-      const report = createOrdersReport(orders({
+      const [row] = createOrdersReport(orders({
         orders: [
           order({
             initialOrderPrice: undefined,
@@ -140,15 +140,20 @@ describe('orders reporter', () => {
         ]
       }));
 
-      assert.equal(report.at(0)?.initialOrderPrice, null);
-      assert.equal(report.at(0)?.executedOrderPrice, null);
-      assert.equal(report.at(0)?.totalOrderAmount, null);
-      assert.equal(report.at(0)?.averagePositionPrice, null);
-      assert.equal(report.at(0)?.initialCommission, null);
-      assert.equal(report.at(0)?.executedCommission, null);
-      assert.equal(report.at(0)?.serviceCommission, null);
-      assert.equal(report.at(0)?.orderDate, '');
-      assert.equal(report.at(0)?.stages.at(0)?.price, null);
+      assert.ok(row);
+      assert.equal(row.initialOrderPrice, null);
+      assert.equal(row.executedOrderPrice, null);
+      assert.equal(row.totalOrderAmount, null);
+      assert.equal(row.averagePositionPrice, null);
+      assert.equal(row.initialCommission, null);
+      assert.equal(row.executedCommission, null);
+      assert.equal(row.serviceCommission, null);
+      assert.equal(row.orderDate, '');
+
+      const [stage] = row.stages;
+
+      assert.ok(stage);
+      assert.equal(stage.price, null);
     });
   });
 
@@ -170,6 +175,7 @@ describe('orders reporter', () => {
 
     test('formats report as json', () => {
       const report = createOrdersReport(orders());
+
       const output = formatOrdersReport(report, 'json');
 
       assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);

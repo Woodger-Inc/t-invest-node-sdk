@@ -12,7 +12,7 @@ function response(overrides: Partial<OptionsResponse> = {}): OptionsResponse {
   } as OptionsResponse;
 }
 
-describe('options-by command', () => {
+describe('options-by/cli', () => {
   describe('createOptionsByRequest', () => {
     test('returns generated optionsBy request', () => {
       const request = createOptionsByRequest({

@@ -34,9 +34,7 @@ type SandboxCloseAccountSdk = {
   close(): void;
 };
 
-type SandboxCloseAccountSdkFactory = (
-  options: TInvestOptions
-) => SandboxCloseAccountSdk;
+type SandboxCloseAccountSdkFactory = (options: TInvestOptions) => SandboxCloseAccountSdk;
 
 type SandboxCloseAccountOptions = InferOptions<typeof sandboxCloseAccountOptionsSchema>;
 type SandboxCloseAccountRequestOptions = CommandRequestOptions<

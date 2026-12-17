@@ -9,65 +9,61 @@ import {
 } from '../../../generated/instruments';
 import { createFutureCommand } from './cli';
 
-function futureResponse(
-  overrides: Partial<FutureResponse> = {}
-): FutureResponse {
+function futureResponse(overrides: Partial<FutureResponse> = {}): FutureResponse {
   return {
     instrument: undefined,
     ...overrides
   } as FutureResponse;
 }
 
-describe('future command', () => {
-  describe('createFutureCommand', () => {
-    test('calls futureBy and closes sdk', async () => {
-      let receivedOptions: TInvestOptions | undefined;
-      let receivedRequest: InstrumentRequest | undefined;
-      let closeCalls = 0;
-      const command = createFutureCommand((options) => {
-        receivedOptions = options;
+describe('createFutureCommand', () => {
+  test('calls futureBy and closes sdk', async () => {
+    let receivedOptions: TInvestOptions | undefined;
+    let receivedRequest: InstrumentRequest | undefined;
+    let closeCalls = 0;
+    const command = createFutureCommand((options) => {
+      receivedOptions = options;
 
-        return {
-          instruments: {
-            async futureBy(request) {
-              receivedRequest = request;
+      return {
+        instruments: {
+          async futureBy(request) {
+            receivedRequest = request;
 
-              return futureResponse();
-            }
-          },
-          close() {
-            closeCalls += 1;
+            return futureResponse();
           }
-        };
-      });
-
-      const output = await commandFacade.run(
-        command,
-        [
-          'instrument',
-          'future',
-          'show',
-          '--token=token',
-          '--endpoint=localhost:50051',
-          '--id=SiM6',
-          '--id-type=ticker',
-          '--class-code=SPBFUT',
-          '--format=json'
-        ],
-        undefined
-      );
-
-      assert.deepEqual(receivedOptions, {
-        token: 'token',
-        endpoint: 'localhost:50051'
-      });
-      assert.deepEqual(receivedRequest, {
-        id: 'SiM6',
-        idType: InstrumentIdType.INSTRUMENT_ID_TYPE_TICKER,
-        classCode: 'SPBFUT'
-      });
-      assert.equal(closeCalls, 1);
-      assert.equal(JSON.parse(output), null);
+        },
+        close() {
+          closeCalls += 1;
+        }
+      };
     });
+
+    const output = await commandFacade.run(
+      command,
+      [
+        'instrument',
+        'future',
+        'show',
+        '--token=token',
+        '--endpoint=localhost:50051',
+        '--id=SiM6',
+        '--id-type=ticker',
+        '--class-code=SPBFUT',
+        '--format=json'
+      ],
+      undefined
+    );
+
+    assert.deepEqual(receivedOptions, {
+      token: 'token',
+      endpoint: 'localhost:50051'
+    });
+    assert.deepEqual(receivedRequest, {
+      id: 'SiM6',
+      idType: InstrumentIdType.INSTRUMENT_ID_TYPE_TICKER,
+      classCode: 'SPBFUT'
+    });
+    assert.equal(closeCalls, 1);
+    assert.equal(JSON.parse(output), null);
   });
 });

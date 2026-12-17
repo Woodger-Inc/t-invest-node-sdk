@@ -64,7 +64,7 @@ function response(overrides: Partial<AssetResponse> = {}): AssetResponse {
   } as AssetResponse;
 }
 
-describe('asset reporter', () => {
+describe('asset/reporter', () => {
   describe('createAssetReport', () => {
     test('maps generated asset fields to stable report values', () => {
       const report = createAssetReport(response());
@@ -157,6 +157,7 @@ describe('asset reporter', () => {
 
     test('formats report as json', () => {
       const report = createAssetReport(response());
+
       const output = formatAssetReport(report, 'json');
 
       assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);

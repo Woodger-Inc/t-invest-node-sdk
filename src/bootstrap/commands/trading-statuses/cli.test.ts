@@ -24,9 +24,7 @@ function tradingStatus(
   } as GetTradingStatusResponse;
 }
 
-function response(
-  overrides: Partial<GetTradingStatusesResponse> = {}
-): GetTradingStatusesResponse {
+function response(overrides: Partial<GetTradingStatusesResponse> = {}): GetTradingStatusesResponse {
   return {
     tradingStatuses: [
       tradingStatus(),
@@ -41,7 +39,7 @@ function response(
   } as GetTradingStatusesResponse;
 }
 
-describe('trading-statuses command', () => {
+describe('trading-statuses/cli', () => {
   describe('createTradingStatusesRequest', () => {
     test('returns generated getTradingStatuses request', () => {
       const request = createTradingStatusesRequest({
@@ -99,10 +97,15 @@ describe('trading-statuses command', () => {
         'instrument-uid'
       ]);
       assert.equal(closeCalls, 1);
-      assert.equal(
-        JSON.parse(output)[0].tradingStatus,
-        'SECURITY_TRADING_STATUS_NORMAL_TRADING'
-      );
+
+      const rows: unknown = JSON.parse(output);
+
+      assert.ok(Array.isArray(rows));
+
+      const row: unknown = rows[0];
+
+      assert.ok(typeof row === 'object' && row !== null && 'tradingStatus' in row);
+      assert.equal(row.tradingStatus, 'SECURITY_TRADING_STATUS_NORMAL_TRADING');
     });
   });
 });

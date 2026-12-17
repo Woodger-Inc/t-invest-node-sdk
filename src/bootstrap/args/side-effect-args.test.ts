@@ -7,7 +7,7 @@ import {
   parsePositiveQuotationOption
 } from './side-effect-args';
 
-describe('side-effect command args', () => {
+describe('side-effect-args', () => {
   describe('assertSideEffectConfirmed', () => {
     test('requires explicit confirmation by default', () => {
       assert.doesNotThrow(() => assertSideEffectConfirmed(true));

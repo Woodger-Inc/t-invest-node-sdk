@@ -5,7 +5,7 @@ import {
   resolveOptionalInstrumentIdOption
 } from './instrument-id-options';
 
-describe('instrument id options', () => {
+describe('instrument-id-options', () => {
   describe('resolveInstrumentIdOption', () => {
     test('returns canonical instrument-id option', () => {
       assert.equal(

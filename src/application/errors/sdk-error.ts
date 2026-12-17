@@ -28,6 +28,7 @@ export interface SdkErrorOptions {
   cause?: unknown;
 }
 
+/** Стабильные коды для обработки ошибок без разбора текста сообщения. */
 export enum SdkErrorCode {
   Cancelled = 'CANCELLED',
   Unknown = 'UNKNOWN',
@@ -59,6 +60,7 @@ const sdkErrorSources: ReadonlySet<string> = new Set<SdkErrorSource>([
   'sdk'
 ]);
 
+/** Сохраняет код и источник сбоя, а исходное исключение передаёт в cause. */
 export class SdkError<Code extends SdkErrorCode = SdkErrorCode> extends Error {
   readonly code: Code;
   readonly source: SdkErrorSource;

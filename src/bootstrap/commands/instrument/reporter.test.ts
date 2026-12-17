@@ -42,16 +42,14 @@ function instrument(overrides: Partial<Instrument> = {}): Instrument {
   } as Instrument;
 }
 
-function response(
-  overrides: Partial<InstrumentResponse> = {}
-): InstrumentResponse {
+function response(overrides: Partial<InstrumentResponse> = {}): InstrumentResponse {
   return {
     instrument: instrument(),
     ...overrides
   } as InstrumentResponse;
 }
 
-describe('instrument reporter', () => {
+describe('instrument/reporter', () => {
   describe('createInstrumentReport', () => {
     test('maps generated instrument fields to stable report values', () => {
       const report = createInstrumentReport(response());
@@ -118,6 +116,7 @@ describe('instrument reporter', () => {
 
     test('formats report as json', () => {
       const report = createInstrumentReport(response());
+
       const output = formatInstrumentReport(report, 'json');
 
       assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);

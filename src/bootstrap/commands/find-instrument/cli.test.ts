@@ -32,16 +32,14 @@ function instrument(overrides: Partial<InstrumentShort> = {}): InstrumentShort {
   } as InstrumentShort;
 }
 
-function response(
-  overrides: Partial<FindInstrumentResponse> = {}
-): FindInstrumentResponse {
+function response(overrides: Partial<FindInstrumentResponse> = {}): FindInstrumentResponse {
   return {
     instruments: [instrument()],
     ...overrides
   } as FindInstrumentResponse;
 }
 
-describe('find-instrument command', () => {
+describe('find-instrument/cli', () => {
   describe('createFindInstrumentRequest', () => {
     test('returns generated findInstrument request', () => {
       const request = createFindInstrumentRequest({
@@ -134,7 +132,15 @@ describe('find-instrument command', () => {
         apiTradeAvailableFlag: true
       });
       assert.equal(closeCalls, 1);
-      assert.equal(JSON.parse(output)[0].ticker, 'TCSG');
+
+      const rows: unknown = JSON.parse(output);
+
+      assert.ok(Array.isArray(rows));
+
+      const row: unknown = rows[0];
+
+      assert.ok(typeof row === 'object' && row !== null && 'ticker' in row);
+      assert.equal(row.ticker, 'TCSG');
     });
   });
 });

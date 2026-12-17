@@ -39,16 +39,14 @@ function stopOrder(overrides: Partial<StopOrder> = {}): StopOrder {
   } as StopOrder;
 }
 
-function stopOrdersResponse(
-  overrides: Partial<GetStopOrdersResponse> = {}
-): GetStopOrdersResponse {
+function stopOrdersResponse(overrides: Partial<GetStopOrdersResponse> = {}): GetStopOrdersResponse {
   return {
     stopOrders: [stopOrder()],
     ...overrides
   } as GetStopOrdersResponse;
 }
 
-describe('stop-orders command', () => {
+describe('stop-orders/cli', () => {
   describe('createStopOrdersRequest', () => {
     test('returns generated getStopOrders request', () => {
       const request = createStopOrdersRequest({
@@ -110,7 +108,15 @@ describe('stop-orders command', () => {
         to: undefined
       });
       assert.equal(closeCalls, 1);
-      assert.equal(JSON.parse(output)[0].stopOrderId, 'stop-order-id');
+
+      const rows: unknown = JSON.parse(output);
+
+      assert.ok(Array.isArray(rows));
+
+      const row: unknown = rows[0];
+
+      assert.ok(typeof row === 'object' && row !== null && 'stopOrderId' in row);
+      assert.equal(row.stopOrderId, 'stop-order-id');
     });
   });
 });

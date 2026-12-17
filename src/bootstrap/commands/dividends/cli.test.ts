@@ -36,16 +36,14 @@ function dividend(overrides: Partial<Dividend> = {}): Dividend {
   } as Dividend;
 }
 
-function response(
-  overrides: Partial<GetDividendsResponse> = {}
-): GetDividendsResponse {
+function response(overrides: Partial<GetDividendsResponse> = {}): GetDividendsResponse {
   return {
     dividends: [dividend()],
     ...overrides
   } as GetDividendsResponse;
 }
 
-describe('dividends command', () => {
+describe('dividends/cli', () => {
   describe('createDividendsRequest', () => {
     test('returns generated getDividends request', () => {
       const request = createDividendsRequest({
@@ -126,7 +124,15 @@ describe('dividends command', () => {
         to: new Date('2026-01-31T00:00:00Z')
       });
       assert.equal(closeCalls, 1);
-      assert.deepEqual(JSON.parse(output)[0].dividendNet, {
+
+      const rows: unknown = JSON.parse(output);
+
+      assert.ok(Array.isArray(rows));
+
+      const row: unknown = rows[0];
+
+      assert.ok(typeof row === 'object' && row !== null && 'dividendNet' in row);
+      assert.deepEqual(row.dividendNet, {
         currency: 'rub',
         amount: '12.5'
       });

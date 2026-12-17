@@ -33,7 +33,7 @@ function createIo() {
   };
 }
 
-describe('bootstrap cli runner', () => {
+describe('runner', () => {
   describe('parseCliInput', () => {
     test('maps help and version flag aliases', () => {
       assert.deepEqual(
@@ -122,6 +122,7 @@ describe('bootstrap cli runner', () => {
   describe('runCli', () => {
     test('prints help when no command is provided', async () => {
       const { io, read } = createIo();
+
       const exitCode = await runCli([], io);
 
       assert.equal(exitCode, cliExitCodes.success);
@@ -138,6 +139,7 @@ describe('bootstrap cli runner', () => {
         ] as const
       ) {
         const { io, read } = createIo();
+
         const exitCode = await runCli(argv, io);
 
         assert.equal(exitCode, cliExitCodes.usageError);
@@ -164,6 +166,7 @@ describe('bootstrap cli runner', () => {
         [['help', 'compile-proto'], renderCommandHelp('dev compile-proto')]
       ] as const) {
         const { io, read } = createIo();
+
         const exitCode = await runCli(argv, io);
 
         assert.equal(exitCode, cliExitCodes.success);
@@ -173,6 +176,7 @@ describe('bootstrap cli runner', () => {
 
     test('prints help without validating command-specific options', async () => {
       const { io, read } = createIo();
+
       const exitCode = await runCli([
         'operation',
         'portfolio',
@@ -188,6 +192,7 @@ describe('bootstrap cli runner', () => {
     test('keeps help targets after the option terminator as literal text', async () => {
       for (const target of ['--version', '-v', '--help', '--format=json', '--']) {
         const { io, read } = createIo();
+
         const exitCode = await runCli(['--help', '--', target], io);
 
         assert.equal(exitCode, cliExitCodes.success);
@@ -199,6 +204,7 @@ describe('bootstrap cli runner', () => {
     test('prints version from version command and global flag', async () => {
       for (const command of ['version', '--version', '-v']) {
         const { io, read } = createIo();
+
         const exitCode = await runCli([command], io);
 
         assert.equal(exitCode, cliExitCodes.success);
@@ -212,6 +218,7 @@ describe('bootstrap cli runner', () => {
 
     test('rejects extra positionals for version command', async () => {
       const { io, read } = createIo();
+
       const exitCode = await runCli(['version', 'unexpected'], io);
 
       assert.equal(exitCode, cliExitCodes.usageError);
@@ -232,6 +239,7 @@ describe('bootstrap cli runner', () => {
           ] as const
         ) {
           const { io, read } = createIo();
+
           const exitCode = await runCli([argument], io);
 
           assert.equal(exitCode, cliExitCodes.usageError);
@@ -245,6 +253,7 @@ describe('bootstrap cli runner', () => {
       'returns a failure for assigned global boolean flag values',
       async () => {
         const { io, read } = createIo();
+
         const exitCode = await runCli(['--help=false'], io);
 
         assert.equal(exitCode, cliExitCodes.usageError);
@@ -269,6 +278,7 @@ describe('bootstrap cli runner', () => {
         terminalErrorPolicy.renderError = renderError;
 
         let stderr = '';
+
         const exitCode = await runCli(
           ['--version'],
           createOutput({
@@ -297,6 +307,7 @@ describe('bootstrap cli runner', () => {
       'keeps legacy command paths executable through the runner',
       async () => {
         const { io, read } = createIo();
+
         const exitCode = await runCli(
           ['users', 'get-accounts', '--format=xml'],
           io
@@ -310,6 +321,27 @@ describe('bootstrap cli runner', () => {
         );
       }
     );
+
+    test('validates options before and within a command path', async () => {
+      const formatError = "Expected '--format' as one of: json, table";
+
+      for (const [args, message] of [
+        [['--format', 'xml', 'users', 'get-accounts'], formatError],
+        [['account', '--format=xml', 'list'], formatError],
+        [['--raw', 'stream', 'run'], "Expected required argument '--config'"],
+        [
+          ['--insecure', 'users', 'get-accounts', '--', '--format=json'],
+          "Unexpected positional argument for 'users get-accounts': --format=json"
+        ]
+      ] as const) {
+        const { io, read } = createIo();
+
+        const exitCode = await runCli(args, io);
+
+        assert.equal(exitCode, cliExitCodes.usageError);
+        assert.deepEqual(read(), { stdout: '', stderr: `${message}\n` });
+      }
+    });
 
     for (
       const { args, option } of [
@@ -346,6 +378,7 @@ describe('bootstrap cli runner', () => {
         `returns a usage failure for int32 overflow in ${args.slice(0, 2).join(' ')}`,
         async () => {
           const { io, read } = createIo();
+
           const exitCode = await runCli([
             ...args,
             '--token=token',
@@ -367,6 +400,7 @@ describe('bootstrap cli runner', () => {
 
     test('rejects extra command positionals during prepare', async () => {
       const { io, read } = createIo();
+
       const exitCode = await runCli(['account', 'list', 'unexpected'], io);
 
       assert.equal(exitCode, cliExitCodes.usageError);
@@ -384,6 +418,7 @@ describe('bootstrap cli runner', () => {
         notifyWriteStarted = resolve;
       });
       let commandFinished = false;
+
       const exitCode = runCli(
         ['version'],
         createOutput({
@@ -424,6 +459,7 @@ describe('bootstrap cli runner', () => {
 
     test('returns a failure for unknown commands', async () => {
       const { io, read } = createIo();
+
       const exitCode = await runCli(['unknown-command'], io);
 
       assert.equal(exitCode, cliExitCodes.usageError);
@@ -435,9 +471,13 @@ describe('bootstrap cli runner', () => {
     test('prints deprecated figi option warnings to stderr', async () => {
       for (const optionArgs of [['--figi=FUTFIGI'], ['--figi', 'FUTFIGI']]) {
         const { io, read } = createIo();
+
+        // Ошибка даты останавливает команду до чтения токена и подключения к API.
         const exitCode = await runCli([
           'instrument',
-          'get-futures-margin',
+          'get-dividends',
+          '--from=invalid',
+          '--to=2026-01-01T00:00:00Z',
           ...optionArgs
         ], io);
 
@@ -445,22 +485,25 @@ describe('bootstrap cli runner', () => {
         assert.equal(read().stdout, '');
         assert.match(read().stderr, /Warning: '--figi' is deprecated/);
         assert.match(read().stderr, /use '--instrument-id' instead/);
-        assert.match(read().stderr, /Expected '--token' or T_INVEST_TOKEN/);
+        assert.match(read().stderr, /Expected '--from' as date-time/);
       }
     });
 
     test('does not warn for canonical instrument-id option', async () => {
       const { io, read } = createIo();
+
       const exitCode = await runCli([
         'instrument',
-        'get-futures-margin',
+        'get-dividends',
+        '--from=invalid',
+        '--to=2026-01-01T00:00:00Z',
         '--instrument-id=FUTFIGI'
       ], io);
 
       assert.equal(exitCode, cliExitCodes.usageError);
       assert.equal(read().stdout, '');
       assert.doesNotMatch(read().stderr, /deprecated/);
-      assert.match(read().stderr, /Expected '--token' or T_INVEST_TOKEN/);
+      assert.match(read().stderr, /Expected '--from' as date-time/);
     });
 
     test('waits for async stderr writes', async () => {
@@ -471,6 +514,7 @@ describe('bootstrap cli runner', () => {
       });
       let commandFinished = false;
       let stderrWrites = 0;
+
       const exitCode = runCli(
         ['unknown-command'],
         createOutput({
@@ -517,13 +561,14 @@ describe('bootstrap cli runner', () => {
       assert.equal(stderrWrites, 1);
     });
 
-    test('does not resolve legacy shortcut commands', async () => {
+    test('reports the full path of an unknown action', async () => {
       const { io, read } = createIo();
-      const exitCode = await runCli(['portfolio'], io);
+
+      const exitCode = await runCli(['operation', 'unknown-action'], io);
 
       assert.equal(exitCode, cliExitCodes.usageError);
       assert.equal(read().stdout, '');
-      assert.match(read().stderr, /Unknown command: portfolio/);
+      assert.match(read().stderr, /Unknown command: operation unknown-action/);
       assert.match(read().stderr, /Usage:/);
     });
   });

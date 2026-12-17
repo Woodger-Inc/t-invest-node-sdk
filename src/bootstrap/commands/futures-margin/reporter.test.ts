@@ -3,9 +3,7 @@ import { describe, test } from 'node:test';
 import type { GetFuturesMarginResponse } from '../../../generated/instruments';
 import { createFuturesMarginReport, formatFuturesMarginReport } from './reporter';
 
-function response(
-  overrides: Partial<GetFuturesMarginResponse> = {}
-): GetFuturesMarginResponse {
+function response(overrides: Partial<GetFuturesMarginResponse> = {}): GetFuturesMarginResponse {
   return {
     initialMarginOnBuy: {
       currency: 'rub',
@@ -29,7 +27,7 @@ function response(
   } as GetFuturesMarginResponse;
 }
 
-describe('futures-margin reporter', () => {
+describe('futures-margin/reporter', () => {
   describe('createFuturesMarginReport', () => {
     test('maps generated futures margin to stable report values', () => {
       const report = createFuturesMarginReport(response());
@@ -81,6 +79,7 @@ describe('futures-margin reporter', () => {
 
     test('formats report as json', () => {
       const report = createFuturesMarginReport(response());
+
       const output = formatFuturesMarginReport(report, 'json');
 
       assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);

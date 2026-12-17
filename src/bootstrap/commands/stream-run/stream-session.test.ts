@@ -176,6 +176,7 @@ describe('runStreamRunSession', () => {
           now: () => new Date(),
           elapsedNow: () => performance.now()
         });
+
         const rendered = await withDeadline(
           collectOutput(output),
           5_000
@@ -227,6 +228,7 @@ describe('runStreamRunSession', () => {
           now: () => new Date(),
           elapsedNow: () => performance.now()
         });
+
         const rendered = await withDeadline(
           collectOutput(output),
           5_000
@@ -250,6 +252,7 @@ describe('runStreamRunSession', () => {
     };
     let receivedSignal: AbortSignal | undefined;
     let closeCalls = 0;
+
     const output = runStreamRunSession(
       config,
       { ...defaultRuntime, durationMs: 10 },
@@ -292,6 +295,7 @@ describe('runStreamRunSession', () => {
       };
       let receivedSignal: AbortSignal | undefined;
       let closeCalls = 0;
+
       const output = runStreamRunSession(
         config,
         { ...defaultRuntime, idleTimeoutMs: 10 },
@@ -323,6 +327,7 @@ describe('runStreamRunSession', () => {
           elapsedNow: () => performance.now()
         }
       );
+
       const rendered = await withDeadline(collectOutput(output));
 
       assert.deepEqual(JSON.parse(rendered.trim()), {
@@ -367,6 +372,7 @@ describe('runStreamRunSession', () => {
         accounts: ['account-id'],
         runtime: defaultRuntime
       };
+
       const output = runStreamRunSession(
         config,
         { ...defaultRuntime, durationMs: 2_147_483_657 },
@@ -394,14 +400,17 @@ describe('runStreamRunSession', () => {
       const completion = collectOutput(output);
 
       await new Promise<void>((resolve) => setImmediate(resolve));
+
       assert.deepEqual(delays, [2_147_483_647]);
 
       elapsed = 2_147_483_647;
       runNextTimer(callbacks);
+
       assert.deepEqual(delays, [2_147_483_647, 10]);
 
       elapsed = 2_147_483_657;
       runNextTimer(callbacks);
+
       assert.equal(await completion, '');
       assert.equal(closeCalls, 1);
     }
@@ -409,6 +418,44 @@ describe('runStreamRunSession', () => {
       global.setTimeout = originalSetTimeout;
       global.clearTimeout = originalClearTimeout;
     }
+  });
+
+  test('отменяет поток и закрывает SDK при ошибке завершения итератора', async () => {
+    const failure = new Error('iterator failed to close');
+    const events: string[] = [];
+    const iterator: AsyncIterator<TradesStreamResponse> = {
+      async next() {
+        return { done: true, value: undefined };
+      },
+      async return() {
+        events.push('return');
+        throw failure;
+      }
+    };
+    const sdk = createTestSdk({
+      tradesStream(_request, options) {
+        options?.signal?.addEventListener('abort', () => events.push('abort'));
+
+        return { [Symbol.asyncIterator]: () => iterator };
+      },
+      close() {
+        events.push('close');
+      }
+    });
+    const config: StreamRunConfig = {
+      stream: 'orders.tradesStream',
+      accounts: ['account-id'],
+      runtime: defaultRuntime
+    };
+
+    const output = runStreamRunSession(config, defaultRuntime, sdkOptions, {
+      createSdk: () => sdk,
+      now: () => new Date(),
+      elapsedNow: () => performance.now()
+    });
+
+    await assert.rejects(collectOutput(output), (error: unknown) => error === failure);
+    assert.deepEqual(events, ['return', 'abort', 'close']);
   });
 
   test('не маскирует provider error, полученную до timeout', async () => {
@@ -419,6 +466,7 @@ describe('runStreamRunSession', () => {
       runtime: defaultRuntime
     };
     let closeCalls = 0;
+
     const output = runStreamRunSession(
       config,
       { ...defaultRuntime, durationMs: 100 },
@@ -447,11 +495,11 @@ describe('runStreamRunSession', () => {
 });
 
 function runNextTimer(callbacks: Map<number, () => void>): void {
-  const entry = callbacks.entries().next().value;
+  const entry = callbacks.entries().next();
 
-  assert.notEqual(entry, undefined);
+  assert.ok(!entry.done);
 
-  const [timer, callback] = entry as [number, () => void];
+  const [timer, callback] = entry.value;
 
   callbacks.delete(timer);
   callback();

@@ -162,6 +162,7 @@ const candleIntervalAliases = {
   '5min': SubscriptionInterval.SUBSCRIPTION_INTERVAL_FIVE_MINUTES
 } as const;
 
+/** Разбирает JSON до запуска SDK. Отклоняет неизвестные поля и параметры других видов потоков. */
 export function parseStreamRunConfig(json: string): StreamRunConfig {
   let value: unknown;
 
@@ -240,6 +241,7 @@ export function parseStreamRunConfig(json: string): StreamRunConfig {
   };
 }
 
+/** Ограничивает выбор методами, для которых команда умеет открыть поток. */
 function parseStreamName(value: unknown): StreamRunStreamName {
   if (typeof value !== 'string') {
     throw new CliUsageError("Expected 'stream' as string");
@@ -254,6 +256,7 @@ function parseStreamName(value: unknown): StreamRunStreamName {
   return value as StreamRunStreamName;
 }
 
+/** Проверяет настройки сессии отдельно от подписок и применяет значения по умолчанию. */
 function parseRuntime(value: unknown): StreamRunRuntime {
   if (value === undefined) {
     return createDefaultRuntime();
@@ -287,6 +290,7 @@ function parseRuntime(value: unknown): StreamRunRuntime {
   };
 }
 
+/** Создаёт отдельные настройки для каждой сессии без ограничений по времени и числу событий. */
 function createDefaultRuntime(): StreamRunRuntime {
   return {
     format: 'jsonl',
@@ -296,6 +300,7 @@ function createDefaultRuntime(): StreamRunRuntime {
   };
 }
 
+/** Фиксирует JSONL как единственный формат потока, включая случай без явного выбора. */
 function parseRuntimeFormat(value: unknown): 'jsonl' {
   if (value === undefined || value === 'jsonl') {
     return 'jsonl';
@@ -304,6 +309,7 @@ function parseRuntimeFormat(value: unknown): 'jsonl' {
   throw new CliUsageError("Expected 'runtime.format' as one of: jsonl");
 }
 
+/** Для двунаправленного потока требует хотя бы один начальный запрос и сохраняет их порядок. */
 function parseMarketDataStreamRequests(value: unknown): MarketDataStreamRequestConfig[] {
   const requests = parseArray(value, 'requests').map(
     parseMarketDataStreamRequest
@@ -318,6 +324,7 @@ function parseMarketDataStreamRequests(value: unknown): MarketDataStreamRequestC
   return requests;
 }
 
+/** Выбирает поля по типу запроса. Для получения списка подписок разрешает только поле type. */
 function parseMarketDataStreamRequest(value: unknown): MarketDataStreamRequestConfig {
   const request = requireObject(value, 'requests[]');
   const requestType = parseMarketDataStreamRequestType(request['type']);
@@ -378,6 +385,7 @@ function parseMarketDataStreamRequest(value: unknown): MarketDataStreamRequestCo
   }
 }
 
+/** Отклоняет типы сообщений, для которых у CLI нет преобразования в запрос gRPC. */
 function parseMarketDataStreamRequestType(value: unknown): MarketDataStreamRequestType {
   if (typeof value !== 'string') {
     throw new CliUsageError("Expected 'requests[].type' as string");
@@ -394,6 +402,7 @@ function parseMarketDataStreamRequestType(value: unknown): MarketDataStreamReque
   return value as MarketDataStreamRequestType;
 }
 
+/** Для серверного потока требует хотя бы одну непустую подписку и проверяет общий режим свечей. */
 function parseMarketDataSubscriptions(value: unknown): MarketDataSubscriptions {
   const subscriptions = requireObject(value, 'subscriptions');
   rejectUnknownFields(
@@ -449,6 +458,7 @@ function parseMarketDataSubscriptions(value: unknown): MarketDataSubscriptions {
   return result;
 }
 
+/** Проверяет интервал и по умолчанию разрешает обновления до закрытия свечи. */
 function parseCandleSubscription(value: unknown, path: string): CandleSubscriptionConfig {
   const candle = requireObject(value, path);
   rejectUnknownFields(
@@ -470,6 +480,7 @@ function parseCandleSubscription(value: unknown, path: string): CandleSubscripti
   };
 }
 
+/** Ограничивает глубину стакана положительными значениями, представимыми в поле int32. */
 function parseOrderBookSubscription(value: unknown, path: string): OrderBookSubscriptionConfig {
   const orderBook = requireObject(value, path);
   rejectUnknownFields(
@@ -482,6 +493,7 @@ function parseOrderBookSubscription(value: unknown, path: string): OrderBookSubs
     orderBook['instrumentId'],
     `${path}.instrumentId`
   );
+
   const depth = parsePositiveInteger(orderBook['depth'], `${path}.depth`);
 
   if (depth > maxInt32) {
@@ -496,6 +508,7 @@ function parseOrderBookSubscription(value: unknown, path: string): OrderBookSubs
   };
 }
 
+/** Для подписок без дополнительных настроек разрешает только идентификатор инструмента. */
 function parseInstrumentSubscription(value: unknown, path: string): InstrumentSubscriptionConfig {
   const instrument = requireObject(value, path);
   rejectUnknownFields(instrument, new Set(['instrumentId']), path);
@@ -508,6 +521,7 @@ function parseInstrumentSubscription(value: unknown, path: string): InstrumentSu
   };
 }
 
+/** Сопоставляет обозначения интервала из JSON с поддерживаемыми значениями перечисления gRPC. */
 function parseCandleInterval(value: unknown, path: string): SubscriptionInterval {
   if (typeof value !== 'string') {
     throw new CliUsageError(`Expected '${path}' as string`);
@@ -520,6 +534,7 @@ function parseCandleInterval(value: unknown, path: string): SubscriptionInterval
   return candleIntervalAliases[value as keyof typeof candleIntervalAliases];
 }
 
+/** Для потока по счетам требует непустой список с непустым идентификатором в каждой позиции. */
 function parseAccountIds(value: unknown, stream: string): string[] {
   const accounts = parseArray(value, 'accounts').map((item) =>
     parseNonEmptyString(item, 'accounts[]')
@@ -534,6 +549,7 @@ function parseAccountIds(value: unknown, stream: string): string[] {
   return accounts;
 }
 
+/** Отклоняет строку из одних пробелов, сохраняя исходное написание допустимого значения. */
 function parseNonEmptyString(value: unknown, path: string): string {
   if (typeof value !== 'string' || value.trim() === '') {
     throw new CliUsageError(`Expected '${path}' as non-empty string`);
@@ -542,6 +558,7 @@ function parseNonEmptyString(value: unknown, path: string): string {
   return value;
 }
 
+/** Отличает пропущенную настройку от явного false и отклоняет строковые значения. */
 function parseOptionalBoolean(value: unknown, path: string): boolean | undefined {
   if (value === undefined) {
     return undefined;
@@ -554,6 +571,7 @@ function parseOptionalBoolean(value: unknown, path: string): boolean | undefined
   return value;
 }
 
+/** Оставляет ограничение выключенным при пропуске поля. Явный ноль считается ошибкой. */
 function parseOptionalPositiveInteger(value: unknown, path: string): number | undefined {
   if (value === undefined) {
     return undefined;
@@ -562,6 +580,7 @@ function parseOptionalPositiveInteger(value: unknown, path: string): number | un
   return parsePositiveInteger(value, path);
 }
 
+/** Принимает только положительные целые числа, которые JavaScript может представить точно. */
 function parsePositiveInteger(value: unknown, path: string): number {
   if (typeof value !== 'number' || !Number.isSafeInteger(value) || value <= 0) {
     throw new CliUsageError(`Expected '${path}' as positive integer`);
@@ -570,6 +589,7 @@ function parsePositiveInteger(value: unknown, path: string): number {
   return value;
 }
 
+/** Сохраняет различие между отсутствующим списком подписок и переданным пустым списком. */
 function parseOptionalArray(value: unknown, path: string): unknown[] | undefined {
   if (value === undefined) {
     return undefined;
@@ -578,6 +598,7 @@ function parseOptionalArray(value: unknown, path: string): unknown[] | undefined
   return parseArray(value, path);
 }
 
+/** Проверяет форму списка и оставляет проверку его элементов разбору конкретной подписки. */
 function parseArray(value: unknown, path: string): unknown[] {
   if (!Array.isArray(value)) {
     throw new CliUsageError(`Expected '${path}' as array`);
@@ -586,6 +607,7 @@ function parseArray(value: unknown, path: string): unknown[] {
   return value;
 }
 
+/** Исключает массивы и null перед проверкой именованных полей объекта JSON. */
 function requireObject(value: unknown, path: string): Record<string, unknown> {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) {
     throw new CliUsageError(`Expected '${path}' as object`);
@@ -594,6 +616,7 @@ function requireObject(value: unknown, path: string): Record<string, unknown> {
   return value as Record<string, unknown>;
 }
 
+/** Сообщает о первом неизвестном поле с указанием его расположения в конфигурации. */
 function rejectUnknownFields(
   value: Record<string, unknown>,
   allowedFields: Set<string>,
@@ -606,18 +629,21 @@ function rejectUnknownFields(
   }
 }
 
+/** Отклоняет неприменимое к выбранному потоку поле даже при явном значении null. */
 function assertAbsent(value: unknown, message: string): void {
   if (value !== undefined) {
     throw new CliUsageError(message);
   }
 }
 
+/** Возвращает общий флаг запроса свечей. Для пустой группы использует false. */
 export function resolveCandlesWaitingClose(candles: CandleSubscriptionConfig[]): boolean {
   validateCandlesWaitingClose(candles);
 
   return candles[0]?.waitingClose ?? false;
 }
 
+/** Запрещает смешивать режимы закрытия свечей, поскольку gRPC задаёт флаг на весь запрос. */
 function validateCandlesWaitingClose(candles: CandleSubscriptionConfig[]): void {
   const waitingClose = candles[0]?.waitingClose ?? false;
 

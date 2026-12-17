@@ -70,9 +70,7 @@ const streamRunOptionsSchema = withSdkOptions({
   }
 } as const);
 
-export function createStreamRunCommand(
-  dependencies: StreamRunDependencies = {}
-) {
+export function createStreamRunCommand(dependencies: StreamRunDependencies = {}) {
   const createSdk = dependencies.createSdk ?? defaultStreamRunSdkFactory;
   const readConfig = dependencies.readConfig ?? defaultStreamRunConfigReader;
   const now = dependencies.now ?? (() => new Date());

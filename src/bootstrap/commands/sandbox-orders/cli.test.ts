@@ -20,9 +20,7 @@ function money(units: number, nano: number, currency = 'rub'): MoneyValue {
   };
 }
 
-function ordersResponse(
-  overrides: Partial<GetOrdersResponse> = {}
-): GetOrdersResponse {
+function ordersResponse(overrides: Partial<GetOrdersResponse> = {}): GetOrdersResponse {
   return {
     orders: [
       {
@@ -53,50 +51,56 @@ function ordersResponse(
   } as GetOrdersResponse;
 }
 
-describe('sandbox-orders command', () => {
-  describe('createSandboxOrdersCommand', () => {
-    test('calls getSandboxOrders and closes sdk', async () => {
-      let receivedOptions: TInvestOptions | undefined;
-      let receivedRequest: GetOrdersRequest | undefined;
-      let closeCalls = 0;
-      const command = createSandboxOrdersCommand((options) => {
-        receivedOptions = options;
+describe('createSandboxOrdersCommand', () => {
+  test('calls getSandboxOrders and closes sdk', async () => {
+    let receivedOptions: TInvestOptions | undefined;
+    let receivedRequest: GetOrdersRequest | undefined;
+    let closeCalls = 0;
+    const command = createSandboxOrdersCommand((options) => {
+      receivedOptions = options;
 
-        return {
-          sandbox: {
-            async getSandboxOrders(request) {
-              receivedRequest = request;
+      return {
+        sandbox: {
+          async getSandboxOrders(request) {
+            receivedRequest = request;
 
-              return ordersResponse();
-            }
-          },
-          close() {
-            closeCalls += 1;
+            return ordersResponse();
           }
-        };
-      });
-
-      const output = await commandFacade.run(
-        command,
-        [
-          'sandbox',
-          'order',
-          'list',
-          '--token=token',
-          '--endpoint=localhost:50051',
-          '--account-id=sandbox-account-id',
-          '--format=json'
-        ],
-        undefined
-      );
-
-      assert.deepEqual(receivedOptions, {
-        token: 'token',
-        endpoint: 'localhost:50051'
-      });
-      assert.equal(receivedRequest?.accountId, 'sandbox-account-id');
-      assert.equal(closeCalls, 1);
-      assert.equal(JSON.parse(output)[0].orderId, 'sandbox-order-id');
+        },
+        close() {
+          closeCalls += 1;
+        }
+      };
     });
+
+    const output = await commandFacade.run(
+      command,
+      [
+        'sandbox',
+        'order',
+        'list',
+        '--token=token',
+        '--endpoint=localhost:50051',
+        '--account-id=sandbox-account-id',
+        '--format=json'
+      ],
+      undefined
+    );
+
+    assert.deepEqual(receivedOptions, {
+      token: 'token',
+      endpoint: 'localhost:50051'
+    });
+    assert.equal(receivedRequest?.accountId, 'sandbox-account-id');
+    assert.equal(closeCalls, 1);
+
+    const rows: unknown = JSON.parse(output);
+
+    assert.ok(Array.isArray(rows));
+
+    const row: unknown = rows[0];
+
+    assert.ok(typeof row === 'object' && row !== null && 'orderId' in row);
+    assert.equal(row.orderId, 'sandbox-order-id');
   });
 });

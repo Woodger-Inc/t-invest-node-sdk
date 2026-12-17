@@ -4,9 +4,7 @@ import { SecurityTradingStatus } from '../../../generated/common';
 import type { GetTradingStatusResponse } from '../../../generated/marketdata';
 import { createTradingStatusReport, formatTradingStatusReport } from './reporter';
 
-function response(
-  overrides: Partial<GetTradingStatusResponse> = {}
-): GetTradingStatusResponse {
+function response(overrides: Partial<GetTradingStatusResponse> = {}): GetTradingStatusResponse {
   return {
     figi: 'BBG00QPYJ5H0',
     tradingStatus: SecurityTradingStatus.SECURITY_TRADING_STATUS_NORMAL_TRADING,
@@ -18,7 +16,7 @@ function response(
   } as GetTradingStatusResponse;
 }
 
-describe('trading-status reporter', () => {
+describe('trading-status/reporter', () => {
   describe('createTradingStatusReport', () => {
     test('maps generated trading status fields to stable report values', () => {
       const report = createTradingStatusReport(response());
@@ -53,6 +51,7 @@ describe('trading-status reporter', () => {
 
     test('formats report as json', () => {
       const report = createTradingStatusReport(response());
+
       const output = formatTradingStatusReport(report, 'json');
 
       assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);

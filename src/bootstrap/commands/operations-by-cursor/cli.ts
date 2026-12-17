@@ -31,9 +31,7 @@ type OperationsByCursorSdk = {
   close(): void;
 };
 
-type OperationsByCursorSdkFactory = (
-  options: TInvestOptions
-) => OperationsByCursorSdk;
+type OperationsByCursorSdkFactory = (options: TInvestOptions) => OperationsByCursorSdk;
 
 const operationStateNames = [
   'unspecified',

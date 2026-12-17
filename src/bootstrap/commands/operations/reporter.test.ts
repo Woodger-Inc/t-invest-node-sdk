@@ -50,7 +50,7 @@ function operation(overrides: Partial<Operation> = {}): Operation {
   } as Operation;
 }
 
-describe('operations reporter', () => {
+describe('operations/reporter', () => {
   describe('createOperationsReport', () => {
     test('maps generated operation fields to stable report values', () => {
       const report = createOperationsReport([operation()]);
@@ -83,7 +83,7 @@ describe('operations reporter', () => {
     });
 
     test('maps missing optional values to nulls and empty strings', () => {
-      const report = createOperationsReport([
+      const [row] = createOperationsReport([
         operation({
           payment: undefined,
           price: undefined,
@@ -91,9 +91,10 @@ describe('operations reporter', () => {
         })
       ]);
 
-      assert.equal(report.at(0)?.payment, null);
-      assert.equal(report.at(0)?.price, null);
-      assert.equal(report.at(0)?.date, '');
+      assert.ok(row);
+      assert.equal(row.payment, null);
+      assert.equal(row.price, null);
+      assert.equal(row.date, '');
     });
   });
 
@@ -113,6 +114,7 @@ describe('operations reporter', () => {
 
     test('formats report as json', () => {
       const report = createOperationsReport([operation()]);
+
       const output = formatOperationsReport(report, 'json');
 
       assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);

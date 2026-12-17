@@ -1,5 +1,7 @@
 /**
  * Предоставляет операции чтения SDK как инструменты MCP поверх stdio.
+ * Сервер пишет в stdout только сообщения протокола, а ошибки выводит в stderr.
+ * Созданием и закрытием SDK управляет вызывающая команда.
  */
 
 import { fromJsonSchema, McpServer, type CallToolResult } from '@modelcontextprotocol/server';
@@ -10,6 +12,7 @@ import type { TInvestNodeSDK } from '../../t-invest-node-sdk';
 const readOnlyAnnotations = { readOnlyHint: true };
 const identifierSchema = { type: 'string', pattern: '\\S' } as const;
 
+/** Ждёт закрытия транспорта MCP. Переданный SDK остаётся у вызывающей команды. */
 export async function serveTInvestMcp(sdk: TInvestNodeSDK): Promise<void> {
   const transport = new StdioServerTransport();
   const connection = serveStdio(() => createServer(sdk), {
@@ -35,6 +38,7 @@ export async function serveTInvestMcp(sdk: TInvestNodeSDK): Promise<void> {
   }
 }
 
+/** Регистрирует только операции чтения и передаёт сигнал отмены каждого вызова MCP в SDK. */
 function createServer(sdk: TInvestNodeSDK): McpServer {
   const server = new McpServer({ name: cliName, version: cliVersion });
 
@@ -97,7 +101,10 @@ function createServer(sdk: TInvestNodeSDK): McpServer {
       annotations: readOnlyAnnotations
     },
     async ({ accountId }, { mcpReq: { signal } }) => {
-      const response = await sdk.operations.getPortfolio({ accountId: accountId.trim() }, { signal });
+      const response = await sdk.operations.getPortfolio(
+        { accountId: accountId.trim() },
+        { signal }
+      );
 
       return asToolResult({ ...response });
     }
@@ -106,6 +113,7 @@ function createServer(sdk: TInvestNodeSDK): McpServer {
   return server;
 }
 
+/** Дублирует структурированный ответ в текстовом блоке для клиентов, читающих только content. */
 function asToolResult(data: Record<string, unknown>): CallToolResult {
   return {
     structuredContent: data,

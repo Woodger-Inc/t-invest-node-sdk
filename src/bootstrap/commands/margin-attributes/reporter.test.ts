@@ -33,7 +33,7 @@ function response(
   } as GetMarginAttributesResponse;
 }
 
-describe('margin-attributes reporter', () => {
+describe('margin-attributes/reporter', () => {
   describe('createMarginAttributesReport', () => {
     test('maps generated margin attributes to stable report values', () => {
       const report = createMarginAttributesReport(response());
@@ -103,6 +103,7 @@ describe('margin-attributes reporter', () => {
 
     test('formats report as json', () => {
       const report = createMarginAttributesReport(response());
+
       const output = formatMarginAttributesReport(report, 'json');
 
       assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);

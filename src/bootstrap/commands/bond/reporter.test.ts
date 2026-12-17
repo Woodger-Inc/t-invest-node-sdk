@@ -74,7 +74,7 @@ function response(overrides: Partial<BondResponse> = {}): BondResponse {
   } as BondResponse;
 }
 
-describe('bond reporter', () => {
+describe('bond/reporter', () => {
   describe('createBondReport', () => {
     test('maps generated bond fields to stable report values', () => {
       const report = createBondReport(response());
@@ -166,6 +166,7 @@ describe('bond reporter', () => {
 
     test('formats report as json', () => {
       const report = createBondReport(response());
+
       const output = formatBondReport(report, 'json');
 
       assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);
