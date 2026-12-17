@@ -17,9 +17,7 @@ function money(units: number, nano: number, currency = 'rub'): MoneyValue {
   };
 }
 
-function security(
-  overrides: Partial<PositionsSecurities> = {}
-): PositionsSecurities {
+function security(overrides: Partial<PositionsSecurities> = {}): PositionsSecurities {
   return {
     figi: 'BBG00QPYJ5H0',
     blocked: 1,
@@ -53,9 +51,7 @@ function option(overrides: Partial<PositionsOptions> = {}): PositionsOptions {
   } as PositionsOptions;
 }
 
-function positions(
-  overrides: Partial<PositionsResponse> = {}
-): PositionsResponse {
+function positions(overrides: Partial<PositionsResponse> = {}): PositionsResponse {
   return {
     money: [money(100, 500000000)],
     blocked: [money(10, 250000000, 'usd')],

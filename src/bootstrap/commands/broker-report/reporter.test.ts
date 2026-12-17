@@ -45,9 +45,7 @@ function item(overrides: Partial<BrokerReport> = {}): BrokerReport {
   } as BrokerReport;
 }
 
-function response(
-  overrides: Partial<BrokerReportResponse> = {}
-): BrokerReportResponse {
+function response(overrides: Partial<BrokerReportResponse> = {}): BrokerReportResponse {
   return {
     generateBrokerReportResponse: undefined,
     getBrokerReportResponse: undefined,

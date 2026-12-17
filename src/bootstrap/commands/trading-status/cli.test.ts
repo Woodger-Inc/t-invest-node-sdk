@@ -9,9 +9,7 @@ import type {
 } from '../../../generated/marketdata';
 import { createTradingStatusCommand, createTradingStatusRequest } from './cli';
 
-function response(
-  overrides: Partial<GetTradingStatusResponse> = {}
-): GetTradingStatusResponse {
+function response(overrides: Partial<GetTradingStatusResponse> = {}): GetTradingStatusResponse {
   return {
     figi: 'BBG00QPYJ5H0',
     tradingStatus: SecurityTradingStatus.SECURITY_TRADING_STATUS_NORMAL_TRADING,

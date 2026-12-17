@@ -30,9 +30,7 @@ type TradingStatusesSdk = {
   close(): void;
 };
 
-type TradingStatusesSdkFactory = (
-  options: TInvestOptions
-) => TradingStatusesSdk;
+type TradingStatusesSdkFactory = (options: TInvestOptions) => TradingStatusesSdk;
 
 type TradingStatusesOptions = InferOptions<typeof tradingStatusesOptionsSchema>;
 type TradingStatusesRequestOptions = CommandRequestOptions<TradingStatusesOptions, 'instrument-id'>;

@@ -12,9 +12,7 @@ function money(units: number, nano: number, currency = 'rub'): MoneyValue {
   };
 }
 
-function response(
-  overrides: Partial<WithdrawLimitsResponse> = {}
-): WithdrawLimitsResponse {
+function response(overrides: Partial<WithdrawLimitsResponse> = {}): WithdrawLimitsResponse {
   return {
     money: [money(100, 0)],
     blocked: [money(10, 250000000)],

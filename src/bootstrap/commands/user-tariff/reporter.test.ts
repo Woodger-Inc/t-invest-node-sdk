@@ -3,9 +3,7 @@ import { describe, test } from 'node:test';
 import type { GetUserTariffResponse } from '../../../generated/users';
 import { createUserTariffReport, formatUserTariffReport } from './reporter';
 
-function response(
-  overrides: Partial<GetUserTariffResponse> = {}
-): GetUserTariffResponse {
+function response(overrides: Partial<GetUserTariffResponse> = {}): GetUserTariffResponse {
   return {
     unaryLimits: [
       {

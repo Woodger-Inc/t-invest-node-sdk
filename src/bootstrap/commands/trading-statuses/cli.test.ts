@@ -24,9 +24,7 @@ function tradingStatus(
   } as GetTradingStatusResponse;
 }
 
-function response(
-  overrides: Partial<GetTradingStatusesResponse> = {}
-): GetTradingStatusesResponse {
+function response(overrides: Partial<GetTradingStatusesResponse> = {}): GetTradingStatusesResponse {
   return {
     tradingStatuses: [
       tradingStatus(),

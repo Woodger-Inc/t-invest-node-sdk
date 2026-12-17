@@ -36,9 +36,7 @@ function dividend(overrides: Partial<Dividend> = {}): Dividend {
   } as Dividend;
 }
 
-function response(
-  overrides: Partial<GetDividendsResponse> = {}
-): GetDividendsResponse {
+function response(overrides: Partial<GetDividendsResponse> = {}): GetDividendsResponse {
   return {
     dividends: [dividend()],
     ...overrides

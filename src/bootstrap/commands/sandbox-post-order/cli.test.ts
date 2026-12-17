@@ -11,9 +11,7 @@ import {
 } from '../../../generated/orders';
 import { createSandboxPostOrderCommand } from './cli';
 
-function postOrderResponse(
-  overrides: Partial<PostOrderResponse> = {}
-): PostOrderResponse {
+function postOrderResponse(overrides: Partial<PostOrderResponse> = {}): PostOrderResponse {
   return {
     orderId: 'sandbox-created-order-id',
     executionReportStatus:

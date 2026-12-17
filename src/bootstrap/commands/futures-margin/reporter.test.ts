@@ -3,9 +3,7 @@ import { describe, test } from 'node:test';
 import type { GetFuturesMarginResponse } from '../../../generated/instruments';
 import { createFuturesMarginReport, formatFuturesMarginReport } from './reporter';
 
-function response(
-  overrides: Partial<GetFuturesMarginResponse> = {}
-): GetFuturesMarginResponse {
+function response(overrides: Partial<GetFuturesMarginResponse> = {}): GetFuturesMarginResponse {
   return {
     initialMarginOnBuy: {
       currency: 'rub',

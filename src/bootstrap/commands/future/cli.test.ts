@@ -9,9 +9,7 @@ import {
 } from '../../../generated/instruments';
 import { createFutureCommand } from './cli';
 
-function futureResponse(
-  overrides: Partial<FutureResponse> = {}
-): FutureResponse {
+function futureResponse(overrides: Partial<FutureResponse> = {}): FutureResponse {
   return {
     instrument: undefined,
     ...overrides

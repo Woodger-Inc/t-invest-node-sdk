@@ -32,9 +32,7 @@ function instrument(overrides: Partial<InstrumentShort> = {}): InstrumentShort {
   } as InstrumentShort;
 }
 
-function response(
-  overrides: Partial<FindInstrumentResponse> = {}
-): FindInstrumentResponse {
+function response(overrides: Partial<FindInstrumentResponse> = {}): FindInstrumentResponse {
   return {
     instruments: [instrument()],
     ...overrides

@@ -32,9 +32,7 @@ type SandboxOpenAccountSdk = {
   close(): void;
 };
 
-type SandboxOpenAccountSdkFactory = (
-  options: TInvestOptions
-) => SandboxOpenAccountSdk;
+type SandboxOpenAccountSdkFactory = (options: TInvestOptions) => SandboxOpenAccountSdk;
 
 export function createSandboxOpenAccountCommand(
   createSdk: SandboxOpenAccountSdkFactory = (options) =>

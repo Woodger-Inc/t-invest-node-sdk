@@ -5,9 +5,7 @@ import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import type { GetCountriesRequest, GetCountriesResponse } from '../../../generated/instruments';
 import { createCountriesCommand } from './cli';
 
-function response(
-  overrides: Partial<GetCountriesResponse> = {}
-): GetCountriesResponse {
+function response(overrides: Partial<GetCountriesResponse> = {}): GetCountriesResponse {
   return {
     countries: [
       {

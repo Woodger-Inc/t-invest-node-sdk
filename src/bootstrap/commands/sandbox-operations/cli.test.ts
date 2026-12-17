@@ -43,9 +43,7 @@ function operation(overrides: Partial<Operation> = {}): Operation {
   } as Operation;
 }
 
-function operationsResponse(
-  overrides: Partial<OperationsResponse> = {}
-): OperationsResponse {
+function operationsResponse(overrides: Partial<OperationsResponse> = {}): OperationsResponse {
   return {
     operations: [operation()],
     ...overrides

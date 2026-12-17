@@ -101,7 +101,10 @@ function createServer(sdk: TInvestNodeSDK): McpServer {
       annotations: readOnlyAnnotations
     },
     async ({ accountId }, { mcpReq: { signal } }) => {
-      const response = await sdk.operations.getPortfolio({ accountId: accountId.trim() }, { signal });
+      const response = await sdk.operations.getPortfolio(
+        { accountId: accountId.trim() },
+        { signal }
+      );
 
       return asToolResult({ ...response });
     }

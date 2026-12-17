@@ -6,9 +6,7 @@ import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import { type CurrenciesResponse, type InstrumentsRequest } from '../../../generated/instruments';
 import { createCurrenciesCommand } from './cli';
 
-function response(
-  overrides: Partial<CurrenciesResponse> = {}
-): CurrenciesResponse {
+function response(overrides: Partial<CurrenciesResponse> = {}): CurrenciesResponse {
   return {
     instruments: [],
     ...overrides

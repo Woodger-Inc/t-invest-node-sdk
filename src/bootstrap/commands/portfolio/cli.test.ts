@@ -25,9 +25,7 @@ function quotation(units: number, nano: number): Quotation {
   };
 }
 
-function portfolioResponse(
-  overrides: Partial<PortfolioResponse> = {}
-): PortfolioResponse {
+function portfolioResponse(overrides: Partial<PortfolioResponse> = {}): PortfolioResponse {
   return {
     totalAmountShares: money(1000, 0),
     totalAmountBonds: undefined,

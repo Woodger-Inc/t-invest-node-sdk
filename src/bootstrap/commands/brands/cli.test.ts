@@ -19,9 +19,7 @@ function brand(overrides: Partial<Brand> = {}): Brand {
   } as Brand;
 }
 
-function response(
-  overrides: Partial<GetBrandsResponse> = {}
-): GetBrandsResponse {
+function response(overrides: Partial<GetBrandsResponse> = {}): GetBrandsResponse {
   return {
     brands: [brand()],
     ...overrides

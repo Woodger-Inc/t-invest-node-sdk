@@ -19,9 +19,7 @@ function quotation(units: number, nano: number): Quotation {
   };
 }
 
-function position(
-  overrides: Partial<PortfolioPosition> = {}
-): PortfolioPosition {
+function position(overrides: Partial<PortfolioPosition> = {}): PortfolioPosition {
   return {
     figi: 'BBG00QPYJ5H0',
     instrumentType: 'share',
@@ -41,9 +39,7 @@ function position(
   } as PortfolioPosition;
 }
 
-function portfolio(
-  overrides: Partial<PortfolioResponse> = {}
-): PortfolioResponse {
+function portfolio(overrides: Partial<PortfolioResponse> = {}): PortfolioResponse {
   return {
     totalAmountShares: money(1000, 0),
     totalAmountBonds: money(200, 0),

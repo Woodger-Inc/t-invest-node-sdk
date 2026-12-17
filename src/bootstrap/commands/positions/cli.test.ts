@@ -14,9 +14,7 @@ function money(units: number, nano: number, currency = 'rub'): MoneyValue {
   };
 }
 
-function positionsResponse(
-  overrides: Partial<PositionsResponse> = {}
-): PositionsResponse {
+function positionsResponse(overrides: Partial<PositionsResponse> = {}): PositionsResponse {
   return {
     money: [money(100, 0)],
     blocked: [],

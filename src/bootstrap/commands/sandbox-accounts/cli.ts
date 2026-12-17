@@ -25,9 +25,7 @@ type SandboxAccountsSdk = {
   close(): void;
 };
 
-type SandboxAccountsSdkFactory = (
-  options: TInvestOptions
-) => SandboxAccountsSdk;
+type SandboxAccountsSdkFactory = (options: TInvestOptions) => SandboxAccountsSdk;
 
 export function createSandboxAccountsCommand(
   createSdk: SandboxAccountsSdkFactory = (options) =>

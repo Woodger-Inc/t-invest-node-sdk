@@ -30,9 +30,7 @@ function trade(overrides: Partial<Trade> = {}): Trade {
   } as Trade;
 }
 
-function lastTradesResponse(
-  overrides: Partial<GetLastTradesResponse> = {}
-): GetLastTradesResponse {
+function lastTradesResponse(overrides: Partial<GetLastTradesResponse> = {}): GetLastTradesResponse {
   return {
     trades: [trade()],
     ...overrides

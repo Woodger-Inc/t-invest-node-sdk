@@ -6,9 +6,7 @@ import { InstrumentType } from '../../../generated/common';
 import type { GetFavoritesRequest, GetFavoritesResponse } from '../../../generated/instruments';
 import { createFavoritesCommand } from './cli';
 
-function response(
-  overrides: Partial<GetFavoritesResponse> = {}
-): GetFavoritesResponse {
+function response(overrides: Partial<GetFavoritesResponse> = {}): GetFavoritesResponse {
   return {
     favoriteInstruments: [
       {

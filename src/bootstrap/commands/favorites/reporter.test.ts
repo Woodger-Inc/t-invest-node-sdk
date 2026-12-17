@@ -4,9 +4,7 @@ import { InstrumentType } from '../../../generated/common';
 import type { FavoriteInstrument } from '../../../generated/instruments';
 import { createFavoritesReport, formatFavoritesReport } from './reporter';
 
-function favoriteInstrument(
-  overrides: Partial<FavoriteInstrument> = {}
-): FavoriteInstrument {
+function favoriteInstrument(overrides: Partial<FavoriteInstrument> = {}): FavoriteInstrument {
   return {
     figi: 'BBG00QPYJ5H0',
     ticker: 'TCSG',

@@ -9,9 +9,7 @@ import {
 } from '../../../generated/instruments';
 import { createCurrencyCommand } from './cli';
 
-function currencyResponse(
-  overrides: Partial<CurrencyResponse> = {}
-): CurrencyResponse {
+function currencyResponse(overrides: Partial<CurrencyResponse> = {}): CurrencyResponse {
   return {
     instrument: undefined,
     ...overrides

@@ -30,9 +30,7 @@ type SandboxReplaceOrderSdk = {
   close(): void;
 };
 
-type SandboxReplaceOrderSdkFactory = (
-  options: TInvestOptions
-) => SandboxReplaceOrderSdk;
+type SandboxReplaceOrderSdkFactory = (options: TInvestOptions) => SandboxReplaceOrderSdk;
 
 export function createSandboxReplaceOrderCommand(
   createSdk: SandboxReplaceOrderSdkFactory = (options) =>

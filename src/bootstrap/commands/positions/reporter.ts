@@ -68,10 +68,7 @@ export function createPositionsReport(response: PositionsResponse): PositionsRep
   };
 }
 
-function renderSection(
-  title: string,
-  rows: readonly (readonly string[])[]
-): string {
+function renderSection(title: string, rows: readonly (readonly string[])[]): string {
   return [
     `${title}:`,
     renderTextTable(rows)

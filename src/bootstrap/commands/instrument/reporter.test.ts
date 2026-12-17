@@ -42,9 +42,7 @@ function instrument(overrides: Partial<Instrument> = {}): Instrument {
   } as Instrument;
 }
 
-function response(
-  overrides: Partial<InstrumentResponse> = {}
-): InstrumentResponse {
+function response(overrides: Partial<InstrumentResponse> = {}): InstrumentResponse {
   return {
     instrument: instrument(),
     ...overrides

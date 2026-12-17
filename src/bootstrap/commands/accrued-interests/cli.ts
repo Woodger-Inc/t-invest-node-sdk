@@ -34,9 +34,7 @@ type AccruedInterestsSdk = {
   close(): void;
 };
 
-type AccruedInterestsSdkFactory = (
-  options: TInvestOptions
-) => AccruedInterestsSdk;
+type AccruedInterestsSdkFactory = (options: TInvestOptions) => AccruedInterestsSdk;
 
 type AccruedInterestsOptions = InferOptions<typeof accruedInterestsOptionsSchema>;
 type AccruedInterestsRequestOptions = CommandRequestOptions<

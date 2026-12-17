@@ -27,9 +27,7 @@ function lastPrice(overrides: Partial<LastPrice> = {}): LastPrice {
   } as LastPrice;
 }
 
-function lastPricesResponse(
-  overrides: Partial<GetLastPricesResponse> = {}
-): GetLastPricesResponse {
+function lastPricesResponse(overrides: Partial<GetLastPricesResponse> = {}): GetLastPricesResponse {
   return {
     lastPrices: [lastPrice()],
     ...overrides

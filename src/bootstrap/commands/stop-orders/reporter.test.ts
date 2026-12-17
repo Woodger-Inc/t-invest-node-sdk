@@ -35,9 +35,7 @@ function stopOrder(overrides: Partial<StopOrder> = {}): StopOrder {
   } as StopOrder;
 }
 
-function response(
-  overrides: Partial<GetStopOrdersResponse> = {}
-): GetStopOrdersResponse {
+function response(overrides: Partial<GetStopOrdersResponse> = {}): GetStopOrdersResponse {
   return {
     stopOrders: [stopOrder()],
     ...overrides

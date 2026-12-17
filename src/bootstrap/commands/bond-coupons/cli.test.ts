@@ -29,9 +29,7 @@ function coupon(overrides: Partial<Coupon> = {}): Coupon {
   } as Coupon;
 }
 
-function response(
-  overrides: Partial<GetBondCouponsResponse> = {}
-): GetBondCouponsResponse {
+function response(overrides: Partial<GetBondCouponsResponse> = {}): GetBondCouponsResponse {
   return {
     events: [coupon()],
     ...overrides

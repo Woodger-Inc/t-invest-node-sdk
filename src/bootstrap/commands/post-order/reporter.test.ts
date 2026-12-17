@@ -24,9 +24,7 @@ function quotation(units: number, nano: number): Quotation {
   };
 }
 
-function postOrderResponse(
-  overrides: Partial<PostOrderResponse> = {}
-): PostOrderResponse {
+function postOrderResponse(overrides: Partial<PostOrderResponse> = {}): PostOrderResponse {
   return {
     orderId: 'order-id',
     executionReportStatus:

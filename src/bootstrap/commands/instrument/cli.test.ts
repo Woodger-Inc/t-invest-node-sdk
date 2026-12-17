@@ -9,9 +9,7 @@ import {
 } from '../../../generated/instruments';
 import { createInstrumentCommand } from './cli';
 
-function instrumentResponse(
-  overrides: Partial<InstrumentResponse> = {}
-): InstrumentResponse {
+function instrumentResponse(overrides: Partial<InstrumentResponse> = {}): InstrumentResponse {
   return {
     instrument: undefined,
     ...overrides

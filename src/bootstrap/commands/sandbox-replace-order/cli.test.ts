@@ -11,9 +11,7 @@ import {
 } from '../../../generated/orders';
 import { createSandboxReplaceOrderCommand } from './cli';
 
-function replaceOrderResponse(
-  overrides: Partial<PostOrderResponse> = {}
-): PostOrderResponse {
+function replaceOrderResponse(overrides: Partial<PostOrderResponse> = {}): PostOrderResponse {
   return {
     orderId: 'sandbox-replaced-order-id',
     executionReportStatus:

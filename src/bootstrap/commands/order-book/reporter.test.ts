@@ -19,9 +19,7 @@ function order(overrides: Partial<Order> = {}): Order {
   } as Order;
 }
 
-function response(
-  overrides: Partial<GetOrderBookResponse> = {}
-): GetOrderBookResponse {
+function response(overrides: Partial<GetOrderBookResponse> = {}): GetOrderBookResponse {
   return {
     figi: 'BBG00QPYJ5H0',
     depth: 2,

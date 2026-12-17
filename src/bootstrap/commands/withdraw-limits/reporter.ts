@@ -26,10 +26,7 @@ export function createWithdrawLimitsReport(response: WithdrawLimitsResponse): Wi
   };
 }
 
-function renderSection(
-  title: string,
-  rows: readonly (readonly string[])[]
-): string {
+function renderSection(title: string, rows: readonly (readonly string[])[]): string {
   return [
     `${title}:`,
     renderTextTable(rows)

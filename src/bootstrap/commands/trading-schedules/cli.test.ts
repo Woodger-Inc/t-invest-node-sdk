@@ -30,9 +30,7 @@ function tradingDay(overrides: Partial<TradingDay> = {}): TradingDay {
   } as TradingDay;
 }
 
-function response(
-  overrides: Partial<TradingSchedulesResponse> = {}
-): TradingSchedulesResponse {
+function response(overrides: Partial<TradingSchedulesResponse> = {}): TradingSchedulesResponse {
   return {
     exchanges: [
       {

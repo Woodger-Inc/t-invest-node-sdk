@@ -9,9 +9,7 @@ import {
 } from '../../../generated/instruments';
 import { createAccruedInterestsCommand, createAccruedInterestsRequest } from './cli';
 
-function accruedInterest(
-  overrides: Partial<AccruedInterest> = {}
-): AccruedInterest {
+function accruedInterest(overrides: Partial<AccruedInterest> = {}): AccruedInterest {
   return {
     date: new Date('2026-01-02T03:04:05Z'),
     value: {

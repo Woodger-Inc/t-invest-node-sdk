@@ -5,9 +5,7 @@ import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import type { BrokerReportRequest, BrokerReportResponse } from '../../../generated/operations';
 import { createBrokerReportCommand, createBrokerReportRequest } from './cli';
 
-function response(
-  overrides: Partial<BrokerReportResponse> = {}
-): BrokerReportResponse {
+function response(overrides: Partial<BrokerReportResponse> = {}): BrokerReportResponse {
   return {
     generateBrokerReportResponse: undefined,
     getBrokerReportResponse: undefined,

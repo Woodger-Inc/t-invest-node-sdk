@@ -5,9 +5,7 @@ import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import type { GetUserTariffResponse } from '../../../generated/users';
 import { createUserTariffCommand } from './cli';
 
-function response(
-  overrides: Partial<GetUserTariffResponse> = {}
-): GetUserTariffResponse {
+function response(overrides: Partial<GetUserTariffResponse> = {}): GetUserTariffResponse {
   return {
     unaryLimits: [
       {

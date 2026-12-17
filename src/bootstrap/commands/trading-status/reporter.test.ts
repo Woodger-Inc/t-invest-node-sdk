@@ -4,9 +4,7 @@ import { SecurityTradingStatus } from '../../../generated/common';
 import type { GetTradingStatusResponse } from '../../../generated/marketdata';
 import { createTradingStatusReport, formatTradingStatusReport } from './reporter';
 
-function response(
-  overrides: Partial<GetTradingStatusResponse> = {}
-): GetTradingStatusResponse {
+function response(overrides: Partial<GetTradingStatusResponse> = {}): GetTradingStatusResponse {
   return {
     figi: 'BBG00QPYJ5H0',
     tradingStatus: SecurityTradingStatus.SECURITY_TRADING_STATUS_NORMAL_TRADING,

@@ -20,9 +20,7 @@ function money(units: number, nano: number, currency = 'rub'): MoneyValue {
   };
 }
 
-function ordersResponse(
-  overrides: Partial<GetOrdersResponse> = {}
-): GetOrdersResponse {
+function ordersResponse(overrides: Partial<GetOrdersResponse> = {}): GetOrdersResponse {
   return {
     orders: [
       {

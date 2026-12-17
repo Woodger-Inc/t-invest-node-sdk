@@ -30,9 +30,7 @@ type MarginAttributesSdk = {
   close(): void;
 };
 
-type MarginAttributesSdkFactory = (
-  options: TInvestOptions
-) => MarginAttributesSdk;
+type MarginAttributesSdkFactory = (options: TInvestOptions) => MarginAttributesSdk;
 
 type MarginAttributesOptions = InferOptions<typeof marginAttributesOptionsSchema>;
 type MarginAttributesRequestOptions = CommandRequestOptions<MarginAttributesOptions, 'account-id'>;

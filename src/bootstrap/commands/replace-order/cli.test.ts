@@ -12,9 +12,7 @@ import {
 } from '../../../generated/orders';
 import { createReplaceOrderCommand } from './cli';
 
-function replaceOrderResponse(
-  overrides: Partial<PostOrderResponse> = {}
-): PostOrderResponse {
+function replaceOrderResponse(overrides: Partial<PostOrderResponse> = {}): PostOrderResponse {
   return {
     orderId: 'replaced-order-id',
     executionReportStatus:

@@ -25,9 +25,7 @@ function quotation(units: number, nano: number): Quotation {
   };
 }
 
-function trade(
-  overrides: Partial<OperationItemTrade> = {}
-): OperationItemTrade {
+function trade(overrides: Partial<OperationItemTrade> = {}): OperationItemTrade {
   return {
     num: 'trade-num',
     date: new Date('2026-06-19T10:01:00.000Z'),

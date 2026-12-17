@@ -716,9 +716,7 @@ function legacyHeadForDomain(domain: CliDomainName): string | undefined {
 }
 
 /** Пропускает отсутствующие пути и сохраняет первое вхождение каждого имени. */
-function uniqueCommandPaths(
-  paths: readonly (CliCommandPath | undefined)[]
-): CliCommandPath[] {
+function uniqueCommandPaths(paths: readonly (CliCommandPath | undefined)[]): CliCommandPath[] {
   const names = new Set<string>();
   const result: CliCommandPath[] = [];
 

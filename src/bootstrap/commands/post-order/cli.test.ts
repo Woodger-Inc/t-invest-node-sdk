@@ -11,9 +11,7 @@ import {
 } from '../../../generated/orders';
 import { createPostOrderCommand } from './cli';
 
-function postOrderResponse(
-  overrides: Partial<PostOrderResponse> = {}
-): PostOrderResponse {
+function postOrderResponse(overrides: Partial<PostOrderResponse> = {}): PostOrderResponse {
   return {
     orderId: 'created-order-id',
     executionReportStatus:
