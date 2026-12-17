@@ -44,6 +44,8 @@ npm run build
 4. при изменении вспомогательных контрактов получить их из точного выпуска и обновить соответствующую запись `supportingSources`;
 5. выполнить `local.generationCommand`, затем `npm run build`, `npm run lint` и `npm test`.
 
+Если изменились сервисы или сигнатуры RPC, сверьте [таблицы методов SDK](./sdk-reference.md#сервисы-и-методы) с [интерфейсами сервисов](../src/application/dto/t-invest-services.ts).
+
 ## Подготовить и опубликовать релиз
 
 `publishConfig.access` делает модуль с областью видимости общедоступным. Сценарий `prepack` запускает `tsc` перед `npm pack` и `npm publish`. Перед слиянием релизного коммита проверьте версию, changelog и проект:

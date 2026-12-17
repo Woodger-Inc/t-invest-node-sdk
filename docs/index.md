@@ -6,6 +6,7 @@
 ## Начать работу с SDK
 
 - [README](../readme.md) — установить модуль и выполнить первый запрос.
+- [Публичный контракт SDK](./sdk-reference.md) — найти метод, типы запроса и ответа, параметры вызова и коды ошибок.
 - [Первый запрос](https://woodger.org/ru/t-invest-node-sdk/examples/getting-started) — проверить подключение и получить список счетов.
 - [Потоки и отмена](https://woodger.org/ru/t-invest-node-sdk/examples/streams-and-cancellation) — подписаться на события и завершить чтение через `AbortSignal`.
 - [Тестовый gRPC-сервер](https://woodger.org/ru/t-invest-node-sdk/examples/testing-with-service-definitions) — проверить приложение без подключения к брокеру.
@@ -24,7 +25,6 @@
 - [Лимиты API](https://woodger.org/ru/t-invest-node-sdk/reference/limits) — учесть квоты T-Invest при отправке запросов.
 - [TLS-доверие](./tls-policy.md) — передать собственные корневые сертификаты.
 - [Встроенный CA](./bundled-ca.md) — проверить происхождение и обновить встроенный сертификат.
-- [Публичные экспорты](../src/index.ts) — найти точные имена импортируемых типов и сервисов.
 
 
 ## Разрабатывать SDK
