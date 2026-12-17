@@ -15,7 +15,7 @@ function response(
   } as BrokerReportResponse;
 }
 
-describe('broker-report command', () => {
+describe('broker-report/cli', () => {
   describe('createBrokerReportRequest', () => {
     test('returns generated generateBrokerReport request', () => {
       const request = createBrokerReportRequest({

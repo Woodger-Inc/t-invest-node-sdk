@@ -2,7 +2,7 @@ import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
 import { createSandboxPayInReport, formatSandboxPayInReport } from './reporter';
 
-describe('sandbox-pay-in reporter', () => {
+describe('sandbox-pay-in/reporter', () => {
   describe('createSandboxPayInReport', () => {
     test('maps generated balance to stable report values', () => {
       assert.deepEqual(createSandboxPayInReport({

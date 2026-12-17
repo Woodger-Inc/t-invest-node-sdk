@@ -38,84 +38,82 @@ function replaceOrderResponse(
   } as PostOrderResponse;
 }
 
-describe('replace-order command', () => {
-  describe('createReplaceOrderCommand', () => {
-    test('requires explicit confirmation before creating sdk', async () => {
-      let sdkCreated = false;
-      const command = createReplaceOrderCommand(() => {
-        sdkCreated = true;
-        throw new Error('must not create sdk');
-      });
-
-      await assert.rejects(
-        () =>
-          commandFacade.run(
-            command,
-            [
-              'order',
-              'replace',
-              '--account-id=account-id',
-              '--order-id=order-id',
-              '--idempotency-key=new-idempotency-key',
-              '--quantity=5',
-              '--price=101.5',
-              '--price-type=currency'
-            ],
-            undefined
-          ),
-        /Expected '--confirm' to execute side-effect command/
-      );
-      assert.equal(sdkCreated, false);
+describe('createReplaceOrderCommand', () => {
+  test('requires explicit confirmation before creating sdk', async () => {
+    let sdkCreated = false;
+    const command = createReplaceOrderCommand(() => {
+      sdkCreated = true;
+      throw new Error('must not create sdk');
     });
 
-    test('calls replaceOrder and closes sdk', async () => {
-      let receivedOptions: TInvestOptions | undefined;
-      let receivedRequest: ReplaceOrderRequest | undefined;
-      let closeCalls = 0;
-      const command = createReplaceOrderCommand((options) => {
-        receivedOptions = options;
+    await assert.rejects(
+      () =>
+        commandFacade.run(
+          command,
+          [
+            'order',
+            'replace',
+            '--account-id=account-id',
+            '--order-id=order-id',
+            '--idempotency-key=new-idempotency-key',
+            '--quantity=5',
+            '--price=101.5',
+            '--price-type=currency'
+          ],
+          undefined
+        ),
+      /Expected '--confirm' to execute side-effect command/
+    );
+    assert.equal(sdkCreated, false);
+  });
 
-        return {
-          orders: {
-            async replaceOrder(request) {
-              receivedRequest = request;
+  test('calls replaceOrder and closes sdk', async () => {
+    let receivedOptions: TInvestOptions | undefined;
+    let receivedRequest: ReplaceOrderRequest | undefined;
+    let closeCalls = 0;
+    const command = createReplaceOrderCommand((options) => {
+      receivedOptions = options;
 
-              return replaceOrderResponse();
-            }
-          },
-          close() {
-            closeCalls += 1;
+      return {
+        orders: {
+          async replaceOrder(request) {
+            receivedRequest = request;
+
+            return replaceOrderResponse();
           }
-        };
-      });
-
-      const output = await commandFacade.run(
-        command,
-        [
-          'order',
-          'replace',
-          '--token=token',
-          '--endpoint=localhost:50051',
-          '--account-id=account-id',
-          '--order-id=order-id',
-          '--idempotency-key=new-idempotency-key',
-          '--quantity=5',
-          '--price=101.5',
-          '--price-type=currency',
-          '--confirm',
-          '--format=json'
-        ],
-        undefined
-      );
-
-      assert.deepEqual(receivedOptions, {
-        token: 'token',
-        endpoint: 'localhost:50051'
-      });
-      assert.equal(receivedRequest?.idempotencyKey, 'new-idempotency-key');
-      assert.equal(receivedRequest?.priceType, PriceType.PRICE_TYPE_CURRENCY);
-      assert.equal(closeCalls, 1);
-      assert.equal(JSON.parse(output).orderId, 'replaced-order-id');
+        },
+        close() {
+          closeCalls += 1;
+        }
+      };
     });
+
+    const output = await commandFacade.run(
+      command,
+      [
+        'order',
+        'replace',
+        '--token=token',
+        '--endpoint=localhost:50051',
+        '--account-id=account-id',
+        '--order-id=order-id',
+        '--idempotency-key=new-idempotency-key',
+        '--quantity=5',
+        '--price=101.5',
+        '--price-type=currency',
+        '--confirm',
+        '--format=json'
+      ],
+      undefined
+    );
+
+    assert.deepEqual(receivedOptions, {
+      token: 'token',
+      endpoint: 'localhost:50051'
+    });
+    assert.equal(receivedRequest?.idempotencyKey, 'new-idempotency-key');
+    assert.equal(receivedRequest?.priceType, PriceType.PRICE_TYPE_CURRENCY);
+    assert.equal(closeCalls, 1);
+    assert.equal(JSON.parse(output).orderId, 'replaced-order-id');
   });
 });

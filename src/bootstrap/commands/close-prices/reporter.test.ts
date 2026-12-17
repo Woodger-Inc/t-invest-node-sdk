@@ -23,7 +23,7 @@ function closePrice(
   } as InstrumentClosePriceResponse;
 }
 
-describe('close-prices reporter', () => {
+describe('close-prices/reporter', () => {
   describe('createClosePricesReport', () => {
     test('maps generated close price fields to stable report values', () => {
       const report = createClosePricesReport([closePrice()]);

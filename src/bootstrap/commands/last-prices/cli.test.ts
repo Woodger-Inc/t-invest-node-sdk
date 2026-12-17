@@ -36,7 +36,7 @@ function lastPricesResponse(
   } as GetLastPricesResponse;
 }
 
-describe('last-prices command', () => {
+describe('last-prices/cli', () => {
   describe('createLastPricesRequest', () => {
     test('returns generated getLastPrices request', () => {
       const request = createLastPricesRequest({

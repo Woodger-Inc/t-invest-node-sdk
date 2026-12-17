@@ -64,7 +64,7 @@ function response(overrides: Partial<ShareResponse> = {}): ShareResponse {
   } as ShareResponse;
 }
 
-describe('share reporter', () => {
+describe('share/reporter', () => {
   describe('createShareReport', () => {
     test('maps generated share fields to stable report values', () => {
       const report = createShareReport(response());

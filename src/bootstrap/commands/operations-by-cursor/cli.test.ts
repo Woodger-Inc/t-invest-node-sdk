@@ -64,51 +64,49 @@ function operationsByCursorResponse(
   } as GetOperationsByCursorResponse;
 }
 
-describe('operations-by-cursor command', () => {
-  describe('createOperationsByCursorCommand', () => {
-    test('calls getOperationsByCursor and closes sdk', async () => {
-      let receivedOptions: TInvestOptions | undefined;
-      let receivedRequest: GetOperationsByCursorRequest | undefined;
-      let closeCalls = 0;
-      const command = createOperationsByCursorCommand((options) => {
-        receivedOptions = options;
+describe('createOperationsByCursorCommand', () => {
+  test('calls getOperationsByCursor and closes sdk', async () => {
+    let receivedOptions: TInvestOptions | undefined;
+    let receivedRequest: GetOperationsByCursorRequest | undefined;
+    let closeCalls = 0;
+    const command = createOperationsByCursorCommand((options) => {
+      receivedOptions = options;
 
-        return {
-          operations: {
-            async getOperationsByCursor(request) {
-              receivedRequest = request;
+      return {
+        operations: {
+          async getOperationsByCursor(request) {
+            receivedRequest = request;
 
-              return operationsByCursorResponse();
-            }
-          },
-          close() {
-            closeCalls += 1;
+            return operationsByCursorResponse();
           }
-        };
-      });
-
-      const output = await commandFacade.run(
-        command,
-        [
-          'operation',
-          'page',
-          '--token=token',
-          '--endpoint=localhost:50051',
-          '--account-id=account-id',
-          '--limit=100',
-          '--format=json'
-        ],
-        undefined
-      );
-
-      assert.deepEqual(receivedOptions, {
-        token: 'token',
-        endpoint: 'localhost:50051'
-      });
-      assert.equal(receivedRequest?.accountId, 'account-id');
-      assert.equal(receivedRequest?.limit, 100);
-      assert.equal(closeCalls, 1);
-      assert.equal(JSON.parse(output).page.nextCursor, 'next-cursor');
+        },
+        close() {
+          closeCalls += 1;
+        }
+      };
     });
+
+    const output = await commandFacade.run(
+      command,
+      [
+        'operation',
+        'page',
+        '--token=token',
+        '--endpoint=localhost:50051',
+        '--account-id=account-id',
+        '--limit=100',
+        '--format=json'
+      ],
+      undefined
+    );
+
+    assert.deepEqual(receivedOptions, {
+      token: 'token',
+      endpoint: 'localhost:50051'
+    });
+    assert.equal(receivedRequest?.accountId, 'account-id');
+    assert.equal(receivedRequest?.limit, 100);
+    assert.equal(closeCalls, 1);
+    assert.equal(JSON.parse(output).page.nextCursor, 'next-cursor');
   });
 });

@@ -38,7 +38,7 @@ function response(
   } as GetBondCouponsResponse;
 }
 
-describe('bond-coupons command', () => {
+describe('bond-coupons/cli', () => {
   describe('createBondCouponsRequest', () => {
     test('returns generated getBondCoupons request', () => {
       const request = createBondCouponsRequest({

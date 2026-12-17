@@ -50,7 +50,7 @@ function operation(overrides: Partial<Operation> = {}): Operation {
   } as Operation;
 }
 
-describe('operations reporter', () => {
+describe('operations/reporter', () => {
   describe('createOperationsReport', () => {
     test('maps generated operation fields to stable report values', () => {
       const report = createOperationsReport([operation()]);

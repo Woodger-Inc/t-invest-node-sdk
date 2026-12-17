@@ -74,7 +74,7 @@ function response(overrides: Partial<BondResponse> = {}): BondResponse {
   } as BondResponse;
 }
 
-describe('bond reporter', () => {
+describe('bond/reporter', () => {
   describe('createBondReport', () => {
     test('maps generated bond fields to stable report values', () => {
       const report = createBondReport(response());

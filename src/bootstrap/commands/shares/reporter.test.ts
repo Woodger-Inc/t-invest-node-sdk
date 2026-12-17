@@ -61,7 +61,7 @@ function share(overrides: Partial<Share> = {}): Share {
   } as Share;
 }
 
-describe('shares reporter', () => {
+describe('shares/reporter', () => {
   describe('createSharesReport', () => {
     test('maps generated shares to stable report values', () => {
       const report = createSharesReport([share()]);

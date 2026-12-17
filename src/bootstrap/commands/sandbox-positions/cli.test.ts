@@ -28,50 +28,48 @@ function positionsResponse(
   } as PositionsResponse;
 }
 
-describe('sandbox-positions command', () => {
-  describe('createSandboxPositionsCommand', () => {
-    test('calls getSandboxPositions and closes sdk', async () => {
-      let receivedOptions: TInvestOptions | undefined;
-      let receivedRequest: PositionsRequest | undefined;
-      let closeCalls = 0;
-      const command = createSandboxPositionsCommand((options) => {
-        receivedOptions = options;
+describe('createSandboxPositionsCommand', () => {
+  test('calls getSandboxPositions and closes sdk', async () => {
+    let receivedOptions: TInvestOptions | undefined;
+    let receivedRequest: PositionsRequest | undefined;
+    let closeCalls = 0;
+    const command = createSandboxPositionsCommand((options) => {
+      receivedOptions = options;
 
-        return {
-          sandbox: {
-            async getSandboxPositions(request) {
-              receivedRequest = request;
+      return {
+        sandbox: {
+          async getSandboxPositions(request) {
+            receivedRequest = request;
 
-              return positionsResponse();
-            }
-          },
-          close() {
-            closeCalls += 1;
+            return positionsResponse();
           }
-        };
-      });
-
-      const output = await commandFacade.run(
-        command,
-        [
-          'sandbox',
-          'position',
-          'list',
-          '--token=token',
-          '--endpoint=localhost:50051',
-          '--account-id=sandbox-account-id',
-          '--format=json'
-        ],
-        undefined
-      );
-
-      assert.deepEqual(receivedOptions, {
-        token: 'token',
-        endpoint: 'localhost:50051'
-      });
-      assert.equal(receivedRequest?.accountId, 'sandbox-account-id');
-      assert.equal(closeCalls, 1);
-      assert.equal(JSON.parse(output).money[0].amount, '100');
+        },
+        close() {
+          closeCalls += 1;
+        }
+      };
     });
+
+    const output = await commandFacade.run(
+      command,
+      [
+        'sandbox',
+        'position',
+        'list',
+        '--token=token',
+        '--endpoint=localhost:50051',
+        '--account-id=sandbox-account-id',
+        '--format=json'
+      ],
+      undefined
+    );
+
+    assert.deepEqual(receivedOptions, {
+      token: 'token',
+      endpoint: 'localhost:50051'
+    });
+    assert.equal(receivedRequest?.accountId, 'sandbox-account-id');
+    assert.equal(closeCalls, 1);
+    assert.equal(JSON.parse(output).money[0].amount, '100');
   });
 });

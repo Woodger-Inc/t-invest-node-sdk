@@ -24,7 +24,7 @@ function accruedInterest(
   } as AccruedInterest;
 }
 
-describe('accrued-interests reporter', () => {
+describe('accrued-interests/reporter', () => {
   describe('createAccruedInterestsReport', () => {
     test('maps generated accrued interests to stable report values', () => {
       const report = createAccruedInterestsReport([accruedInterest()]);

@@ -67,7 +67,7 @@ function positions(
   } as PositionsResponse;
 }
 
-describe('positions reporter', () => {
+describe('positions/reporter', () => {
   describe('createPositionsReport', () => {
     test('maps generated positions fields to stable report values', () => {
       const report = createPositionsReport(positions());

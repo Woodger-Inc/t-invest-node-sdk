@@ -18,7 +18,7 @@ function response(
   } as GetTradingStatusResponse;
 }
 
-describe('trading-status reporter', () => {
+describe('trading-status/reporter', () => {
   describe('createTradingStatusReport', () => {
     test('maps generated trading status fields to stable report values', () => {
       const report = createTradingStatusReport(response());

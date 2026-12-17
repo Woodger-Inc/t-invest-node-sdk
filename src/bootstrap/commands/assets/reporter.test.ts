@@ -30,7 +30,7 @@ function asset(overrides: Partial<Asset> = {}): Asset {
   } as Asset;
 }
 
-describe('assets reporter', () => {
+describe('assets/reporter', () => {
   describe('createAssetsReport', () => {
     test('maps generated assets to stable report values', () => {
       const report = createAssetsReport([asset()]);

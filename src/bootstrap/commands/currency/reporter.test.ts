@@ -58,7 +58,7 @@ function response(overrides: Partial<CurrencyResponse> = {}): CurrencyResponse {
   } as CurrencyResponse;
 }
 
-describe('currency reporter', () => {
+describe('currency/reporter', () => {
   describe('createCurrencyReport', () => {
     test('maps generated currency fields to stable report values', () => {
       const report = createCurrencyReport(response());

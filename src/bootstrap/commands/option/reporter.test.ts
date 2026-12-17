@@ -79,7 +79,7 @@ function response(overrides: Partial<OptionResponse> = {}): OptionResponse {
   } as OptionResponse;
 }
 
-describe('option reporter', () => {
+describe('option/reporter', () => {
   describe('createOptionReport', () => {
     test('maps generated option fields to stable report values', () => {
       const report = createOptionReport(response());

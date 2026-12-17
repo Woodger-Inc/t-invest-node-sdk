@@ -16,7 +16,7 @@ function account(overrides: Partial<Account> = {}): Account {
   } as Account;
 }
 
-describe('accounts reporter', () => {
+describe('accounts/reporter', () => {
   describe('createAccountsReport', () => {
     test('maps generated account fields to stable report values', () => {
       const report = createAccountsReport([account()]);

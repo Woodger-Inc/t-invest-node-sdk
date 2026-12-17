@@ -13,7 +13,7 @@ function response(overrides: Partial<AssetsResponse> = {}): AssetsResponse {
   } as AssetsResponse;
 }
 
-describe('assets command', () => {
+describe('assets/cli', () => {
   describe('createAssetsRequest', () => {
     test('returns generated getAssets request', () => {
       const request = createAssetsRequest({ 'instrument-type': 'share' });

@@ -45,7 +45,7 @@ function response(
   } as GetDividendsResponse;
 }
 
-describe('dividends command', () => {
+describe('dividends/cli', () => {
   describe('createDividendsRequest', () => {
     test('returns generated getDividends request', () => {
       const request = createDividendsRequest({

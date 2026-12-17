@@ -38,7 +38,7 @@ function closePricesResponse(
   } as GetClosePricesResponse;
 }
 
-describe('close-prices command', () => {
+describe('close-prices/cli', () => {
   describe('createClosePricesRequest', () => {
     test('returns generated getClosePrices request', () => {
       const request = createClosePricesRequest({

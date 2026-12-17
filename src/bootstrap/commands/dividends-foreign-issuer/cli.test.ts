@@ -18,7 +18,7 @@ function response(
   } as GetDividendsForeignIssuerResponse;
 }
 
-describe('dividends-foreign-issuer command', () => {
+describe('dividends-foreign-issuer/cli', () => {
   describe('createDividendsForeignIssuerRequest', () => {
     test('returns generated generateDivForeignIssuerReport request', () => {
       const request = createDividendsForeignIssuerRequest({

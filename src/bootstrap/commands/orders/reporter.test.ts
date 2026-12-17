@@ -58,7 +58,7 @@ function orders(overrides: Partial<GetOrdersResponse> = {}): GetOrdersResponse {
   } as GetOrdersResponse;
 }
 
-describe('orders reporter', () => {
+describe('orders/reporter', () => {
   describe('createOrdersReport', () => {
     test('maps generated order fields to stable report values', () => {
       const report = createOrdersReport(orders());

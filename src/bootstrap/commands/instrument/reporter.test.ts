@@ -51,7 +51,7 @@ function response(
   } as InstrumentResponse;
 }
 
-describe('instrument reporter', () => {
+describe('instrument/reporter', () => {
   describe('createInstrumentReport', () => {
     test('maps generated instrument fields to stable report values', () => {
       const report = createInstrumentReport(response());

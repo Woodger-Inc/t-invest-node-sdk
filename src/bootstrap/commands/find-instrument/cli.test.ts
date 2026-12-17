@@ -41,7 +41,7 @@ function response(
   } as FindInstrumentResponse;
 }
 
-describe('find-instrument command', () => {
+describe('find-instrument/cli', () => {
   describe('createFindInstrumentRequest', () => {
     test('returns generated findInstrument request', () => {
       const request = createFindInstrumentRequest({

@@ -64,7 +64,7 @@ function response(overrides: Partial<AssetResponse> = {}): AssetResponse {
   } as AssetResponse;
 }
 
-describe('asset reporter', () => {
+describe('asset/reporter', () => {
   describe('createAssetReport', () => {
     test('maps generated asset fields to stable report values', () => {
       const report = createAssetReport(response());

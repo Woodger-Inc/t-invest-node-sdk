@@ -44,7 +44,7 @@ function response(
   } as GetDividendsForeignIssuerResponse;
 }
 
-describe('dividends-foreign-issuer reporter', () => {
+describe('dividends-foreign-issuer/reporter', () => {
   describe('createDividendsForeignIssuerReport', () => {
     test('maps generate response to stable report values', () => {
       const report = createDividendsForeignIssuerReport(response({

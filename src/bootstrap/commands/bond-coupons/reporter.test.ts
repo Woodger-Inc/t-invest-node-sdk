@@ -22,7 +22,7 @@ function coupon(overrides: Partial<Coupon> = {}): Coupon {
   } as Coupon;
 }
 
-describe('bond-coupons reporter', () => {
+describe('bond-coupons/reporter', () => {
   describe('createBondCouponsReport', () => {
     test('maps generated coupons to stable report values', () => {
       const report = createBondCouponsReport([coupon()]);

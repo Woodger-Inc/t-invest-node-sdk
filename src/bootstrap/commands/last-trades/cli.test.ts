@@ -39,7 +39,7 @@ function lastTradesResponse(
   } as GetLastTradesResponse;
 }
 
-describe('last-trades command', () => {
+describe('last-trades/cli', () => {
   describe('createLastTradesRequest', () => {
     test('returns generated getLastTrades request', () => {
       const request = createLastTradesRequest({

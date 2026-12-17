@@ -23,7 +23,7 @@ function response(
   } as GetTradingStatusResponse;
 }
 
-describe('trading-status command', () => {
+describe('trading-status/cli', () => {
   describe('createTradingStatusRequest', () => {
     test('returns generated getTradingStatus request', () => {
       const request = createTradingStatusRequest({

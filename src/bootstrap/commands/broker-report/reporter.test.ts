@@ -55,7 +55,7 @@ function response(
   } as BrokerReportResponse;
 }
 
-describe('broker-report reporter', () => {
+describe('broker-report/reporter', () => {
   describe('createBrokerReportReport', () => {
     test('maps generate response to stable report values', () => {
       const report = createBrokerReportReport(response({

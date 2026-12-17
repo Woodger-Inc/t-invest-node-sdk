@@ -125,7 +125,7 @@ const serviceMethodContracts = {
   >
 } as const;
 
-describe('public service contracts', () => {
+describe('t-invest-services', () => {
   test('match generated client signatures and definition method keys', () => {
     assert.equal(Object.keys(serviceMethodContracts).length, 11);
     assert.equal(Object.values(serviceMethodContracts).every(Boolean), true);

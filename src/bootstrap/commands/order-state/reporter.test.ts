@@ -50,31 +50,29 @@ function orderState(overrides: Partial<OrderState> = {}): OrderState {
   } as OrderState;
 }
 
-describe('order-state reporter', () => {
-  describe('formatOrderStateReport', () => {
-    test('formats report as table', () => {
-      const output = formatOrderStateReport(
-        createSingleOrderStateReport(orderState()),
-        'table'
-      );
+describe('formatOrderStateReport', () => {
+  test('formats report as table', () => {
+    const output = formatOrderStateReport(
+      createSingleOrderStateReport(orderState()),
+      'table'
+    );
 
-      assert.match(output, /^orderId\s+figi\s+instrumentUid\s+status/m);
-      assert.match(
-        output,
-        /order-id\s+BBG00QPYJ5H0\s+instrument-uid\s+EXECUTION_REPORT_STATUS_NEW/
-      );
-      assert.match(output, /ORDER_DIRECTION_BUY\s+ORDER_TYPE_LIMIT\s+10\s+2/);
-      assert.match(
-        output,
-        /100.5 rub\s+20.25 rub\s+200 rub\s+2026-06-19T10:00:00.000Z/
-      );
-    });
+    assert.match(output, /^orderId\s+figi\s+instrumentUid\s+status/m);
+    assert.match(
+      output,
+      /order-id\s+BBG00QPYJ5H0\s+instrument-uid\s+EXECUTION_REPORT_STATUS_NEW/
+    );
+    assert.match(output, /ORDER_DIRECTION_BUY\s+ORDER_TYPE_LIMIT\s+10\s+2/);
+    assert.match(
+      output,
+      /100.5 rub\s+20.25 rub\s+200 rub\s+2026-06-19T10:00:00.000Z/
+    );
+  });
 
-    test('formats report as json', () => {
-      const report = createSingleOrderStateReport(orderState());
-      const output = formatOrderStateReport(report, 'json');
+  test('formats report as json', () => {
+    const report = createSingleOrderStateReport(orderState());
+    const output = formatOrderStateReport(report, 'json');
 
-      assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);
-    });
+    assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);
   });
 });

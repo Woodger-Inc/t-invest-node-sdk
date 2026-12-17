@@ -29,7 +29,7 @@ function response(
   } as GetFuturesMarginResponse;
 }
 
-describe('futures-margin reporter', () => {
+describe('futures-margin/reporter', () => {
   describe('createFuturesMarginReport', () => {
     test('maps generated futures margin to stable report values', () => {
       const report = createFuturesMarginReport(response());

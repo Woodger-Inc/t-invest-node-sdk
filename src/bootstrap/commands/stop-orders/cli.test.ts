@@ -48,7 +48,7 @@ function stopOrdersResponse(
   } as GetStopOrdersResponse;
 }
 
-describe('stop-orders command', () => {
+describe('stop-orders/cli', () => {
   describe('createStopOrdersRequest', () => {
     test('returns generated getStopOrders request', () => {
       const request = createStopOrdersRequest({

@@ -33,7 +33,7 @@ function createIo() {
   };
 }
 
-describe('bootstrap cli runner', () => {
+describe('runner', () => {
   describe('parseCliInput', () => {
     test('maps help and version flag aliases', () => {
       assert.deepEqual(

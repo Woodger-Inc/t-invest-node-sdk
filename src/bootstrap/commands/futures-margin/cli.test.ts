@@ -34,7 +34,7 @@ function response(
   } as GetFuturesMarginResponse;
 }
 
-describe('futures-margin command', () => {
+describe('futures-margin/cli', () => {
   describe('createFuturesMarginRequest', () => {
     test('returns generated getFuturesMargin request', () => {
       const request = createFuturesMarginRequest({

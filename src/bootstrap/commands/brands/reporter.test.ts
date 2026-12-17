@@ -17,7 +17,7 @@ function brand(overrides: Partial<Brand> = {}): Brand {
   } as Brand;
 }
 
-describe('brands reporter', () => {
+describe('brands/reporter', () => {
   describe('createBrandsReport', () => {
     test('maps generated brands to stable report values', () => {
       const report = createBrandsReport([brand()]);

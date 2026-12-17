@@ -55,7 +55,7 @@ function currency(overrides: Partial<Currency> = {}): Currency {
   } as Currency;
 }
 
-describe('currencies reporter', () => {
+describe('currencies/reporter', () => {
   describe('createCurrenciesReport', () => {
     test('maps generated currencies to stable report values', () => {
       const report = createCurrenciesReport([currency()]);

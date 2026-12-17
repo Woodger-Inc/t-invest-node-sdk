@@ -21,7 +21,7 @@ function lastPrice(overrides: Partial<LastPrice> = {}): LastPrice {
   } as LastPrice;
 }
 
-describe('last-prices reporter', () => {
+describe('last-prices/reporter', () => {
   describe('createLastPricesReport', () => {
     test('maps generated last price fields to stable report values', () => {
       const report = createLastPricesReport([lastPrice()]);

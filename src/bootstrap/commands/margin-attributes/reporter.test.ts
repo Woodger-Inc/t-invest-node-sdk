@@ -33,7 +33,7 @@ function response(
   } as GetMarginAttributesResponse;
 }
 
-describe('margin-attributes reporter', () => {
+describe('margin-attributes/reporter', () => {
   describe('createMarginAttributesReport', () => {
     test('maps generated margin attributes to stable report values', () => {
       const report = createMarginAttributesReport(response());

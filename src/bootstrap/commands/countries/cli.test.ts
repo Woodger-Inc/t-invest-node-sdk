@@ -21,52 +21,50 @@ function response(
   } as GetCountriesResponse;
 }
 
-describe('countries command', () => {
-  describe('createCountriesCommand', () => {
-    test('calls getCountries and closes sdk', async () => {
-      let receivedOptions: TInvestOptions | undefined;
-      let receivedRequest: GetCountriesRequest | undefined;
-      let getCountriesCalls = 0;
-      let closeCalls = 0;
-      const command = createCountriesCommand((options) => {
-        receivedOptions = options;
+describe('createCountriesCommand', () => {
+  test('calls getCountries and closes sdk', async () => {
+    let receivedOptions: TInvestOptions | undefined;
+    let receivedRequest: GetCountriesRequest | undefined;
+    let getCountriesCalls = 0;
+    let closeCalls = 0;
+    const command = createCountriesCommand((options) => {
+      receivedOptions = options;
 
-        return {
-          instruments: {
-            async getCountries(request) {
-              receivedRequest = request;
-              getCountriesCalls += 1;
+      return {
+        instruments: {
+          async getCountries(request) {
+            receivedRequest = request;
+            getCountriesCalls += 1;
 
-              return response();
-            }
-          },
-          close() {
-            closeCalls += 1;
+            return response();
           }
-        };
-      });
-
-      const output = await commandFacade.run(
-        command,
-        [
-          'instrument',
-          'country',
-          'list',
-          '--token=token',
-          '--endpoint=localhost:50051',
-          '--format=json'
-        ],
-        undefined
-      );
-
-      assert.deepEqual(receivedOptions, {
-        token: 'token',
-        endpoint: 'localhost:50051'
-      });
-      assert.equal(getCountriesCalls, 1);
-      assert.deepEqual(receivedRequest, {});
-      assert.equal(closeCalls, 1);
-      assert.equal(JSON.parse(output)[0].alfaTwo, 'RU');
+        },
+        close() {
+          closeCalls += 1;
+        }
+      };
     });
+
+    const output = await commandFacade.run(
+      command,
+      [
+        'instrument',
+        'country',
+        'list',
+        '--token=token',
+        '--endpoint=localhost:50051',
+        '--format=json'
+      ],
+      undefined
+    );
+
+    assert.deepEqual(receivedOptions, {
+      token: 'token',
+      endpoint: 'localhost:50051'
+    });
+    assert.equal(getCountriesCalls, 1);
+    assert.deepEqual(receivedRequest, {});
+    assert.equal(closeCalls, 1);
+    assert.equal(JSON.parse(output)[0].alfaTwo, 'RU');
   });
 });

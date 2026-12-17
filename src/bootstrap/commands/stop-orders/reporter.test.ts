@@ -44,7 +44,7 @@ function response(
   } as GetStopOrdersResponse;
 }
 
-describe('stop-orders reporter', () => {
+describe('stop-orders/reporter', () => {
   describe('createStopOrdersReport', () => {
     test('maps generated stop order fields to stable report values', () => {
       const report = createStopOrdersReport(response());

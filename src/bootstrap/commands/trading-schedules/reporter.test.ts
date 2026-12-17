@@ -32,7 +32,7 @@ function schedule(overrides: Partial<TradingSchedule> = {}): TradingSchedule {
   } as TradingSchedule;
 }
 
-describe('trading-schedules reporter', () => {
+describe('trading-schedules/reporter', () => {
   describe('createTradingSchedulesReport', () => {
     test('flattens generated schedules to stable report values', () => {
       const report = createTradingSchedulesReport([schedule()]);

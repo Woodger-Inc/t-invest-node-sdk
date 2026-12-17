@@ -50,7 +50,7 @@ function postOrderResponse(
   } as PostOrderResponse;
 }
 
-describe('post-order reporter', () => {
+describe('post-order/reporter', () => {
   describe('createOrderMutationReport', () => {
     test('maps generated post order response to stable report values', () => {
       const report = createOrderMutationReport(postOrderResponse());

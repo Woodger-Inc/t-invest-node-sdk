@@ -13,7 +13,7 @@ import {
 } from '../../../generated/stoporders';
 import { createPostStopOrderCommand, createPostStopOrderRequest } from './cli';
 
-describe('post-stop-order command', () => {
+describe('post-stop-order/cli', () => {
   describe('createPostStopOrderRequest', () => {
     test('returns generated postStopOrder request', () => {
       const request = createPostStopOrderRequest({

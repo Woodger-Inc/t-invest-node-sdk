@@ -59,7 +59,7 @@ function response(overrides: Partial<FutureResponse> = {}): FutureResponse {
   } as FutureResponse;
 }
 
-describe('future reporter', () => {
+describe('future/reporter', () => {
   describe('createFutureReport', () => {
     test('maps generated future fields to stable report values', () => {
       const report = createFutureReport(response());

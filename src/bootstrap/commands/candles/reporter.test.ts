@@ -16,7 +16,7 @@ function candle(overrides: Partial<HistoricCandle> = {}): HistoricCandle {
   } as HistoricCandle;
 }
 
-describe('candles reporter', () => {
+describe('candles/reporter', () => {
   describe('createCandlesReport', () => {
     test('maps generated candle fields to stable report values', () => {
       const report = createCandlesReport([candle()]);

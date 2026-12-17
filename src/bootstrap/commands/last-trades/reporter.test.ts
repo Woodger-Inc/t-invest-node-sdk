@@ -23,7 +23,7 @@ function trade(overrides: Partial<Trade> = {}): Trade {
   } as Trade;
 }
 
-describe('last-trades reporter', () => {
+describe('last-trades/reporter', () => {
   describe('createLastTradesReport', () => {
     test('maps generated trade fields to stable report values', () => {
       const report = createLastTradesReport([trade()]);

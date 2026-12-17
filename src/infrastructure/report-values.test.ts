@@ -9,7 +9,7 @@ import {
   toReportMoney
 } from './report-values';
 
-describe('report values', () => {
+describe('report-values', () => {
   describe('formatReportDate', () => {
     test('returns ISO date strings and empty missing values', () => {
       assert.equal(

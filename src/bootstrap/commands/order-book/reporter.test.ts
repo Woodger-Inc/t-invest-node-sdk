@@ -39,7 +39,7 @@ function response(
   } as GetOrderBookResponse;
 }
 
-describe('order-book reporter', () => {
+describe('order-book/reporter', () => {
   describe('createOrderBookReport', () => {
     test('maps generated order book fields to stable report values', () => {
       const report = createOrderBookReport(response());

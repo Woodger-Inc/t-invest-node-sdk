@@ -26,7 +26,7 @@ function instrument(overrides: Partial<InstrumentShort> = {}): InstrumentShort {
   } as InstrumentShort;
 }
 
-describe('find-instrument reporter', () => {
+describe('find-instrument/reporter', () => {
   describe('createFindInstrumentReport', () => {
     test('maps generated instruments to stable report values', () => {
       const report = createFindInstrumentReport([instrument()]);

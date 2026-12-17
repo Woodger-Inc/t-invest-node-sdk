@@ -44,7 +44,7 @@ function response(
   } as TradingSchedulesResponse;
 }
 
-describe('trading-schedules command', () => {
+describe('trading-schedules/cli', () => {
   describe('createTradingSchedulesRequest', () => {
     test('returns generated tradingSchedules request', () => {
       const request = createTradingSchedulesRequest({

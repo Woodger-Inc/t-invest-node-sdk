@@ -52,7 +52,7 @@ function future(overrides: Partial<Future> = {}): Future {
   } as Future;
 }
 
-describe('futures reporter', () => {
+describe('futures/reporter', () => {
   describe('createFuturesReport', () => {
     test('maps generated futures to stable report values', () => {
       const report = createFuturesReport([future()]);

@@ -5,7 +5,7 @@ import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import type { SandboxPayInRequest } from '../../../generated/sandbox';
 import { createSandboxPayInCommand, createSandboxPayInRequest } from './cli';
 
-describe('sandbox-pay-in command', () => {
+describe('sandbox-pay-in/cli', () => {
   describe('createSandboxPayInRequest', () => {
     test('returns generated sandboxPayIn request', () => {
       assert.deepEqual(createSandboxPayInRequest({

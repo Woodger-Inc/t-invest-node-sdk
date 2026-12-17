@@ -39,7 +39,7 @@ function response(
   } as GetAccruedInterestsResponse;
 }
 
-describe('accrued-interests command', () => {
+describe('accrued-interests/cli', () => {
   describe('createAccruedInterestsRequest', () => {
     test('returns generated getAccruedInterests request', () => {
       const request = createAccruedInterestsRequest({

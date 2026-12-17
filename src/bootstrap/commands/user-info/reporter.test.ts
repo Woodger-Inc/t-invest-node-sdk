@@ -13,7 +13,7 @@ function response(overrides: Partial<GetInfoResponse> = {}): GetInfoResponse {
   } as GetInfoResponse;
 }
 
-describe('user-info reporter', () => {
+describe('user-info/reporter', () => {
   describe('createUserInfoReport', () => {
     test('maps generated user info fields to stable report values', () => {
       const report = createUserInfoReport(response());

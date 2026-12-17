@@ -45,7 +45,7 @@ function orderBookResponse(
   } as GetOrderBookResponse;
 }
 
-describe('order-book command', () => {
+describe('order-book/cli', () => {
   describe('createOrderBookRequest', () => {
     test('returns generated getOrderBook request', () => {
       const request = createOrderBookRequest({

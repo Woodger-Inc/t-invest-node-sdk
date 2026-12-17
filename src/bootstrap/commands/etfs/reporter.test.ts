@@ -51,7 +51,7 @@ function etf(overrides: Partial<Etf> = {}): Etf {
   } as Etf;
 }
 
-describe('etfs reporter', () => {
+describe('etfs/reporter', () => {
   describe('createEtfsReport', () => {
     test('maps generated etfs to stable report values', () => {
       const report = createEtfsReport([etf()]);

@@ -71,7 +71,7 @@ function option(overrides: Partial<Option> = {}): Option {
   } as Option;
 }
 
-describe('options-by reporter', () => {
+describe('options-by/reporter', () => {
   describe('createOptionsByReport', () => {
     test('maps generated options to stable report values', () => {
       const report = createOptionsByReport([option()]);

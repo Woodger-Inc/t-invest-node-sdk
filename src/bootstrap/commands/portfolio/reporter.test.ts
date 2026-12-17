@@ -61,7 +61,7 @@ function portfolio(
   } as PortfolioResponse;
 }
 
-describe('portfolio reporter', () => {
+describe('portfolio/reporter', () => {
   describe('createPortfolioReport', () => {
     test('maps generated portfolio fields to stable report values', () => {
       const report = createPortfolioReport(portfolio());

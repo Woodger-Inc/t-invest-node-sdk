@@ -38,54 +38,52 @@ function response(
   } as GetMarginAttributesResponse;
 }
 
-describe('margin-attributes command', () => {
-  describe('createMarginAttributesCommand', () => {
-    test('calls getMarginAttributes and closes sdk', async () => {
-      let receivedOptions: TInvestOptions | undefined;
-      let receivedRequest: GetMarginAttributesRequest | undefined;
-      let closeCalls = 0;
-      const command = createMarginAttributesCommand((options) => {
-        receivedOptions = options;
+describe('createMarginAttributesCommand', () => {
+  test('calls getMarginAttributes and closes sdk', async () => {
+    let receivedOptions: TInvestOptions | undefined;
+    let receivedRequest: GetMarginAttributesRequest | undefined;
+    let closeCalls = 0;
+    const command = createMarginAttributesCommand((options) => {
+      receivedOptions = options;
 
-        return {
-          users: {
-            async getMarginAttributes(request) {
-              receivedRequest = request;
+      return {
+        users: {
+          async getMarginAttributes(request) {
+            receivedRequest = request;
 
-              return response();
-            }
-          },
-          close() {
-            closeCalls += 1;
+            return response();
           }
-        };
-      });
+        },
+        close() {
+          closeCalls += 1;
+        }
+      };
+    });
 
-      const output = await commandFacade.run(
-        command,
-        [
-          'account',
-          'margin',
-          '--token=token',
-          '--endpoint=localhost:50051',
-          '--account-id=account-id',
-          '--format=json'
-        ],
-        undefined
-      );
+    const output = await commandFacade.run(
+      command,
+      [
+        'account',
+        'margin',
+        '--token=token',
+        '--endpoint=localhost:50051',
+        '--account-id=account-id',
+        '--format=json'
+      ],
+      undefined
+    );
 
-      assert.deepEqual(receivedOptions, {
-        token: 'token',
-        endpoint: 'localhost:50051'
-      });
-      assert.deepEqual(receivedRequest, {
-        accountId: 'account-id'
-      });
-      assert.equal(closeCalls, 1);
-      assert.deepEqual(JSON.parse(output).liquidPortfolio, {
-        currency: 'rub',
-        amount: '1000'
-      });
+    assert.deepEqual(receivedOptions, {
+      token: 'token',
+      endpoint: 'localhost:50051'
+    });
+    assert.deepEqual(receivedRequest, {
+      accountId: 'account-id'
+    });
+    assert.equal(closeCalls, 1);
+    assert.deepEqual(JSON.parse(output).liquidPortfolio, {
+      currency: 'rub',
+      amount: '1000'
     });
   });
 });

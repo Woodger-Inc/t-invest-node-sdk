@@ -2,7 +2,7 @@ import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
 import { createCancelStopOrderReport, formatCancelStopOrderReport } from './reporter';
 
-describe('cancel-stop-order reporter', () => {
+describe('cancel-stop-order/reporter', () => {
   describe('createCancelStopOrderReport', () => {
     test(
       'maps generated cancel stop order response to stable report values',

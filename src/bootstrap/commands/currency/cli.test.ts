@@ -18,56 +18,54 @@ function currencyResponse(
   } as CurrencyResponse;
 }
 
-describe('currency command', () => {
-  describe('createCurrencyCommand', () => {
-    test('calls currencyBy and closes sdk', async () => {
-      let receivedOptions: TInvestOptions | undefined;
-      let receivedRequest: InstrumentRequest | undefined;
-      let closeCalls = 0;
-      const command = createCurrencyCommand((options) => {
-        receivedOptions = options;
+describe('createCurrencyCommand', () => {
+  test('calls currencyBy and closes sdk', async () => {
+    let receivedOptions: TInvestOptions | undefined;
+    let receivedRequest: InstrumentRequest | undefined;
+    let closeCalls = 0;
+    const command = createCurrencyCommand((options) => {
+      receivedOptions = options;
 
-        return {
-          instruments: {
-            async currencyBy(request) {
-              receivedRequest = request;
+      return {
+        instruments: {
+          async currencyBy(request) {
+            receivedRequest = request;
 
-              return currencyResponse();
-            }
-          },
-          close() {
-            closeCalls += 1;
+            return currencyResponse();
           }
-        };
-      });
-
-      const output = await commandFacade.run(
-        command,
-        [
-          'instrument',
-          'currency',
-          'show',
-          '--token=token',
-          '--endpoint=localhost:50051',
-          '--id=USD000UTSTOM',
-          '--id-type=ticker',
-          '--class-code=CETS',
-          '--format=json'
-        ],
-        undefined
-      );
-
-      assert.deepEqual(receivedOptions, {
-        token: 'token',
-        endpoint: 'localhost:50051'
-      });
-      assert.deepEqual(receivedRequest, {
-        id: 'USD000UTSTOM',
-        idType: InstrumentIdType.INSTRUMENT_ID_TYPE_TICKER,
-        classCode: 'CETS'
-      });
-      assert.equal(closeCalls, 1);
-      assert.equal(JSON.parse(output), null);
+        },
+        close() {
+          closeCalls += 1;
+        }
+      };
     });
+
+    const output = await commandFacade.run(
+      command,
+      [
+        'instrument',
+        'currency',
+        'show',
+        '--token=token',
+        '--endpoint=localhost:50051',
+        '--id=USD000UTSTOM',
+        '--id-type=ticker',
+        '--class-code=CETS',
+        '--format=json'
+      ],
+      undefined
+    );
+
+    assert.deepEqual(receivedOptions, {
+      token: 'token',
+      endpoint: 'localhost:50051'
+    });
+    assert.deepEqual(receivedRequest, {
+      id: 'USD000UTSTOM',
+      idType: InstrumentIdType.INSTRUMENT_ID_TYPE_TICKER,
+      classCode: 'CETS'
+    });
+    assert.equal(closeCalls, 1);
+    assert.equal(JSON.parse(output), null);
   });
 });

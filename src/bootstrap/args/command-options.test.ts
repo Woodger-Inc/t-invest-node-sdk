@@ -13,7 +13,7 @@ import {
   withSdkOptions
 } from './command-options';
 
-describe('command options', () => {
+describe('command-options', () => {
   describe('withSdkOptions', () => {
     test('allows common SDK options with command-specific options', () => {
       const options = parseOptions(

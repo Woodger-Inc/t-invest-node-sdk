@@ -20,7 +20,7 @@ function favoriteInstrument(
   } as FavoriteInstrument;
 }
 
-describe('favorites reporter', () => {
+describe('favorites/reporter', () => {
   describe('createFavoritesReport', () => {
     test('maps generated favorites to stable report values', () => {
       const report = createFavoritesReport([favoriteInstrument()]);

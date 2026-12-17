@@ -24,7 +24,7 @@ function response(
   };
 }
 
-describe('user-tariff reporter', () => {
+describe('user-tariff/reporter', () => {
   describe('createUserTariffReport', () => {
     test('maps generated tariff limits to stable report values', () => {
       const report = createUserTariffReport(response());

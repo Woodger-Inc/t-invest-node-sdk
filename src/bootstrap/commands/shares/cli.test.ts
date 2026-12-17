@@ -13,52 +13,50 @@ function response(overrides: Partial<SharesResponse> = {}): SharesResponse {
   } as SharesResponse;
 }
 
-describe('shares command', () => {
-  describe('createSharesCommand', () => {
-    test('calls shares and closes sdk', async () => {
-      let receivedOptions: TInvestOptions | undefined;
-      let receivedRequest: InstrumentsRequest | undefined;
-      let closeCalls = 0;
-      const command = createSharesCommand((options) => {
-        receivedOptions = options;
+describe('createSharesCommand', () => {
+  test('calls shares and closes sdk', async () => {
+    let receivedOptions: TInvestOptions | undefined;
+    let receivedRequest: InstrumentsRequest | undefined;
+    let closeCalls = 0;
+    const command = createSharesCommand((options) => {
+      receivedOptions = options;
 
-        return {
-          instruments: {
-            async shares(request) {
-              receivedRequest = request;
+      return {
+        instruments: {
+          async shares(request) {
+            receivedRequest = request;
 
-              return response();
-            }
-          },
-          close() {
-            closeCalls += 1;
+            return response();
           }
-        };
-      });
-
-      const output = await commandFacade.run(
-        command,
-        [
-          'instrument',
-          'share',
-          'list',
-          '--token=token',
-          '--endpoint=localhost:50051',
-          '--instrument-status=all',
-          '--format=json'
-        ],
-        undefined
-      );
-
-      assert.deepEqual(receivedOptions, {
-        token: 'token',
-        endpoint: 'localhost:50051'
-      });
-      assert.deepEqual(receivedRequest, {
-        instrumentStatus: InstrumentStatus.INSTRUMENT_STATUS_ALL
-      });
-      assert.equal(closeCalls, 1);
-      assert.deepEqual(JSON.parse(output), []);
+        },
+        close() {
+          closeCalls += 1;
+        }
+      };
     });
+
+    const output = await commandFacade.run(
+      command,
+      [
+        'instrument',
+        'share',
+        'list',
+        '--token=token',
+        '--endpoint=localhost:50051',
+        '--instrument-status=all',
+        '--format=json'
+      ],
+      undefined
+    );
+
+    assert.deepEqual(receivedOptions, {
+      token: 'token',
+      endpoint: 'localhost:50051'
+    });
+    assert.deepEqual(receivedRequest, {
+      instrumentStatus: InstrumentStatus.INSTRUMENT_STATUS_ALL
+    });
+    assert.equal(closeCalls, 1);
+    assert.deepEqual(JSON.parse(output), []);
   });
 });

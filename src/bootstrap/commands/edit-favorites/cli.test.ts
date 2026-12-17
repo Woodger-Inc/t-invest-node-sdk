@@ -29,7 +29,7 @@ function editFavoritesResponse(): EditFavoritesResponse {
   };
 }
 
-describe('edit-favorites command', () => {
+describe('edit-favorites/cli', () => {
   describe('createEditFavoritesRequest', () => {
     test('returns generated editFavorites request', () => {
       const request = createEditFavoritesRequest({

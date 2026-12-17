@@ -41,7 +41,7 @@ function response(
   } as GetTradingStatusesResponse;
 }
 
-describe('trading-statuses command', () => {
+describe('trading-statuses/cli', () => {
   describe('createTradingStatusesRequest', () => {
     test('returns generated getTradingStatuses request', () => {
       const request = createTradingStatusesRequest({

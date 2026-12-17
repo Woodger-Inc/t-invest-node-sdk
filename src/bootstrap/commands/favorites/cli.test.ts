@@ -26,52 +26,50 @@ function response(
   } as GetFavoritesResponse;
 }
 
-describe('favorites command', () => {
-  describe('createFavoritesCommand', () => {
-    test('calls getFavorites and closes sdk', async () => {
-      let receivedOptions: TInvestOptions | undefined;
-      let receivedRequest: GetFavoritesRequest | undefined;
-      let getFavoritesCalls = 0;
-      let closeCalls = 0;
-      const command = createFavoritesCommand((options) => {
-        receivedOptions = options;
+describe('createFavoritesCommand', () => {
+  test('calls getFavorites and closes sdk', async () => {
+    let receivedOptions: TInvestOptions | undefined;
+    let receivedRequest: GetFavoritesRequest | undefined;
+    let getFavoritesCalls = 0;
+    let closeCalls = 0;
+    const command = createFavoritesCommand((options) => {
+      receivedOptions = options;
 
-        return {
-          instruments: {
-            async getFavorites(request) {
-              receivedRequest = request;
-              getFavoritesCalls += 1;
+      return {
+        instruments: {
+          async getFavorites(request) {
+            receivedRequest = request;
+            getFavoritesCalls += 1;
 
-              return response();
-            }
-          },
-          close() {
-            closeCalls += 1;
+            return response();
           }
-        };
-      });
-
-      const output = await commandFacade.run(
-        command,
-        [
-          'instrument',
-          'favorite',
-          'list',
-          '--token=token',
-          '--endpoint=localhost:50051',
-          '--format=json'
-        ],
-        undefined
-      );
-
-      assert.deepEqual(receivedOptions, {
-        token: 'token',
-        endpoint: 'localhost:50051'
-      });
-      assert.equal(getFavoritesCalls, 1);
-      assert.deepEqual(receivedRequest, {});
-      assert.equal(closeCalls, 1);
-      assert.equal(JSON.parse(output)[0].ticker, 'TCSG');
+        },
+        close() {
+          closeCalls += 1;
+        }
+      };
     });
+
+    const output = await commandFacade.run(
+      command,
+      [
+        'instrument',
+        'favorite',
+        'list',
+        '--token=token',
+        '--endpoint=localhost:50051',
+        '--format=json'
+      ],
+      undefined
+    );
+
+    assert.deepEqual(receivedOptions, {
+      token: 'token',
+      endpoint: 'localhost:50051'
+    });
+    assert.equal(getFavoritesCalls, 1);
+    assert.deepEqual(receivedRequest, {});
+    assert.equal(closeCalls, 1);
+    assert.equal(JSON.parse(output)[0].ticker, 'TCSG');
   });
 });

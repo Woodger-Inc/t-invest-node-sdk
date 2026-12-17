@@ -23,7 +23,7 @@ function response(
   } as WithdrawLimitsResponse;
 }
 
-describe('withdraw-limits reporter', () => {
+describe('withdraw-limits/reporter', () => {
   describe('createWithdrawLimitsReport', () => {
     test(
       'maps generated withdraw limits fields to stable report values',

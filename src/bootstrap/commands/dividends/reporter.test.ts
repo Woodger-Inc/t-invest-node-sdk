@@ -30,7 +30,7 @@ function dividend(overrides: Partial<Dividend> = {}): Dividend {
   } as Dividend;
 }
 
-describe('dividends reporter', () => {
+describe('dividends/reporter', () => {
   describe('createDividendsReport', () => {
     test('maps generated dividends to stable report values', () => {
       const report = createDividendsReport([dividend()]);

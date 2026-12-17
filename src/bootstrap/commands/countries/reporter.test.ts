@@ -13,7 +13,7 @@ function country(overrides: Partial<CountryResponse> = {}): CountryResponse {
   } as CountryResponse;
 }
 
-describe('countries reporter', () => {
+describe('countries/reporter', () => {
   describe('createCountriesReport', () => {
     test('maps generated countries to stable report values', () => {
       const report = createCountriesReport([country()]);

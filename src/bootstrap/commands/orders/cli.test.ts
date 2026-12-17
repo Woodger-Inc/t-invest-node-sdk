@@ -53,49 +53,47 @@ function ordersResponse(
   } as GetOrdersResponse;
 }
 
-describe('orders command', () => {
-  describe('createOrdersCommand', () => {
-    test('calls getOrders and closes sdk', async () => {
-      let receivedOptions: TInvestOptions | undefined;
-      let receivedRequest: GetOrdersRequest | undefined;
-      let closeCalls = 0;
-      const command = createOrdersCommand((options) => {
-        receivedOptions = options;
+describe('createOrdersCommand', () => {
+  test('calls getOrders and closes sdk', async () => {
+    let receivedOptions: TInvestOptions | undefined;
+    let receivedRequest: GetOrdersRequest | undefined;
+    let closeCalls = 0;
+    const command = createOrdersCommand((options) => {
+      receivedOptions = options;
 
-        return {
-          orders: {
-            async getOrders(request) {
-              receivedRequest = request;
+      return {
+        orders: {
+          async getOrders(request) {
+            receivedRequest = request;
 
-              return ordersResponse();
-            }
-          },
-          close() {
-            closeCalls += 1;
+            return ordersResponse();
           }
-        };
-      });
-
-      const output = await commandFacade.run(
-        command,
-        [
-          'order',
-          'list',
-          '--token=token',
-          '--endpoint=localhost:50051',
-          '--account-id=account-id',
-          '--format=json'
-        ],
-        undefined
-      );
-
-      assert.deepEqual(receivedOptions, {
-        token: 'token',
-        endpoint: 'localhost:50051'
-      });
-      assert.deepEqual(receivedRequest, { accountId: 'account-id' });
-      assert.equal(closeCalls, 1);
-      assert.equal(JSON.parse(output)[0].orderId, 'order-id');
+        },
+        close() {
+          closeCalls += 1;
+        }
+      };
     });
+
+    const output = await commandFacade.run(
+      command,
+      [
+        'order',
+        'list',
+        '--token=token',
+        '--endpoint=localhost:50051',
+        '--account-id=account-id',
+        '--format=json'
+      ],
+      undefined
+    );
+
+    assert.deepEqual(receivedOptions, {
+      token: 'token',
+      endpoint: 'localhost:50051'
+    });
+    assert.deepEqual(receivedRequest, { accountId: 'account-id' });
+    assert.equal(closeCalls, 1);
+    assert.equal(JSON.parse(output)[0].orderId, 'order-id');
   });
 });

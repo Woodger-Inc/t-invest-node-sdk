@@ -85,7 +85,7 @@ function response(
   } as GetOperationsByCursorResponse;
 }
 
-describe('operations-by-cursor reporter', () => {
+describe('operations-by-cursor/reporter', () => {
   describe('createOperationsByCursorReport', () => {
     test(
       'maps cursor response metadata and items to stable report values',
