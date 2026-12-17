@@ -249,6 +249,7 @@ async function* formatStreamRunResponses(
       }
 
       yield line;
+
       sequence += 1;
       emittedEvents += 1;
 

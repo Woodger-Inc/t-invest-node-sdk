@@ -36,6 +36,7 @@ describe('formatBrandReport', () => {
 
   test('formats report as json', () => {
     const report = createSingleBrandReport(brand());
+
     const output = formatBrandReport(report, 'json');
 
     assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);

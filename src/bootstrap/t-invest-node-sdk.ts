@@ -89,10 +89,12 @@ export class TInvestNodeSDK {
       unaryLimitConfig.limits,
       unaryLimitConfig.buckets
     );
+
     this.channel = createSdkChannel(
       this.options,
       this.maxReceiveMessageLength
     );
+
     this.metadata = createSdkMetadata(this.options);
   }
 
@@ -156,6 +158,7 @@ export class TInvestNodeSDK {
 
     this.closed = true;
     this.lifecycleController.abort(this.createClosedError());
+
     this.channel.close();
   }
 

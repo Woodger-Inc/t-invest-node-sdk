@@ -163,6 +163,7 @@ describe('option/reporter', () => {
 
     test('formats report as json', () => {
       const report = createOptionReport(response());
+
       const output = formatOptionReport(report, 'json');
 
       assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);

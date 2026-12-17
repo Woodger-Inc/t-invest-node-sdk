@@ -13,6 +13,7 @@ describe('mapSdkCallError', () => {
       Status.UNAUTHENTICATED,
       'invalid token'
     );
+
     const error = mapSdkCallError(
       providerError,
       path,
@@ -39,6 +40,7 @@ describe('mapSdkCallError', () => {
       Status.RESOURCE_EXHAUSTED,
       'provider quota exhausted'
     );
+
     const mappedLocalError = mapSdkCallError(
       localError,
       path,
@@ -72,6 +74,7 @@ describe('mapSdkCallError', () => {
       Status.UNAVAILABLE,
       'No connection established. Last error: connect ECONNREFUSED'
     );
+
     const mappedTlsError = mapSdkCallError(
       tlsError,
       path,
@@ -99,6 +102,7 @@ describe('mapSdkCallError', () => {
       Status.UNAVAILABLE,
       'self-signed certificate in certificate chain'
     );
+
     const error = mapSdkCallError(
       transportError,
       path,
@@ -119,6 +123,7 @@ describe('mapSdkCallError', () => {
         Status.UNAVAILABLE,
         'provider backend certificate rotation failed: CERT_HAS_EXPIRED'
       );
+
       const error = mapSdkCallError(
         providerError,
         path,

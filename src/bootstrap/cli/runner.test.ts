@@ -122,6 +122,7 @@ describe('runner', () => {
   describe('runCli', () => {
     test('prints help when no command is provided', async () => {
       const { io, read } = createIo();
+
       const exitCode = await runCli([], io);
 
       assert.equal(exitCode, cliExitCodes.success);
@@ -138,6 +139,7 @@ describe('runner', () => {
         ] as const
       ) {
         const { io, read } = createIo();
+
         const exitCode = await runCli(argv, io);
 
         assert.equal(exitCode, cliExitCodes.usageError);
@@ -164,6 +166,7 @@ describe('runner', () => {
         [['help', 'compile-proto'], renderCommandHelp('dev compile-proto')]
       ] as const) {
         const { io, read } = createIo();
+
         const exitCode = await runCli(argv, io);
 
         assert.equal(exitCode, cliExitCodes.success);
@@ -173,6 +176,7 @@ describe('runner', () => {
 
     test('prints help without validating command-specific options', async () => {
       const { io, read } = createIo();
+
       const exitCode = await runCli([
         'operation',
         'portfolio',
@@ -188,6 +192,7 @@ describe('runner', () => {
     test('keeps help targets after the option terminator as literal text', async () => {
       for (const target of ['--version', '-v', '--help', '--format=json', '--']) {
         const { io, read } = createIo();
+
         const exitCode = await runCli(['--help', '--', target], io);
 
         assert.equal(exitCode, cliExitCodes.success);
@@ -199,6 +204,7 @@ describe('runner', () => {
     test('prints version from version command and global flag', async () => {
       for (const command of ['version', '--version', '-v']) {
         const { io, read } = createIo();
+
         const exitCode = await runCli([command], io);
 
         assert.equal(exitCode, cliExitCodes.success);
@@ -212,6 +218,7 @@ describe('runner', () => {
 
     test('rejects extra positionals for version command', async () => {
       const { io, read } = createIo();
+
       const exitCode = await runCli(['version', 'unexpected'], io);
 
       assert.equal(exitCode, cliExitCodes.usageError);
@@ -232,6 +239,7 @@ describe('runner', () => {
           ] as const
         ) {
           const { io, read } = createIo();
+
           const exitCode = await runCli([argument], io);
 
           assert.equal(exitCode, cliExitCodes.usageError);
@@ -245,6 +253,7 @@ describe('runner', () => {
       'returns a failure for assigned global boolean flag values',
       async () => {
         const { io, read } = createIo();
+
         const exitCode = await runCli(['--help=false'], io);
 
         assert.equal(exitCode, cliExitCodes.usageError);
@@ -269,6 +278,7 @@ describe('runner', () => {
         terminalErrorPolicy.renderError = renderError;
 
         let stderr = '';
+
         const exitCode = await runCli(
           ['--version'],
           createOutput({
@@ -297,6 +307,7 @@ describe('runner', () => {
       'keeps legacy command paths executable through the runner',
       async () => {
         const { io, read } = createIo();
+
         const exitCode = await runCli(
           ['users', 'get-accounts', '--format=xml'],
           io
@@ -324,6 +335,7 @@ describe('runner', () => {
         ]
       ] as const) {
         const { io, read } = createIo();
+
         const exitCode = await runCli(args, io);
 
         assert.equal(exitCode, cliExitCodes.usageError);
@@ -366,6 +378,7 @@ describe('runner', () => {
         `returns a usage failure for int32 overflow in ${args.slice(0, 2).join(' ')}`,
         async () => {
           const { io, read } = createIo();
+
           const exitCode = await runCli([
             ...args,
             '--token=token',
@@ -387,6 +400,7 @@ describe('runner', () => {
 
     test('rejects extra command positionals during prepare', async () => {
       const { io, read } = createIo();
+
       const exitCode = await runCli(['account', 'list', 'unexpected'], io);
 
       assert.equal(exitCode, cliExitCodes.usageError);
@@ -404,6 +418,7 @@ describe('runner', () => {
         notifyWriteStarted = resolve;
       });
       let commandFinished = false;
+
       const exitCode = runCli(
         ['version'],
         createOutput({
@@ -444,6 +459,7 @@ describe('runner', () => {
 
     test('returns a failure for unknown commands', async () => {
       const { io, read } = createIo();
+
       const exitCode = await runCli(['unknown-command'], io);
 
       assert.equal(exitCode, cliExitCodes.usageError);
@@ -498,6 +514,7 @@ describe('runner', () => {
       });
       let commandFinished = false;
       let stderrWrites = 0;
+
       const exitCode = runCli(
         ['unknown-command'],
         createOutput({
@@ -546,6 +563,7 @@ describe('runner', () => {
 
     test('reports the full path of an unknown action', async () => {
       const { io, read } = createIo();
+
       const exitCode = await runCli(['operation', 'unknown-action'], io);
 
       assert.equal(exitCode, cliExitCodes.usageError);

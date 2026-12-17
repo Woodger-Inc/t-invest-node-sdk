@@ -87,10 +87,12 @@ export async function runCli(
     output: io,
     errorPolicy: terminalErrorPolicy
   });
+
   let parsedArgv: ReturnType<typeof parseCliInput>;
 
   try {
     parsedArgv = parseCliInput(argv);
+
     rejectUnsupportedShortcutOptions(
       parsedArgv.positionals,
       parsedArgv.options
@@ -135,6 +137,7 @@ export async function runCli(
     output: io,
     errorPolicy: terminalErrorPolicy
   });
+
   let prepared: Awaited<ReturnType<typeof app.prepare>>;
 
   try {

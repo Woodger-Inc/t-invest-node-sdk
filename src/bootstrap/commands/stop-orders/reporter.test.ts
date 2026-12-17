@@ -110,6 +110,7 @@ describe('stop-orders/reporter', () => {
 
     test('formats report as json', () => {
       const report = createStopOrdersReport(response());
+
       const output = formatStopOrdersReport(report, 'json');
 
       assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);

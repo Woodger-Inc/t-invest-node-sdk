@@ -118,6 +118,7 @@ describe('etfs/reporter', () => {
 
     test('formats report as json', () => {
       const report = createEtfsReport([etf()]);
+
       const output = formatEtfsReport(report, 'json');
 
       assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);

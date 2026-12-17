@@ -103,6 +103,7 @@ describe('margin-attributes/reporter', () => {
 
     test('formats report as json', () => {
       const report = createMarginAttributesReport(response());
+
       const output = formatMarginAttributesReport(report, 'json');
 
       assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);

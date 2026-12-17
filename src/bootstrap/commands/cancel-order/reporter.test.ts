@@ -30,6 +30,7 @@ describe('cancel-order/reporter', () => {
       const report = {
         time: '2026-06-19T10:00:00.000Z'
       };
+
       const output = formatCancelOrderReport(report, 'json');
 
       assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);

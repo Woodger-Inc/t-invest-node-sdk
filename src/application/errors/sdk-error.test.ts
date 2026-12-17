@@ -5,6 +5,7 @@ import { isSdkError, SdkError, SdkErrorCode } from './sdk-error';
 describe('SdkError', () => {
   test('exposes stable runtime diagnostics', () => {
     const cause = new Error('provider failure');
+
     const error = new SdkError(
       SdkErrorCode.ResourceExhausted,
       'request failed',

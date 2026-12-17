@@ -86,6 +86,7 @@ describe('find-instrument/reporter', () => {
 
     test('formats report as json', () => {
       const report = createFindInstrumentReport([instrument()]);
+
       const output = formatFindInstrumentReport(report, 'json');
 
       assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);

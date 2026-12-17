@@ -66,6 +66,7 @@ describe('close-prices/reporter', () => {
 
     test('formats report as json', () => {
       const report = createClosePricesReport([closePrice()]);
+
       const output = formatClosePricesReport(report, 'json');
 
       assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);

@@ -493,6 +493,7 @@ function parseOrderBookSubscription(value: unknown, path: string): OrderBookSubs
     orderBook['instrumentId'],
     `${path}.instrumentId`
   );
+
   const depth = parsePositiveInteger(orderBook['depth'], `${path}.depth`);
 
   if (depth > maxInt32) {

@@ -71,6 +71,7 @@ describe('formatOrderStateReport', () => {
 
   test('formats report as json', () => {
     const report = createSingleOrderStateReport(orderState());
+
     const output = formatOrderStateReport(report, 'json');
 
     assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);

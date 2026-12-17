@@ -54,6 +54,7 @@ describe('favorites/reporter', () => {
 
     test('formats report as json', () => {
       const report = createFavoritesReport([favoriteInstrument()]);
+
       const output = formatFavoritesReport(report, 'json');
 
       assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);

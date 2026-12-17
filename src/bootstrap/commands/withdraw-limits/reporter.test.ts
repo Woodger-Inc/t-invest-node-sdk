@@ -70,6 +70,7 @@ describe('withdraw-limits/reporter', () => {
 
     test('formats report as json', () => {
       const report = createWithdrawLimitsReport(response());
+
       const output = formatWithdrawLimitsReport(report, 'json');
 
       assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);

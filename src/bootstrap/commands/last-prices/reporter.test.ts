@@ -64,6 +64,7 @@ describe('last-prices/reporter', () => {
 
     test('formats report as json', () => {
       const report = createLastPricesReport([lastPrice()]);
+
       const output = formatLastPricesReport(report, 'json');
 
       assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);

@@ -123,6 +123,7 @@ describe('futures/reporter', () => {
 
     test('formats report as json', () => {
       const report = createFuturesReport([future()]);
+
       const output = formatFuturesReport(report, 'json');
 
       assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);

@@ -102,6 +102,7 @@ describe('dividends/reporter', () => {
 
     test('formats report as json', () => {
       const report = createDividendsReport([dividend()]);
+
       const output = formatDividendsReport(report, 'json');
 
       assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);

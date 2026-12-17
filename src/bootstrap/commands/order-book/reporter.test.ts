@@ -124,6 +124,7 @@ describe('order-book/reporter', () => {
 
     test('formats report as json', () => {
       const report = createOrderBookReport(response());
+
       const output = formatOrderBookReport(report, 'json');
 
       assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);

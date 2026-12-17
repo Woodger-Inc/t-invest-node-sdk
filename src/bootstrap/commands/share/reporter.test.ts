@@ -140,6 +140,7 @@ describe('share/reporter', () => {
 
     test('formats report as json', () => {
       const report = createShareReport(response());
+
       const output = formatShareReport(report, 'json');
 
       assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);

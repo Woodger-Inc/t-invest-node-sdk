@@ -51,6 +51,7 @@ describe('trading-status/reporter', () => {
 
     test('formats report as json', () => {
       const report = createTradingStatusReport(response());
+
       const output = formatTradingStatusReport(report, 'json');
 
       assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);

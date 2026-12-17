@@ -121,6 +121,7 @@ describe('createStreamRunCommand', () => {
       pingSettings: undefined
     });
     assert.equal(closeCalls, 1);
+
     const [line] = lines;
 
     if (line === undefined) {

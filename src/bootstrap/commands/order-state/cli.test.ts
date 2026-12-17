@@ -85,11 +85,13 @@ describe('createOrderStateCommand', () => {
       token: 'token',
       endpoint: 'localhost:50051'
     });
+
     const expectedRequest = {
       accountId: 'account-id',
       orderId: 'order-id',
       priceType: PriceType.PRICE_TYPE_UNSPECIFIED
     };
+
     assert.deepEqual(receivedRequest, expectedRequest);
     assert.equal(closeCalls, 1);
     assert.equal(JSON.parse(output).orderId, 'order-id');

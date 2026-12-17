@@ -35,6 +35,7 @@ describe('post-stop-order/reporter', () => {
       const report = {
         stopOrderId: 'stop-order-id'
       };
+
       const output = formatPostStopOrderReport(report, 'json');
 
       assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);

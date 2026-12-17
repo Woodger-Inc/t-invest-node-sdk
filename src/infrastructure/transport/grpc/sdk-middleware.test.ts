@@ -200,6 +200,7 @@ describe('createSdkMiddleware', () => {
         undefined,
         new UnaryLimitResolver({})
       );
+
       const result = await middleware(createUnaryCall(usersPath), {}).next();
 
       assert.deepEqual(result, {
@@ -214,6 +215,7 @@ describe('createSdkMiddleware', () => {
       createInMemoryUnaryLimiter(),
       new UnaryLimitResolver({})
     );
+
     const iterator = middleware(createUnaryCall(usersPath), {});
 
     await assert.rejects(
@@ -244,6 +246,7 @@ describe('createSdkMiddleware', () => {
 
     const controller = new AbortController();
     const middleware = createSdkMiddleware(limiter, resolver);
+
     const result = middleware(createUnaryCall(usersPath), {
       signal: controller.signal
     }).next();
@@ -299,6 +302,7 @@ describe('createSdkMiddleware', () => {
         maxReceiveMessageLength: 4_194_304
       }
     );
+
     const result = middleware(createUnaryCall(usersPath), {}).next();
 
     lifecycleController.abort(closeError);
@@ -344,6 +348,7 @@ describe('createSdkMiddleware', () => {
       createOpenLifecycle(),
       createErrorClassification(true)
     );
+
     const iterator = middleware(
       createRejectedResponseStreamCall(path, providerError),
       {}
@@ -413,6 +418,7 @@ describe('createSdkMiddleware', () => {
         undefined,
         new UnaryLimitResolver({})
       );
+
       const iterator = middleware(call, {
         onHeader() {
           throw callbackError;
@@ -468,6 +474,7 @@ describe('createSdkMiddleware', () => {
       undefined,
       new UnaryLimitResolver({})
     );
+
     const failing = middleware(failingCall, {
       onTrailer() {
         throw callbackError;
@@ -533,6 +540,7 @@ describe('createSdkMiddleware', () => {
       undefined,
       new UnaryLimitResolver({})
     );
+
     const iterator = middleware(call, {
       onHeader() {
         throw callbackFailure;
@@ -571,6 +579,7 @@ describe('createSdkMiddleware', () => {
       undefined,
       new UnaryLimitResolver({})
     );
+
     const iterator = middleware(call, {
       onTrailer() {
         throw callbackError;

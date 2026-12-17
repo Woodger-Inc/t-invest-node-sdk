@@ -161,6 +161,7 @@ describe('bonds/reporter', () => {
 
     test('formats report as json', () => {
       const report = createBondsReport([bond()]);
+
       const output = formatBondsReport(report, 'json');
 
       assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);

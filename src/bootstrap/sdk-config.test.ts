@@ -104,6 +104,7 @@ describe('resolveSdkInstanceOptions', () => {
         endpoint: 'localhost:50051',
         useSsl: undefined
       } as unknown as TInvestOptions;
+
       const options = resolveSdkInstanceOptions(unsafeOptions);
 
       assert.equal(options.useSsl, true);
@@ -198,6 +199,7 @@ describe('resolveUnaryLimitConfig', () => {
         }
       }
     });
+
     const config = resolveUnaryLimitConfig(overrides);
     const resolver = new UnaryLimitResolver(config.limits, config.buckets);
 
@@ -224,6 +226,7 @@ describe('resolveUnaryLimitConfig', () => {
           }
         }
       });
+
       const config = resolveUnaryLimitConfig(overrides);
       const resolver = new UnaryLimitResolver(config.limits, config.buckets);
 
@@ -350,12 +353,14 @@ describe('resolveUnaryLimitConfig', () => {
       '/tinkoff.public.invest.api.contract.v1.OperationsService/GetBrokerReport',
       '/tinkoff.public.invest.api.contract.v1.OperationsService/GetDividendsForeignIssuer'
     ];
+
     const instrumentQuotas = instrumentPaths.map((path) => (
       resolveRequiredQuota(resolver, path)
     ));
     const reportQuotas = reportPaths.map((path) => (
       resolveRequiredQuota(resolver, path)
     ));
+
     const instrumentBucket = instrumentQuotas[0]?.bucket;
     const reportBucket = reportQuotas[0]?.bucket;
 
@@ -388,8 +393,10 @@ describe('resolveUnaryLimitConfig', () => {
           }
         }
       });
+
       const config = resolveUnaryLimitConfig(overrides);
       const resolver = new UnaryLimitResolver(config.limits, config.buckets);
+
       const brokerReport = resolveRequiredQuota(resolver, brokerReportPath);
       const dividendsReport = resolveRequiredQuota(
         resolver,
@@ -410,8 +417,10 @@ describe('resolveUnaryLimitConfig', () => {
           }
         }
       });
+
       const config = resolveUnaryLimitConfig(overrides);
       const resolver = new UnaryLimitResolver(config.limits, config.buckets);
+
       const brokerReport = resolveRequiredQuota(
         resolver,
         '/tinkoff.public.invest.api.contract.v1.OperationsService/GetBrokerReport'
@@ -434,8 +443,10 @@ describe('resolveUnaryLimitConfig', () => {
         }
       }
     });
+
     const config = resolveUnaryLimitConfig(overrides);
     const resolver = new UnaryLimitResolver(config.limits, config.buckets);
+
     const brokerReport = resolveRequiredQuota(
       resolver,
       '/tinkoff.public.invest.api.contract.v1.OperationsService/GetBrokerReport'
@@ -460,6 +471,7 @@ describe('resolveUnaryLimitConfig', () => {
 
       const { limits, buckets } = resolveUnaryLimitConfig();
       const resolver = new UnaryLimitResolver(limits, buckets);
+
       const quota = resolveRequiredQuota(resolver, path);
       const groupedQuota = resolveRequiredQuota(
         resolver,
@@ -489,6 +501,7 @@ describe('resolveUnaryLimitConfig', () => {
 
       const { limits, buckets } = resolveUnaryLimitConfig();
       const resolver = new UnaryLimitResolver(limits, buckets);
+
       const quota = resolveRequiredQuota(resolver, path);
       const fallbackQuota = resolveRequiredQuota(
         resolver,

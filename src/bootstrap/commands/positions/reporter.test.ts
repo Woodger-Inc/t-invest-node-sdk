@@ -125,6 +125,7 @@ describe('positions/reporter', () => {
 
     test('formats report as json', () => {
       const report = createPositionsReport(positions());
+
       const output = formatPositionsReport(report, 'json');
 
       assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);

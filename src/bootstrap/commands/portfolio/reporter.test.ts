@@ -139,6 +139,7 @@ describe('portfolio/reporter', () => {
 
     test('formats report as json', () => {
       const report = createPortfolioReport(portfolio());
+
       const output = formatPortfolioReport(report, 'json');
 
       assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);

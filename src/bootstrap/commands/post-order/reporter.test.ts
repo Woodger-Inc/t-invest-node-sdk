@@ -113,6 +113,7 @@ describe('post-order/reporter', () => {
 
     test('formats report as json', () => {
       const report = createOrderMutationReport(postOrderResponse());
+
       const output = formatOrderMutationReport(report, 'json');
 
       assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);

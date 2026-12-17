@@ -159,6 +159,7 @@ export function renderDomainHelp(domainName: CliDomainName): string {
       action: commandActionName(name),
       command
     }));
+
   const commandNameWidth = Math.max(
     ...commands.map(({ action }) => action.length)
   );

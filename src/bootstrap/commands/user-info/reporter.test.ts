@@ -43,6 +43,7 @@ describe('user-info/reporter', () => {
 
     test('formats report as json', () => {
       const report = createUserInfoReport(response());
+
       const output = formatUserInfoReport(report, 'json');
 
       assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);

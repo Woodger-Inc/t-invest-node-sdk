@@ -63,12 +63,14 @@ export function resolveSdkOptionsFromCommandOptions(
     'T_INVEST_TOKEN',
     'token'
   );
+
   const endpoint = requiredCliOrEnvValue(
     options.endpoint,
     env,
     'T_INVEST_ENDPOINT',
     'endpoint'
   );
+
   const appName = options['app-name'];
   const insecure = options.insecure;
 

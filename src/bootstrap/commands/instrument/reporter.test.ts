@@ -116,6 +116,7 @@ describe('instrument/reporter', () => {
 
     test('formats report as json', () => {
       const report = createInstrumentReport(response());
+
       const output = formatInstrumentReport(report, 'json');
 
       assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);

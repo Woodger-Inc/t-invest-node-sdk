@@ -135,6 +135,7 @@ describe('stream-run/request.mapper', () => {
         lastPrices: [{ instrumentId: 'last-price-id' }]
       }
     }));
+
     const request = createMarketDataServerSideStreamRequest(config);
 
     assert.deepEqual(request.subscribeCandlesRequest, {

@@ -176,6 +176,7 @@ describe('runStreamRunSession', () => {
           now: () => new Date(),
           elapsedNow: () => performance.now()
         });
+
         const rendered = await withDeadline(
           collectOutput(output),
           5_000
@@ -227,6 +228,7 @@ describe('runStreamRunSession', () => {
           now: () => new Date(),
           elapsedNow: () => performance.now()
         });
+
         const rendered = await withDeadline(
           collectOutput(output),
           5_000
@@ -250,6 +252,7 @@ describe('runStreamRunSession', () => {
     };
     let receivedSignal: AbortSignal | undefined;
     let closeCalls = 0;
+
     const output = runStreamRunSession(
       config,
       { ...defaultRuntime, durationMs: 10 },
@@ -292,6 +295,7 @@ describe('runStreamRunSession', () => {
       };
       let receivedSignal: AbortSignal | undefined;
       let closeCalls = 0;
+
       const output = runStreamRunSession(
         config,
         { ...defaultRuntime, idleTimeoutMs: 10 },
@@ -323,6 +327,7 @@ describe('runStreamRunSession', () => {
           elapsedNow: () => performance.now()
         }
       );
+
       const rendered = await withDeadline(collectOutput(output));
 
       assert.deepEqual(JSON.parse(rendered.trim()), {
@@ -367,6 +372,7 @@ describe('runStreamRunSession', () => {
         accounts: ['account-id'],
         runtime: defaultRuntime
       };
+
       const output = runStreamRunSession(
         config,
         { ...defaultRuntime, durationMs: 2_147_483_657 },
@@ -394,14 +400,17 @@ describe('runStreamRunSession', () => {
       const completion = collectOutput(output);
 
       await new Promise<void>((resolve) => setImmediate(resolve));
+
       assert.deepEqual(delays, [2_147_483_647]);
 
       elapsed = 2_147_483_647;
       runNextTimer(callbacks);
+
       assert.deepEqual(delays, [2_147_483_647, 10]);
 
       elapsed = 2_147_483_657;
       runNextTimer(callbacks);
+
       assert.equal(await completion, '');
       assert.equal(closeCalls, 1);
     }
@@ -457,6 +466,7 @@ describe('runStreamRunSession', () => {
       runtime: defaultRuntime
     };
     let closeCalls = 0;
+
     const output = runStreamRunSession(
       config,
       { ...defaultRuntime, durationMs: 100 },

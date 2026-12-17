@@ -47,6 +47,7 @@ describe('mcpServeCommand', () => {
         return accounts;
       }
     });
+
     provider.add({
       ...MarketDataServiceDefinition,
       methods: { getLastPrices: MarketDataServiceDefinition.methods.getLastPrices }
@@ -57,6 +58,7 @@ describe('mcpServeCommand', () => {
         return prices;
       }
     });
+
     provider.add({
       ...OperationsServiceDefinition,
       methods: { getPortfolio: OperationsServiceDefinition.methods.getPortfolio }
@@ -73,6 +75,7 @@ describe('mcpServeCommand', () => {
     try {
       await checkMcpSession(port, '2025-11-25');
       await checkMcpSession(port, '2026-07-28');
+
       assert.deepEqual(priceRequests, [[instrumentId], [instrumentId]]);
     }
     finally {
@@ -119,9 +122,11 @@ async function checkMcpSession(port: number, version: '2025-11-25' | '2026-07-28
     write({ id: requestId, method, params: { ...params, ...envelope } });
 
     const next = await replies.next();
+
     assert.equal(next.done, false, stderr);
 
     const response = deserializeMessage(next.value);
+
     assert.ok(isJSONRPCResultResponse(response), next.value);
     assert.equal(response.id, requestId);
 
@@ -138,6 +143,7 @@ async function checkMcpSession(port: number, version: '2025-11-25' | '2026-07-28
         capabilities: {},
         clientInfo
       });
+
       write({ method: 'notifications/initialized' });
     }
 
@@ -159,14 +165,17 @@ async function checkMcpSession(port: number, version: '2025-11-25' | '2026-07-28
       name: 'get_last_prices',
       arguments: { instrumentIds: [] }
     });
+
     assert.equal(invalid['isError'], true);
 
     child.stdin.end();
 
     const exit = await exited;
+
     assert.deepEqual(exit, [0, null], stderr);
 
     const last = await replies.next();
+
     assert.equal(last.done, true);
     assert.equal(stderr, '');
   }

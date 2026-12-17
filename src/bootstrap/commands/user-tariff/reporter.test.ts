@@ -73,6 +73,7 @@ describe('user-tariff/reporter', () => {
 
     test('omits absent per-second limits from json', () => {
       const report = createUserTariffReport(response());
+
       const output = formatUserTariffReport(report, 'json');
 
       assert.deepEqual(JSON.parse(output), {
@@ -97,6 +98,7 @@ describe('user-tariff/reporter', () => {
             methods: ['OrdersService/PostOrder']
           }]
         }));
+
         const output = formatUserTariffReport(report, 'json');
 
         assert.deepEqual(JSON.parse(output).unaryLimits, [{
@@ -114,6 +116,7 @@ describe('user-tariff/reporter', () => {
             methods: ['OrdersService/PostOrder']
           }]
         }));
+
         const output = formatUserTariffReport(report, 'table');
 
         assert.match(

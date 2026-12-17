@@ -36,6 +36,7 @@ describe('candles/reporter', () => {
   describe('formatCandlesReport', () => {
     test('formats report as json', () => {
       const report = createCandlesReport([candle()]);
+
       const output = formatCandlesReport(report, 'json');
 
       assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);

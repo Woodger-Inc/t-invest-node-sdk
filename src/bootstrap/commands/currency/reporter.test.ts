@@ -128,6 +128,7 @@ describe('currency/reporter', () => {
 
     test('formats report as json', () => {
       const report = createCurrencyReport(response());
+
       const output = formatCurrencyReport(report, 'json');
 
       assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);

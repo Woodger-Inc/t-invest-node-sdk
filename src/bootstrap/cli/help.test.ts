@@ -295,6 +295,7 @@ describe('renderDomainHelp', () => {
 
   test('renders friendly stop-order and operation domain commands', () => {
     const stopOrderHelp = renderDomainHelp('stop-order');
+
     const operationHelp = renderDomainHelp('operation');
 
     assert.match(stopOrderHelp, /list\s+Print active stop orders/);

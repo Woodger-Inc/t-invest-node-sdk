@@ -80,6 +80,7 @@ describe('assets/reporter', () => {
 
     test('formats report as json', () => {
       const report = createAssetsReport([asset()]);
+
       const output = formatAssetsReport(report, 'json');
 
       assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);

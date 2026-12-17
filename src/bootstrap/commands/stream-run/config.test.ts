@@ -503,6 +503,7 @@ describe('parseStreamRunConfig', () => {
       const config = parseStreamRunConfig(
         configJson(createConfig(maxInt32))
       );
+
       if (config.stream === 'marketdata.marketDataStream') {
         const request = config.requests[0];
 

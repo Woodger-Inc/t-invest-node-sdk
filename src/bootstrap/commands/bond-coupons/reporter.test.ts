@@ -82,6 +82,7 @@ describe('bond-coupons/reporter', () => {
 
     test('formats report as json', () => {
       const report = createBondCouponsReport([coupon()]);
+
       const output = formatBondCouponsReport(report, 'json');
 
       assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);

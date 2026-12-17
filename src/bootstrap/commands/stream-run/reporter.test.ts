@@ -56,6 +56,7 @@ describe('formatStreamRunResponse', () => {
       streamId: 'stream-id',
       accounts: ['account-id']
     };
+
     const output = formatStreamRunResponse({ subscription }, {
       ...baseOptions,
       stream: 'orders.tradesStream'

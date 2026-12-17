@@ -132,6 +132,7 @@ describe('shares/reporter', () => {
 
     test('formats report as json', () => {
       const report = createSharesReport([share()]);
+
       const output = formatSharesReport(report, 'json');
 
       assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);
