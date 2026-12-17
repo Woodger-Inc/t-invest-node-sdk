@@ -259,12 +259,20 @@ async function* formatStreamRunResponses(
       await settleCancelledRead(pendingRead);
     }
 
-    try {
-      await iterator.return?.();
-    }
-    finally {
-      cancelStream();
-    }
+    await closeStreamIterator(iterator, cancelStream);
+  }
+}
+
+// Даём итератору завершить чтение до отмены RPC, в том числе при достижении maxEvents.
+async function closeStreamIterator(
+  iterator: AsyncIterator<StreamRunResponse>,
+  cancelStream: () => void
+): Promise<void> {
+  try {
+    await iterator.return?.();
+  }
+  finally {
+    cancelStream();
   }
 }
 

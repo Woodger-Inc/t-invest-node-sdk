@@ -411,6 +411,44 @@ describe('runStreamRunSession', () => {
     }
   });
 
+  test('отменяет поток и закрывает SDK при ошибке завершения итератора', async () => {
+    const failure = new Error('iterator failed to close');
+    const events: string[] = [];
+    const iterator: AsyncIterator<TradesStreamResponse> = {
+      async next() {
+        return { done: true, value: undefined };
+      },
+      async return() {
+        events.push('return');
+        throw failure;
+      }
+    };
+    const sdk = createTestSdk({
+      tradesStream(_request, options) {
+        options?.signal?.addEventListener('abort', () => events.push('abort'));
+
+        return { [Symbol.asyncIterator]: () => iterator };
+      },
+      close() {
+        events.push('close');
+      }
+    });
+    const config: StreamRunConfig = {
+      stream: 'orders.tradesStream',
+      accounts: ['account-id'],
+      runtime: defaultRuntime
+    };
+
+    const output = runStreamRunSession(config, defaultRuntime, sdkOptions, {
+      createSdk: () => sdk,
+      now: () => new Date(),
+      elapsedNow: () => performance.now()
+    });
+
+    await assert.rejects(collectOutput(output), (error: unknown) => error === failure);
+    assert.deepEqual(events, ['return', 'abort', 'close']);
+  });
+
   test('не маскирует provider error, полученную до timeout', async () => {
     const providerError = new Error('provider failed');
     const config: StreamRunConfig = {
