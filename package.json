@@ -1,6 +1,6 @@
 {
   "name": "@woodger/t-invest-node-sdk",
-  "version": "0.6.2",
+  "version": "0.6.3",
   "description": "Node.js SDK for T-Invest API",
   "homepage": "https://woodger.org/t-invest-node-sdk",
   "keywords": [
@@ -36,6 +36,12 @@
   "engines": {
     "node": ">=20.19.0"
   },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": ">=24.8.0"
+    }
+  },
   "scripts": {
     "build": "tsc",
     "prepack": "tsc",
@@ -48,8 +54,7 @@
     "@modelcontextprotocol/server": "^2.5.0",
     "icore": "^4.1.2",
     "nice-grpc": "^2.2.0",
-    "nice-grpc-common": "^2.0.4",
-    "pwd-fs": "^3.5.10"
+    "nice-grpc-common": "^2.0.4"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
@@ -57,6 +62,7 @@
     "oxlint": "1.98.0",
     "oxlint-tsgolint": "^7.0.2009",
     "protoc": "37.0.0",
+    "pwd-fs": "^4.0.0",
     "ts-proto": "^2.25.0",
     "typescript": "^7.0.2"
   },

@@ -1652,6 +1652,7 @@ export const commandHelp = {
       't-invest-node-sdk dev compile-proto'
     ],
     notes: [
+      'Run from the SDK repository with Node.js 24.8.0 or later and development dependencies installed via npm ci.',
       'The command uses proto files already present in the repository; it does not download upstream proto sources.',
       'Runs the pinned protoc compiler and ts-proto plugin from local npm dependencies.',
       'Run npm run build before this command when bootstrap TypeScript sources changed.',

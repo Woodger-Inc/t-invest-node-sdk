@@ -127,7 +127,7 @@ CLI не создаёт ключи идемпотентности. `order place`
 | --- | --- |
 | [`stream run`](./cli-stream-reference.md) | Выбор потока через [JSON-конфигурацию](./cli-stream-configuration.md). |
 | [`mcp serve`](#подключить-mcp-клиент) | Сервер MCP. |
-| `dev compile-proto` | Генерация TypeScript из proto. Сохранён псевдоним `compile-proto`. |
+| `dev compile-proto` | Генерация TypeScript из proto в репозитории SDK. Нужны Node.js 24.8.0 или новее и зависимости разработки. Псевдоним `compile-proto`. |
 | `help`, `version` | Справка и версия модуля. |
 
 [Архитектура CLI](./architecture.md#собрать-точки-входа-в-bootstrap) · [Техническая документация](./index.md)

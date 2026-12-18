@@ -14,23 +14,20 @@
 
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { pfs } from 'pwd-fs';
+import { createFs } from 'pwd-fs';
 
 type ProtoGenerationPaths = {
   contractsDir: string;
   generatedDir: string;
 };
 
-const compilerLauncherPath = path.join(
-  pfs.pwd,
-  'node_modules',
-  'protoc',
-  'protoc.cjs'
-);
+const project = createFs().sync;
+const modules = project.at('node_modules');
+const compilerLauncherPath = modules.resolve('protoc/protoc.cjs');
 const pluginExecutable = process.platform === 'win32'
   ? 'protoc-gen-ts_proto.cmd'
   : 'protoc-gen-ts_proto';
-const pluginPath = path.join(pfs.pwd, 'node_modules', '.bin', pluginExecutable);
+const pluginPath = modules.at('.bin').resolve(pluginExecutable);
 
 /** Перезаписывает TypeScript-контракты локальным protoc. Пустой набор .proto считается ошибкой. */
 export function compileProtoContracts(): void {
@@ -48,33 +45,20 @@ export function compileProtoContracts(): void {
 }
 
 /** Читает contracts/upstream.json и разрешает оба пути относительно корня проекта. */
-export function loadProtoGenerationPaths(projectRoot: string = pfs.pwd): ProtoGenerationPaths {
-  const manifestPath = path.join(projectRoot, 'contracts', 'upstream.json');
-  let manifestSource: string;
-
-  try {
-    manifestSource = pfs.read(manifestPath, {
-      sync: true,
-      encoding: 'utf8'
-    });
-  }
-  catch (error) {
-    throw new Error(
-      `Unable to read proto upstream manifest at ${manifestPath}`,
-      { cause: error }
-    );
-  }
-
+export function loadProtoGenerationPaths(projectRoot: string = project.pwd): ProtoGenerationPaths {
+  const root = project.at(projectRoot);
+  const manifestPath = root.resolve('contracts/upstream.json');
   let manifest: unknown;
 
   try {
-    manifest = JSON.parse(manifestSource);
+    manifest = root.readJson(manifestPath);
   }
   catch (error) {
-    throw new Error(
-      `Invalid JSON in proto upstream manifest at ${manifestPath}`,
-      { cause: error }
-    );
+    const message = error instanceof SyntaxError
+      ? 'Invalid JSON in proto upstream manifest'
+      : 'Unable to read proto upstream manifest';
+
+    throw new Error(`${message} at ${manifestPath}`, { cause: error });
   }
 
   if (!isRecord(manifest) || !isRecord(manifest['local'])) {
@@ -84,54 +68,67 @@ export function loadProtoGenerationPaths(projectRoot: string = pfs.pwd): ProtoGe
   }
 
   return {
-    contractsDir: path.resolve(
-      projectRoot,
+    contractsDir: root.resolve(
       requireManifestPath(manifest['local'], 'rawContractsPath', manifestPath)
     ),
-    generatedDir: path.resolve(
-      projectRoot,
+    generatedDir: root.resolve(
       requireManifestPath(manifest['local'], 'generatedPath', manifestPath)
     )
   };
 }
 
-/**
- * Обходит вложенные каталоги в стабильном порядке, чтобы вход protoc не зависел от файловой
- * системы.
- */
-function collectProtoFiles(dir: string): string[] {
-  return pfs.readdir(dir, { sync: true })
-    .sort()
-    .flatMap((entryName) => {
-      const entryPath = path.join(dir, entryName);
+/** Корень может быть ссылкой. Внутри дерева сохраняем ссылки и не заходим по ним в каталоги. */
+export function collectProtoFiles(dir: string): string[] {
+  const contracts = project.at(dir);
+  const source = project.at(contracts.realpath('.'));
+  const files: string[] = [];
 
-      if (pfs.stat(entryPath, { sync: true }).isDirectory()) {
-        return collectProtoFiles(entryPath);
-      }
+  for (const entry of source.walk('.', { symlinks: 'preserve' })) {
+    if (!entry.isDirectory() && entry.name.endsWith('.proto')) {
+      files.push(entry.path);
+    }
+  }
 
-      return entryName.endsWith('.proto') ? [entryPath] : [];
-    });
+  return files.sort(compareProtoPaths).map(file => contracts.resolve(file));
+}
+
+/** Сравниваем имена по уровням, чтобы a/x.proto шёл перед a.proto на любой платформе. */
+function compareProtoPaths(left: string, right: string): number {
+  const leftParts = left.split(path.sep);
+  const rightParts = right.split(path.sep);
+
+  for (const [index, part] of leftParts.entries()) {
+    const other = rightParts[index];
+
+    if (part !== other) {
+      return other === undefined || part > other ? 1 : -1;
+    }
+  }
+
+  return leftParts.length - rightParts.length;
+}
+
+/** Сохраняет сообщение CLI для недоступного пути и исходную ошибку файловой системы. */
+function assertPathAvailable(file: string, description: string): void {
+  try {
+    project.access(file);
+  }
+  catch (error) {
+    throw new Error(`Missing ${description} at ${file}`, { cause: error });
+  }
 }
 
 /** Проверяет наличие контрактов и плагина, затем пробным запуском проверяет локальный protoc. */
 function assertProtoCompilerReady(contractsDir: string): void {
-  if (!pfs.test(contractsDir, { sync: true })) {
-    throw new Error(`Missing contracts directory at ${contractsDir}`);
-  }
-
-  if (!pfs.test(compilerLauncherPath, { sync: true })) {
-    throw new Error(`Missing local protoc compiler at ${compilerLauncherPath}`);
-  }
-
-  if (!pfs.test(pluginPath, { sync: true })) {
-    throw new Error(`Missing ts-proto plugin at ${pluginPath}`);
-  }
+  assertPathAvailable(contractsDir, 'contracts directory');
+  assertPathAvailable(compilerLauncherPath, 'local protoc compiler');
+  assertPathAvailable(pluginPath, 'ts-proto plugin');
 
   // npm-пакет предоставляет Node.js launcher над локальным native binary;
   // process.execPath позволяет не искать compiler через shell или системный
   // PATH.
   execFileSync(process.execPath, [compilerLauncherPath, '--version'], {
-    cwd: pfs.pwd,
+    cwd: project.pwd,
     stdio: ['ignore', 'ignore', 'inherit']
   });
 }
@@ -150,7 +147,7 @@ function runProtoCompiler(protoFiles: readonly string[], paths: ProtoGenerationP
     '--ts_proto_opt=useJsonTimestamp=raw',
     ...protoFiles
   ], {
-    cwd: pfs.pwd,
+    cwd: project.pwd,
     stdio: 'inherit'
   });
 }
