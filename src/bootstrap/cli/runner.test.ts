@@ -1,4 +1,5 @@
 import { strict as assert } from 'node:assert';
+import { createRequire } from 'node:module';
 import { describe, test } from 'node:test';
 import { createOutput } from 'icore';
 import packageJson from '../../../package.json';
@@ -34,6 +35,16 @@ function createIo() {
 }
 
 describe('runCli', () => {
+  test('shows generator help without loading its development dependency', async () => {
+    const { io, read } = createIo();
+    const modules = createRequire(__filename);
+    const exitCode = await runCli(['dev', 'compile-proto', '--help'], io);
+
+    assert.equal(exitCode, cliExitCodes.success);
+    assert.equal(read().stdout, renderCommandHelp('dev compile-proto'));
+    assert.equal(modules.cache[modules.resolve('pwd-fs')], undefined);
+  });
+
   test('prints help when no command is provided', async () => {
     const { io, read } = createIo();
 
