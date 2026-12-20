@@ -584,7 +584,7 @@ async function withControlledTimers(
   }>();
   let nextTimer = 1;
 
-  global.performance = { now: () => now } as Performance;
+  global.performance = { now: () => now } as typeof originalPerformance;
   global.setTimeout =
     ((callback: (...args: unknown[]) => void, delay?: number) => {
       const timer = nextTimer;

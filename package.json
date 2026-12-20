@@ -34,7 +34,7 @@
     "access": "public"
   },
   "engines": {
-    "node": ">=20.19.0"
+    "node": ">=24.8.0"
   },
   "devEngines": {
     "runtime": {
@@ -54,15 +54,15 @@
     "@modelcontextprotocol/server": "^2.5.0",
     "icore": "^4.1.2",
     "nice-grpc": "^2.2.0",
-    "nice-grpc-common": "^2.0.4"
+    "nice-grpc-common": "^2.0.4",
+    "pwd-fs": "^4.2.0"
   },
   "devDependencies": {
-    "@types/node": "^26.6.12",
+    "@types/node": "^24.19.5",
     "fwa": "^2.2.1",
     "oxlint": "1.98.0",
     "oxlint-tsgolint": "^7.0.2009",
     "protoc": "37.0.0",
-    "pwd-fs": "^4.2.0",
     "ts-proto": "^2.25.0",
     "typescript": "^7.0.2"
   },

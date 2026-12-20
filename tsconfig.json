@@ -1,11 +1,11 @@
 {
   "compilerOptions": {
-    "target": "ES2023",
+    "target": "ES2024",
     "lib": [
-      "ES2023"
+      "ES2024"
     ],
-    "module": "Node20",
-    "moduleResolution": "node16",
+    "module": "NodeNext",
+    "moduleResolution": "nodenext",
 
     "rootDir": "./src",
     "outDir": "./dist",

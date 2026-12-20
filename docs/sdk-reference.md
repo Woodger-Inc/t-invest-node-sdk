@@ -2,7 +2,7 @@
 
 > Type: Reference. [Публичные экспорты](https://github.com/Woodger-Inc/t-invest-node-sdk/blob/main/src/index.ts) и [сигнатуры методов](https://github.com/Woodger-Inc/t-invest-node-sdk/blob/main/src/application/dto/t-invest-services.ts) пакета `@woodger/t-invest-node-sdk`.
 
-Импортируйте классы, функции и типы из `@woodger/t-invest-node-sdk`. Для работы нужен Node.js 20.19.0 или новее. В справочнике `sdk` обозначает экземпляр [`TInvestNodeSDK`](./api/client.md).
+Импортируйте классы, функции и типы из `@woodger/t-invest-node-sdk`. Для работы нужен Node.js 24.8.0 или новее. В справочнике `sdk` обозначает экземпляр [`TInvestNodeSDK`](./api/client.md).
 
 [Установка и первый запрос](../readme.md#установить-модуль) · [Примеры на сайте проекта](https://woodger.org/ru/t-invest-node-sdk/examples) · [CLI и MCP](./cli-reference.md)
 

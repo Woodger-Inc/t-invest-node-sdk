@@ -15,27 +15,10 @@ export const compileProtoCommand = defineUtilityCommand({
   path: ['dev', 'compile-proto'],
   options: {},
   async handle() {
-    const { compileProtoContracts } = await loadProtoCompiler();
+    const { compileProtoContracts } = await import('../../proto/compile-proto.js');
 
     compileProtoContracts();
 
     return undefined;
   }
 });
-
-/** Зависимости генератора установлены только в рабочей копии SDK. */
-async function loadProtoCompiler() {
-  try {
-    return await import('../../proto/compile-proto.js');
-  }
-  catch (error) {
-    if (error instanceof Error && 'code' in error && error.code === 'MODULE_NOT_FOUND') {
-      throw new Error(
-        'Run dev compile-proto in the SDK repository after npm ci with Node.js 24.8.0 or later.',
-        { cause: error }
-      );
-    }
-
-    throw error;
-  }
-}
