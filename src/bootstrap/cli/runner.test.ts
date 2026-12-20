@@ -35,7 +35,7 @@ function createIo() {
 }
 
 describe('runCli', () => {
-  test('shows generator help without loading its development dependency', async () => {
+  test('shows generator help without loading the file module', async () => {
     const { io, read } = createIo();
     const modules = createRequire(__filename);
     const exitCode = await runCli(['dev', 'compile-proto', '--help'], io);
@@ -43,6 +43,29 @@ describe('runCli', () => {
     assert.equal(exitCode, cliExitCodes.success);
     assert.equal(read().stdout, renderCommandHelp('dev compile-proto'));
     assert.equal(modules.cache[modules.resolve('pwd-fs')], undefined);
+  });
+
+  test('shows record and replay help without opening a connection or loading file operations', async () => {
+    const modules = createRequire(__filename);
+
+    for (const action of ['record', 'replay']) {
+      const { io, read } = createIo();
+
+      assert.equal(await runCli(['stream', action, '--help'], io), cliExitCodes.success);
+      assert.match(read().stdout, /--file=PATH/);
+    }
+
+    assert.equal(modules.cache[modules.resolve('pwd-fs')], undefined);
+  });
+
+  test('rejects recording over its own configuration before opening an SDK', async () => {
+    const { io, read } = createIo();
+    const code = await runCli([
+      'stream', 'record', '--config=stream.json', '--file=./stream.json', '--overwrite'
+    ], io);
+
+    assert.equal(code, cliExitCodes.usageError);
+    assert.match(read().stderr, /different files/);
   });
 
   test('prints help when no command is provided', async () => {

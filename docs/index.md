@@ -15,7 +15,7 @@
 ## CLI и MCP
 
 - [Аргументы, команды и псевдонимы](./cli-reference.md) · [MCP через stdio](./cli-reference.md#подключить-mcp-клиент).
-- [Потоковый CLI](./cli-stream-reference.md) — события, вывод и завершение процесса.
+- [Потоковый CLI](./cli-stream-reference.md) — события, [запись и воспроизведение](./cli-stream-reference.md#запись-и-воспроизведение), завершение процесса.
 - [Формат JSON для потоков](./cli-stream-configuration.md) — подписки, запросы и параметры `runtime`.
 
 ## Разработка модуля

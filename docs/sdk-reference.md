@@ -12,6 +12,7 @@
 | --- | --- |
 | [`TInvestNodeSDK`](./api/client.md) | Конструктор, `TInvestOptions`, `TInvestTlsOptions`, клиенты сервисов и [`close()`](./api/client.md#close). |
 | [`TInvestCallOptions`](./api/call-options.md) | `AbortSignal`, `TInvestMetadata`, `TInvestMetadataValue`, `onHeader` и `onTrailer`. |
+| [`recordStream()` и `replayStream()`](./api/stream-recording.md) | Запись и чтение JSONL, `RecordStreamOptions` и `ReplayStreamOptions`. |
 | [`SdkError`](./api/errors.md) | `isSdkError()`, `SdkErrorCode`, `SdkErrorSource` и `SdkErrorOptions`. |
 | [`defaultConfig`](./api/unary-limits.md) | `TInvestNodeSDKConfig`, `defineUnaryLimits()`, `createInMemoryUnaryLimiter()` и `TInvestUnaryLimiter`. |
 | [Типы сообщений](./api/messages.md) | `DeepPartial<T>`, `MessageFns<T>`, даты, суммы, перечисления и преобразование в JSON. |

@@ -1,4 +1,6 @@
 export { TInvestNodeSDK } from './bootstrap/t-invest-node-sdk';
+export { recordStream, replayStream } from './infrastructure/stream-recording';
+export type { RecordStreamOptions, ReplayStreamOptions } from './infrastructure/stream-recording';
 export type { TInvestOptions, TInvestTlsOptions } from './application/dto/t-invest-options';
 export { createInMemoryUnaryLimiter } from './application/services/unary-limiter';
 export type {

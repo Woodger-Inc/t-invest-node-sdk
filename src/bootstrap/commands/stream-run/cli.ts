@@ -1,6 +1,6 @@
 /**
- * Модуль CLI-команды `stream run` запускает потоковую сессию с настройками
- * из файла и командной строки.
+ * Команды `stream run` и `stream record` используют одну потоковую сессию.
+ * Первая передаёт строки в stdout через icore, вторая записывает их в файл.
  *
  * Здесь допустимы:
  * - чтение конфигурации потока и применение параметров CLI;
@@ -11,7 +11,9 @@
  */
 
 import { readFile } from 'node:fs/promises';
-import type { InferOptions, InferProvidedOptions } from 'icore';
+import { resolve } from 'node:path';
+import { CliUsageError, type InferOptions, type InferProvidedOptions } from 'icore';
+import { writeStreamLines } from '../../../infrastructure/stream-recording';
 import { defineSdkCommand } from '../../cli/contract';
 import { positiveSafeIntegerOption, withSdkOptions } from '../../args/command-options';
 import { parseStreamRunConfig, type StreamRunRuntime } from './config';
@@ -64,29 +66,80 @@ const streamRunOptionsSchema = withSdkOptions({
   }
 } as const);
 
-/** Проверяет файл до открытия SDK и возвращает поток строк для записи через icore. */
-export function createStreamRunCommand(dependencies: StreamRunDependencies = {}) {
+/** Проверяет конфигурацию и параметры обеих команд до открытия SDK. */
+async function prepareStream(
+  options: StreamRunOptions,
+  provided: StreamRunProvidedOptions,
+  dependencies: StreamRunDependencies = {}
+) {
   const readConfig = dependencies.readConfig ?? defaultStreamRunConfigReader;
   const now = dependencies.now ?? (() => new Date());
   const elapsedNow = dependencies.elapsedNow ?? (() => performance.now());
+  const config = parseStreamRunConfig(await readConfig(options.config));
+  const runtime = resolveStreamRunRuntime(config.runtime, options, provided);
 
+  return { config, runtime, clocks: { now, elapsedNow } };
+}
+
+/** Возвращает события для вывода через icore. */
+export function createStreamRunCommand(dependencies: StreamRunDependencies = {}) {
   return defineSdkCommand(
     {
       path: ['stream', 'run'],
       options: streamRunOptionsSchema,
-      async prepare({ options, provided }) {
-        const config = parseStreamRunConfig(await readConfig(options.config));
-        const runtime = resolveStreamRunRuntime(config.runtime, options, provided);
-
-        return { config, runtime };
+      prepare({ options, provided }) {
+        return prepareStream(options, provided, dependencies);
       }
     },
-    (sdk: StreamRunSdk, { config, runtime }) =>
-      runStreamRunSession(config, runtime, sdk, { now, elapsedNow })
+    (sdk: StreamRunSdk, { config, runtime, clocks }) =>
+      runStreamRunSession(config, runtime, sdk, clocks)
   );
 }
 
 export const streamRunCommand = createStreamRunCommand();
+
+export const streamRecordCommand = defineSdkCommand(
+  {
+    path: ['stream', 'record'],
+    options: {
+      ...streamRunOptionsSchema,
+      file: { type: 'string', required: true },
+      overwrite: { type: 'boolean' }
+    } as const,
+    async prepare({ options, provided }) {
+      if (
+        resolve(options.file) === resolve(options.config)
+        || (options.overwrite && await isConfigAlias(options.file, options.config))
+      ) {
+        throw new CliUsageError("'--file' and '--config' must refer to different files");
+      }
+
+      return prepareStream(options, provided);
+    }
+  },
+  async (sdk: StreamRunSdk, { config, runtime, clocks }, options) => {
+    const lines = runStreamRunSession(config, runtime, sdk, clocks);
+
+    await writeStreamLines(options.file, lines, { overwrite: options.overwrite === true });
+
+    return undefined;
+  }
+);
+
+/** Разные пути могут вести к одному файлу через ссылку или каталог с другим написанием. */
+async function isConfigAlias(file: string, config: string): Promise<boolean> {
+  const { createFs } = await import('pwd-fs');
+  const files = createFs();
+  const target = await files.statIfExists(file);
+
+  if (!target) {
+    return false;
+  }
+
+  const source = await files.stat(config);
+
+  return target.dev === source.dev && target.ino === source.ino;
+}
 
 /** Заменяет настройки файла только явно переданными параметрами запуска. */
 function resolveStreamRunRuntime(
