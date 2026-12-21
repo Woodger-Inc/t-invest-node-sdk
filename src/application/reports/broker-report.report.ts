@@ -90,7 +90,7 @@ export interface BrokerReportEmptyReport {
 /**
  * Отчет команды `operations get-broker-report` на application/output boundary.
  */
-export type BrokerReportReport =
+export type BrokerReportResult =
   | BrokerReportTaskReport
   | BrokerReportPageReport
   | BrokerReportEmptyReport;

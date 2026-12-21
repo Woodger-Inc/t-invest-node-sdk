@@ -3,7 +3,7 @@ import { describe, test } from 'node:test';
 import { testJsonReport } from '../reporter.test.contract';
 import type { MoneyValue, Quotation } from '../../../generated/common';
 import type { BrokerReport, BrokerReportResponse } from '../../../generated/operations';
-import { createBrokerReportReport, formatBrokerReportReport } from './reporter';
+import { createBrokerReportResult, formatBrokerReportResult } from './reporter';
 
 function money(currency: string, units: number, nano: number): MoneyValue {
   return { currency, units, nano };
@@ -55,9 +55,9 @@ function response(overrides: Partial<BrokerReportResponse> = {}): BrokerReportRe
 }
 
 describe('broker-report/reporter', () => {
-  describe('createBrokerReportReport', () => {
+  describe('createBrokerReportResult', () => {
     test('maps generate response to stable report values', () => {
-      const report = createBrokerReportReport(response({
+      const report = createBrokerReportResult(response({
         generateBrokerReportResponse: {
           taskId: 'task-id'
         }
@@ -70,7 +70,7 @@ describe('broker-report/reporter', () => {
     });
 
     test('maps page response to stable report values', () => {
-      const report = createBrokerReportReport(response({
+      const report = createBrokerReportResult(response({
         getBrokerReportResponse: {
           brokerReport: [item()],
           itemsCount: 1,
@@ -140,15 +140,15 @@ describe('broker-report/reporter', () => {
     });
 
     test('maps empty response to empty report', () => {
-      assert.deepEqual(createBrokerReportReport(response()), {
+      assert.deepEqual(createBrokerReportResult(response()), {
         type: 'empty'
       });
     });
   });
 
-  describe('formatBrokerReportReport', () => {
+  describe('formatBrokerReportResult', () => {
     test('formats generate report as table', () => {
-      const output = formatBrokerReportReport({
+      const output = formatBrokerReportResult({
         type: 'generate',
         taskId: 'task-id'
       }, 'table');
@@ -157,7 +157,7 @@ describe('broker-report/reporter', () => {
     });
 
     test('formats page report as table', () => {
-      const report = createBrokerReportReport(response({
+      const report = createBrokerReportResult(response({
         getBrokerReportResponse: {
           brokerReport: [item()],
           itemsCount: 1,
@@ -167,7 +167,7 @@ describe('broker-report/reporter', () => {
         }
       }));
 
-      const output = formatBrokerReportReport(report, 'table');
+      const output = formatBrokerReportResult(report, 'table');
 
       assert.match(output, /page: 2/);
       assert.match(output, /pagesCount: 3/);
@@ -180,8 +180,8 @@ describe('broker-report/reporter', () => {
       assert.doesNotMatch(output, /exchangeClearingCommission/);
     });
 
-    testJsonReport(formatBrokerReportReport, () =>
-      createBrokerReportReport(response({
+    testJsonReport(formatBrokerReportResult, () =>
+      createBrokerReportResult(response({
         getBrokerReportResponse: {
           brokerReport: [item()],
           itemsCount: 1,
@@ -194,7 +194,7 @@ describe('broker-report/reporter', () => {
 
     test('formats empty report as table', () => {
       assert.equal(
-        formatBrokerReportReport({ type: 'empty' }, 'table'),
+        formatBrokerReportResult({ type: 'empty' }, 'table'),
         'type: empty\n'
       );
     });
