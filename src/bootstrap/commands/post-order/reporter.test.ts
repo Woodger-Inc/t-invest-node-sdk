@@ -1,5 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
+import { testJsonReport } from '../reporter.test.contract';
 import type { MoneyValue, Quotation } from '../../../generated/common';
 import {
   OrderDirection,
@@ -111,12 +112,6 @@ describe('post-order/reporter', () => {
       assert.match(output, /100 rub\s+20.25 rub\s+200 rub/);
     });
 
-    test('formats report as json', () => {
-      const report = createOrderMutationReport(postOrderResponse());
-
-      const output = formatOrderMutationReport(report, 'json');
-
-      assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);
-    });
+    testJsonReport(formatOrderMutationReport, () => createOrderMutationReport(postOrderResponse()));
   });
 });

@@ -1,5 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
+import { testJsonReport } from '../reporter.test.contract';
 import type { GetFuturesMarginResponse } from '../../../generated/instruments';
 import { createFuturesMarginReport, formatFuturesMarginReport } from './reporter';
 
@@ -77,12 +78,6 @@ describe('futures-margin/reporter', () => {
       assert.match(output, /1000\.25 rub\s+1100 rub\s+1\s+10\.5/);
     });
 
-    test('formats report as json', () => {
-      const report = createFuturesMarginReport(response());
-
-      const output = formatFuturesMarginReport(report, 'json');
-
-      assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);
-    });
+    testJsonReport(formatFuturesMarginReport, () => createFuturesMarginReport(response()));
   });
 });

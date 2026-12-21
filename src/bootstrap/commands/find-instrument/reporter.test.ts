@@ -1,5 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
+import { testJsonReport } from '../reporter.test.contract';
 import { InstrumentType } from '../../../generated/common';
 import type { InstrumentShort } from '../../../generated/instruments';
 import { createFindInstrumentReport, formatFindInstrumentReport } from './reporter';
@@ -84,12 +85,6 @@ describe('find-instrument/reporter', () => {
       );
     });
 
-    test('formats report as json', () => {
-      const report = createFindInstrumentReport([instrument()]);
-
-      const output = formatFindInstrumentReport(report, 'json');
-
-      assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);
-    });
+    testJsonReport(formatFindInstrumentReport, () => createFindInstrumentReport([instrument()]));
   });
 });

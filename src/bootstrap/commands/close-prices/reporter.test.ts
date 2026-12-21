@@ -1,5 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
+import { testJsonReport } from '../reporter.test.contract';
 import type { Quotation } from '../../../generated/common';
 import type { InstrumentClosePriceResponse } from '../../../generated/marketdata';
 import { createClosePricesReport, formatClosePricesReport } from './reporter';
@@ -64,12 +65,6 @@ describe('close-prices/reporter', () => {
       );
     });
 
-    test('formats report as json', () => {
-      const report = createClosePricesReport([closePrice()]);
-
-      const output = formatClosePricesReport(report, 'json');
-
-      assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);
-    });
+    testJsonReport(formatClosePricesReport, () => createClosePricesReport([closePrice()]));
   });
 });

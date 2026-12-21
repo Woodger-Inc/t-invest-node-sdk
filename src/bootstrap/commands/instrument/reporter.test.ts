@@ -1,5 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
+import { testJsonReport } from '../reporter.test.contract';
 import { RealExchange, InstrumentType, SecurityTradingStatus } from '../../../generated/common';
 import { type Instrument, type InstrumentResponse } from '../../../generated/instruments';
 import { createInstrumentReport, formatInstrumentReport } from './reporter';
@@ -114,13 +115,7 @@ describe('instrument/reporter', () => {
       );
     });
 
-    test('formats report as json', () => {
-      const report = createInstrumentReport(response());
-
-      const output = formatInstrumentReport(report, 'json');
-
-      assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);
-    });
+    testJsonReport(formatInstrumentReport, () => createInstrumentReport(response()));
 
     test('formats missing instrument as json null and table header', () => {
       assert.equal(formatInstrumentReport(null, 'json'), 'null\n');

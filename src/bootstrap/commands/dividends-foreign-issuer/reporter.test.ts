@@ -1,5 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
+import { testJsonReport } from '../reporter.test.contract';
 import type { Quotation } from '../../../generated/common';
 import type {
   DividendsForeignIssuerReport as GeneratedDividendsForeignIssuerReport,
@@ -138,20 +139,16 @@ describe('dividends-foreign-issuer/reporter', () => {
       assert.doesNotMatch(output, /externalCommission/);
     });
 
-    test('formats page report as json', () => {
-      const report = createDividendsForeignIssuerReport(response({
+    testJsonReport(formatDividendsForeignIssuerReport, () =>
+      createDividendsForeignIssuerReport(response({
         divForeignIssuerReport: {
           dividendsForeignIssuerReport: [item()],
           itemsCount: 1,
           pagesCount: 3,
           page: 2
         }
-      }));
-
-      const output = formatDividendsForeignIssuerReport(report, 'json');
-
-      assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);
-    });
+      }))
+    );
 
     test('formats empty report as table', () => {
       assert.equal(

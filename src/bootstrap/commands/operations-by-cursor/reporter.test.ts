@@ -1,5 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
+import { testJsonReport } from '../reporter.test.contract';
 import { InstrumentType, type MoneyValue, type Quotation } from '../../../generated/common';
 import {
   OperationState,
@@ -194,12 +195,8 @@ describe('operations-by-cursor/reporter', () => {
       );
     });
 
-    test('formats report as json', () => {
-      const report = createOperationsByCursorReport(response());
-
-      const output = formatOperationsByCursorReport(report, 'json');
-
-      assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);
-    });
+    testJsonReport(formatOperationsByCursorReport, () =>
+      createOperationsByCursorReport(response())
+    );
   });
 });

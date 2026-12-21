@@ -1,5 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
+import { testJsonReport } from '../reporter.test.contract';
 import { createCancelOrderReport, formatCancelOrderReport } from './reporter';
 
 describe('cancel-order/reporter', () => {
@@ -26,14 +27,8 @@ describe('cancel-order/reporter', () => {
       assert.match(output, /2026-06-19T10:00:00.000Z/);
     });
 
-    test('formats report as json', () => {
-      const report = {
-        time: '2026-06-19T10:00:00.000Z'
-      };
-
-      const output = formatCancelOrderReport(report, 'json');
-
-      assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);
-    });
+    testJsonReport(formatCancelOrderReport, () => ({
+      time: '2026-06-19T10:00:00.000Z'
+    }));
   });
 });

@@ -1,5 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
+import { testJsonReport } from '../reporter.test.contract';
 import { RealExchange, SecurityTradingStatus, type Quotation } from '../../../generated/common';
 import { type Future, type FutureResponse } from '../../../generated/instruments';
 import { createFutureReport, formatFutureReport } from './reporter';
@@ -133,13 +134,7 @@ describe('future/reporter', () => {
       assert.doesNotMatch(output, /basic-position-uid/);
     });
 
-    test('formats report as json', () => {
-      const report = createFutureReport(response());
-
-      const output = formatFutureReport(report, 'json');
-
-      assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);
-    });
+    testJsonReport(formatFutureReport, () => createFutureReport(response()));
 
     test('formats missing future as json null and table header', () => {
       assert.equal(formatFutureReport(null, 'json'), 'null\n');

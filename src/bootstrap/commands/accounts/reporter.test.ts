@@ -1,5 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
+import { testJsonReport } from '../reporter.test.contract';
 import { AccessLevel, AccountStatus, AccountType, type Account } from '../../../generated/users';
 import { createAccountsReport, formatAccountsReport } from './reporter';
 
@@ -48,13 +49,7 @@ describe('accounts/reporter', () => {
       assert.match(output, /ACCOUNT_ACCESS_LEVEL_FULL_ACCESS/);
     });
 
-    test('formats report as json', () => {
-      const report = createAccountsReport([account()]);
-
-      const output = formatAccountsReport(report, 'json');
-
-      assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);
-    });
+    testJsonReport(formatAccountsReport, () => createAccountsReport([account()]));
 
     const accountTypes = [
       [AccountType.ACCOUNT_TYPE_SHARED_SAVING, 'ACCOUNT_TYPE_SHARED_SAVING'],

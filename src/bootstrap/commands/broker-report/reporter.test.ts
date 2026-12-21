@@ -1,5 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
+import { testJsonReport } from '../reporter.test.contract';
 import type { MoneyValue, Quotation } from '../../../generated/common';
 import type { BrokerReport, BrokerReportResponse } from '../../../generated/operations';
 import { createBrokerReportReport, formatBrokerReportReport } from './reporter';
@@ -179,8 +180,8 @@ describe('broker-report/reporter', () => {
       assert.doesNotMatch(output, /exchangeClearingCommission/);
     });
 
-    test('formats page report as json', () => {
-      const report = createBrokerReportReport(response({
+    testJsonReport(formatBrokerReportReport, () =>
+      createBrokerReportReport(response({
         getBrokerReportResponse: {
           brokerReport: [item()],
           itemsCount: 1,
@@ -188,12 +189,8 @@ describe('broker-report/reporter', () => {
           page: 2,
           taskId: ''
         }
-      }));
-
-      const output = formatBrokerReportReport(report, 'json');
-
-      assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);
-    });
+      }))
+    );
 
     test('formats empty report as table', () => {
       assert.equal(

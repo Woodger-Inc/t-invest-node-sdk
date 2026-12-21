@@ -1,5 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
+import { testJsonReport } from '../reporter.test.contract';
 import { CouponType, type Coupon } from '../../../generated/instruments';
 import { createBondCouponsReport, formatBondCouponsReport } from './reporter';
 
@@ -80,12 +81,6 @@ describe('bond-coupons/reporter', () => {
       assert.match(output, /25\.5 rub\s+COUPON_TYPE_CONSTANT/);
     });
 
-    test('formats report as json', () => {
-      const report = createBondCouponsReport([coupon()]);
-
-      const output = formatBondCouponsReport(report, 'json');
-
-      assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);
-    });
+    testJsonReport(formatBondCouponsReport, () => createBondCouponsReport([coupon()]));
   });
 });

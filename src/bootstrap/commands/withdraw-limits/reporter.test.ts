@@ -1,5 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
+import { testJsonReport } from '../reporter.test.contract';
 import type { MoneyValue } from '../../../generated/common';
 import type { WithdrawLimitsResponse } from '../../../generated/operations';
 import { createWithdrawLimitsReport, formatWithdrawLimitsReport } from './reporter';
@@ -68,12 +69,6 @@ describe('withdraw-limits/reporter', () => {
       assert.match(output, /rub\s+1.5/);
     });
 
-    test('formats report as json', () => {
-      const report = createWithdrawLimitsReport(response());
-
-      const output = formatWithdrawLimitsReport(report, 'json');
-
-      assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);
-    });
+    testJsonReport(formatWithdrawLimitsReport, () => createWithdrawLimitsReport(response()));
   });
 });

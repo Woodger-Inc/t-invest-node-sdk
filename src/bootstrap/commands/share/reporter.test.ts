@@ -1,5 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
+import { testJsonReport } from '../reporter.test.contract';
 import type { MoneyValue, Quotation } from '../../../generated/common';
 import { RealExchange, SecurityTradingStatus } from '../../../generated/common';
 import { ShareType, type Share, type ShareResponse } from '../../../generated/instruments';
@@ -138,13 +139,7 @@ describe('share/reporter', () => {
       assert.doesNotMatch(output, /2007-07-20/);
     });
 
-    test('formats report as json', () => {
-      const report = createShareReport(response());
-
-      const output = formatShareReport(report, 'json');
-
-      assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);
-    });
+    testJsonReport(formatShareReport, () => createShareReport(response()));
 
     test('formats missing share as json null and table header', () => {
       assert.equal(formatShareReport(null, 'json'), 'null\n');

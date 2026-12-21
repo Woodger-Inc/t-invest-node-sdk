@@ -1,5 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
+import { testJsonReport } from '../reporter.test.contract';
 import type { TradingDay, TradingSchedule } from '../../../generated/instruments';
 import { createTradingSchedulesReport, formatTradingSchedulesReport } from './reporter';
 
@@ -101,12 +102,6 @@ describe('trading-schedules/reporter', () => {
       );
     });
 
-    test('formats report as json', () => {
-      const report = createTradingSchedulesReport([schedule()]);
-
-      const output = formatTradingSchedulesReport(report, 'json');
-
-      assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);
-    });
+    testJsonReport(formatTradingSchedulesReport, () => createTradingSchedulesReport([schedule()]));
   });
 });

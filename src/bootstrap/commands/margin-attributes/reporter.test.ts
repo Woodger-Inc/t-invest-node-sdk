@@ -1,5 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
+import { testJsonReport } from '../reporter.test.contract';
 import type { MoneyValue, Quotation } from '../../../generated/common';
 import type { GetMarginAttributesResponse } from '../../../generated/users';
 import { createMarginAttributesReport, formatMarginAttributesReport } from './reporter';
@@ -101,12 +102,6 @@ describe('margin-attributes/reporter', () => {
       );
     });
 
-    test('formats report as json', () => {
-      const report = createMarginAttributesReport(response());
-
-      const output = formatMarginAttributesReport(report, 'json');
-
-      assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);
-    });
+    testJsonReport(formatMarginAttributesReport, () => createMarginAttributesReport(response()));
   });
 });

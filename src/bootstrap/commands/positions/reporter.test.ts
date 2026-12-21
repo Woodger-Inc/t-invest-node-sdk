@@ -1,5 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
+import { testJsonReport } from '../reporter.test.contract';
 import type { MoneyValue } from '../../../generated/common';
 import type {
   PositionsFutures,
@@ -123,12 +124,6 @@ describe('positions/reporter', () => {
       );
     });
 
-    test('formats report as json', () => {
-      const report = createPositionsReport(positions());
-
-      const output = formatPositionsReport(report, 'json');
-
-      assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);
-    });
+    testJsonReport(formatPositionsReport, () => createPositionsReport(positions()));
   });
 });
