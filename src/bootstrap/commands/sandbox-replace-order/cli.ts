@@ -2,7 +2,7 @@
  * Модуль CLI-команды `sandbox order replace`.
  *
  * Здесь допустимы:
- * - объявление command path и option schema;
+ * - путь команды и подключение общей схемы опций;
  * - переиспользование общего production/Sandbox request mapper-а;
  * - вызов SDK из контекста команды и передача ответа в форматтер.
  *
@@ -12,13 +12,10 @@
 
 import type { PostOrderResponse, ReplaceOrderRequest } from '../../../generated/orders';
 import { defineSdkCommand } from '../../cli/contract';
-import { positiveSafeIntegerOption, withSdkOptions } from '../../args/command-options';
+import { replaceOrderOptionsSchema } from '../replace-order/options';
 import { createReplaceOrderRequest } from '../replace-order/request.mapper';
-import { formatReplaceOrder, replaceOrderFormats } from '../replace-order/reporter';
-import {
-  assertSideEffectConfirmed,
-  sideEffectConfirmationOptionsSchema
-} from '../../args/confirmation-options';
+import { formatReplaceOrder } from '../replace-order/reporter';
+import { assertSideEffectConfirmed } from '../../args/confirmation-options';
 
 type SandboxReplaceOrderSdk = {
   sandbox: {
@@ -29,39 +26,7 @@ type SandboxReplaceOrderSdk = {
 export const sandboxReplaceOrderCommand = defineSdkCommand(
   {
     path: ['sandbox', 'order', 'replace'],
-    options: withSdkOptions({
-      'account-id': {
-        type: 'string',
-        required: true
-      },
-      'order-id': {
-        type: 'string',
-        required: true
-      },
-      'idempotency-key': {
-        type: 'string',
-        required: true
-      },
-      quantity: {
-        ...positiveSafeIntegerOption,
-        required: true
-      },
-      price: {
-        type: 'string',
-        required: true
-      },
-      'price-type': {
-        type: 'string',
-        choices: ['point', 'currency'],
-        required: true
-      },
-      ...sideEffectConfirmationOptionsSchema,
-      format: {
-        type: 'string',
-        choices: replaceOrderFormats,
-        default: 'table'
-      }
-    }),
+    options: replaceOrderOptionsSchema,
     prepare({ options }) {
       assertSideEffectConfirmed(options.confirm);
 

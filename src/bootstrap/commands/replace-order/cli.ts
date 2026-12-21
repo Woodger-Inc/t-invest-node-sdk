@@ -2,7 +2,7 @@
  * Модуль CLI-команды `order replace`.
  *
  * Здесь допустимы:
- * - объявление command path и option schema;
+ * - путь команды и подключение общей схемы опций;
  * - делегирование request mapping в command-owned mapper;
  * - вызов SDK из контекста команды и передача ответа в форматтер.
  *
@@ -12,12 +12,9 @@
 
 import { type PostOrderResponse, type ReplaceOrderRequest } from '../../../generated/orders';
 import { defineSdkCommand } from '../../cli/contract';
-import { positiveSafeIntegerOption, withSdkOptions } from '../../args/command-options';
-import {
-  assertSideEffectConfirmed,
-  sideEffectConfirmationOptionsSchema
-} from '../../args/confirmation-options';
-import { formatReplaceOrder, replaceOrderFormats } from './reporter';
+import { replaceOrderOptionsSchema } from './options';
+import { assertSideEffectConfirmed } from '../../args/confirmation-options';
+import { formatReplaceOrder } from './reporter';
 import { createReplaceOrderRequest } from './request.mapper';
 
 type ReplaceOrderSdk = {
@@ -26,44 +23,10 @@ type ReplaceOrderSdk = {
   };
 };
 
-const replaceOrderPriceTypeNames = ['point', 'currency'] as const;
-
 export const replaceOrderCommand = defineSdkCommand(
   {
     path: ['order', 'replace'],
-    options: withSdkOptions({
-      'account-id': {
-        type: 'string',
-        required: true
-      },
-      'order-id': {
-        type: 'string',
-        required: true
-      },
-      'idempotency-key': {
-        type: 'string',
-        required: true
-      },
-      quantity: {
-        ...positiveSafeIntegerOption,
-        required: true
-      },
-      price: {
-        type: 'string',
-        required: true
-      },
-      'price-type': {
-        type: 'string',
-        choices: replaceOrderPriceTypeNames,
-        required: true
-      },
-      ...sideEffectConfirmationOptionsSchema,
-      format: {
-        type: 'string',
-        choices: replaceOrderFormats,
-        default: 'table'
-      }
-    }),
+    options: replaceOrderOptionsSchema,
     prepare({ options }) {
       assertSideEffectConfirmed(options.confirm);
 

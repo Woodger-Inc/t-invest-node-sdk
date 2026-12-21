@@ -2,7 +2,7 @@
  * Модуль CLI-команды `sandbox position list`.
  *
  * Здесь допустимы:
- * - объявление command path и option schema;
+ * - путь команды и подключение общей схемы опций;
  * - переиспользование общего production/Sandbox request mapper-а;
  * - вызов SDK из контекста команды и передача ответа в форматтер.
  *
@@ -12,9 +12,9 @@
 
 import type { PositionsRequest, PositionsResponse } from '../../../generated/operations';
 import { defineSdkCommand } from '../../cli/contract';
-import { withSdkOptions } from '../../args/command-options';
+import { positionsOptionsSchema } from '../positions/options';
 import { createPositionsRequest } from '../positions/request.mapper';
-import { formatPositions, positionsFormats } from '../positions/reporter';
+import { formatPositions } from '../positions/reporter';
 
 type SandboxPositionsSdk = {
   sandbox: {
@@ -25,17 +25,7 @@ type SandboxPositionsSdk = {
 export const sandboxPositionsCommand = defineSdkCommand(
   {
     path: ['sandbox', 'position', 'list'],
-    options: withSdkOptions({
-      'account-id': {
-        type: 'string',
-        required: true
-      },
-      format: {
-        type: 'string',
-        choices: positionsFormats,
-        default: 'table'
-      }
-    }),
+    options: positionsOptionsSchema,
     prepare({ options }) {
       return createPositionsRequest(options);
     }

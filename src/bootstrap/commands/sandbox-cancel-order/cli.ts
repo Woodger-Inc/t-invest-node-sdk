@@ -2,7 +2,7 @@
  * Модуль CLI-команды `sandbox order cancel`.
  *
  * Здесь допустимы:
- * - объявление command path и option schema;
+ * - путь команды и подключение общей схемы опций;
  * - переиспользование общего production/Sandbox request mapper-а;
  * - вызов SDK из контекста команды и передача ответа в форматтер.
  *
@@ -12,13 +12,10 @@
 
 import type { CancelOrderRequest, CancelOrderResponse } from '../../../generated/orders';
 import { defineSdkCommand } from '../../cli/contract';
-import { withSdkOptions } from '../../args/command-options';
+import { cancelOrderOptionsSchema } from '../cancel-order/options';
 import { createCancelOrderRequest } from '../cancel-order/request.mapper';
-import { cancelOrderFormats, formatCancelOrder } from '../cancel-order/reporter';
-import {
-  assertSideEffectConfirmed,
-  sideEffectConfirmationOptionsSchema
-} from '../../args/confirmation-options';
+import { formatCancelOrder } from '../cancel-order/reporter';
+import { assertSideEffectConfirmed } from '../../args/confirmation-options';
 
 type SandboxCancelOrderSdk = {
   sandbox: {
@@ -29,22 +26,7 @@ type SandboxCancelOrderSdk = {
 export const sandboxCancelOrderCommand = defineSdkCommand(
   {
     path: ['sandbox', 'order', 'cancel'],
-    options: withSdkOptions({
-      'account-id': {
-        type: 'string',
-        required: true
-      },
-      'order-id': {
-        type: 'string',
-        required: true
-      },
-      ...sideEffectConfirmationOptionsSchema,
-      format: {
-        type: 'string',
-        choices: cancelOrderFormats,
-        default: 'table'
-      }
-    }),
+    options: cancelOrderOptionsSchema,
     prepare({ options }) {
       assertSideEffectConfirmed(options.confirm);
 

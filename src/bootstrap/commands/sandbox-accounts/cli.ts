@@ -2,7 +2,7 @@
  * Модуль CLI-команды `sandbox account list`.
  *
  * Здесь допустимы:
- * - объявление command path и option schema;
+ * - путь команды и подключение общей схемы опций;
  * - преобразование CLI options в generated request;
  * - вызов SDK из контекста команды и передача ответа в форматтер.
  *
@@ -12,8 +12,8 @@
 
 import type { GetAccountsRequest, GetAccountsResponse } from '../../../generated/users';
 import { defineSdkCommand } from '../../cli/contract';
-import { withSdkOptions } from '../../args/command-options';
-import { accountsFormats, formatAccounts } from '../accounts/reporter';
+import { accountsOptionsSchema } from '../accounts/options';
+import { formatAccounts } from '../accounts/reporter';
 
 type SandboxAccountsSdk = {
   sandbox: {
@@ -24,13 +24,7 @@ type SandboxAccountsSdk = {
 export const sandboxAccountsCommand = defineSdkCommand(
   {
     path: ['sandbox', 'account', 'list'],
-    options: withSdkOptions({
-      format: {
-        type: 'string',
-        choices: accountsFormats,
-        default: 'table'
-      }
-    }),
+    options: accountsOptionsSchema,
     prepare() {
       return {};
     }

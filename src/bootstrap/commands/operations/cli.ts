@@ -2,7 +2,7 @@
  * Модуль CLI-команды `operation list`.
  *
  * Здесь допустимы:
- * - объявление command path и option schema;
+ * - путь команды и подключение общей схемы опций;
  * - делегирование request mapping в command-owned mapper;
  * - вызов SDK из контекста команды и передача ответа в форматтер.
  *
@@ -12,9 +12,8 @@
 
 import { type OperationsRequest, type OperationsResponse } from '../../../generated/operations';
 import { defineSdkCommand } from '../../cli/contract';
-import { withSdkOptions } from '../../args/command-options';
-import { instrumentIdWithDeprecatedFigiOptionsSchema } from '../../args/instrument-id-options';
-import { formatOperations, operationsFormats } from './reporter';
+import { operationsOptionsSchema } from './options';
+import { formatOperations } from './reporter';
 import { createOperationsRequest } from './request.mapper';
 
 type OperationsSdk = {
@@ -23,41 +22,10 @@ type OperationsSdk = {
   };
 };
 
-const operationStateNames = [
-  'unspecified',
-  'executed',
-  'canceled',
-  'progress'
-] as const;
-
 export const operationsCommand = defineSdkCommand(
   {
     path: ['operation', 'list'],
-    options: withSdkOptions({
-      'account-id': {
-        type: 'string',
-        required: true
-      },
-      from: {
-        type: 'string',
-        required: true
-      },
-      to: {
-        type: 'string',
-        required: true
-      },
-      ...instrumentIdWithDeprecatedFigiOptionsSchema,
-      state: {
-        type: 'string',
-        choices: operationStateNames,
-        default: 'unspecified'
-      },
-      format: {
-        type: 'string',
-        choices: operationsFormats,
-        default: 'table'
-      }
-    }),
+    options: operationsOptionsSchema,
     prepare({ options }) {
       return createOperationsRequest(options);
     }

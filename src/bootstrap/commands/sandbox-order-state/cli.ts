@@ -2,7 +2,7 @@
  * Модуль CLI-команды `sandbox order show`.
  *
  * Здесь допустимы:
- * - объявление command path и option schema;
+ * - путь команды и подключение общей схемы опций;
  * - переиспользование общего production/Sandbox request mapper-а;
  * - вызов SDK из контекста команды и передача ответа в форматтер.
  *
@@ -12,9 +12,9 @@
 
 import type { GetOrderStateRequest, OrderState } from '../../../generated/orders';
 import { defineSdkCommand } from '../../cli/contract';
-import { withSdkOptions } from '../../args/command-options';
+import { orderStateOptionsSchema } from '../order-state/options';
 import { createOrderStateRequest } from '../order-state/request.mapper';
-import { formatOrderState, orderStateFormats } from '../order-state/reporter';
+import { formatOrderState } from '../order-state/reporter';
 
 type SandboxOrderStateSdk = {
   sandbox: {
@@ -25,24 +25,7 @@ type SandboxOrderStateSdk = {
 export const sandboxOrderStateCommand = defineSdkCommand(
   {
     path: ['sandbox', 'order', 'show'],
-    options: withSdkOptions({
-      'account-id': {
-        type: 'string',
-        required: true
-      },
-      'order-id': {
-        type: 'string',
-        required: true
-      },
-      'order-date': {
-        type: 'string'
-      },
-      format: {
-        type: 'string',
-        choices: orderStateFormats,
-        default: 'table'
-      }
-    }),
+    options: orderStateOptionsSchema,
     prepare({ options }) {
       return createOrderStateRequest(options);
     }

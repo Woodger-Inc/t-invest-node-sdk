@@ -2,7 +2,7 @@
  * Модуль CLI-команды `operation withdraw-limits`.
  *
  * Здесь допустимы:
- * - объявление command path и option schema;
+ * - путь команды и подключение общей схемы опций;
  * - делегирование request mapping в command-owned mapper;
  * - вызов SDK из контекста команды и передача ответа в форматтер.
  *
@@ -12,8 +12,8 @@
 
 import type { WithdrawLimitsRequest, WithdrawLimitsResponse } from '../../../generated/operations';
 import { defineSdkCommand } from '../../cli/contract';
-import { withSdkOptions } from '../../args/command-options';
-import { formatWithdrawLimits, withdrawLimitsFormats } from './reporter';
+import { withdrawLimitsOptionsSchema } from './options';
+import { formatWithdrawLimits } from './reporter';
 import { createWithdrawLimitsRequest } from './request.mapper';
 
 type WithdrawLimitsSdk = {
@@ -26,17 +26,7 @@ export const withdrawLimitsCommand = defineSdkCommand(
   {
     path: ['operation', 'withdraw-limits'],
     // icore проверяет опции команды вместе с общими настройками SDK.
-    options: withSdkOptions({
-      'account-id': {
-        type: 'string',
-        required: true
-      },
-      format: {
-        type: 'string',
-        choices: withdrawLimitsFormats,
-        default: 'table'
-      }
-    }),
+    options: withdrawLimitsOptionsSchema,
     prepare({ options }) {
       return createWithdrawLimitsRequest(options);
     }

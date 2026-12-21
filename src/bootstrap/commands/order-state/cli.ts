@@ -2,7 +2,7 @@
  * Модуль CLI-команды `order show`.
  *
  * Здесь допустимы:
- * - объявление command path и option schema;
+ * - путь команды и подключение общей схемы опций;
  * - делегирование request mapping в command-owned mapper;
  * - вызов SDK из контекста команды и передача ответа в форматтер.
  *
@@ -12,8 +12,8 @@
 
 import type { GetOrderStateRequest, OrderState } from '../../../generated/orders';
 import { defineSdkCommand } from '../../cli/contract';
-import { withSdkOptions } from '../../args/command-options';
-import { formatOrderState, orderStateFormats } from './reporter';
+import { orderStateOptionsSchema } from './options';
+import { formatOrderState } from './reporter';
 import { createOrderStateRequest } from './request.mapper';
 
 type OrderStateSdk = {
@@ -25,24 +25,7 @@ type OrderStateSdk = {
 export const orderStateCommand = defineSdkCommand(
   {
     path: ['order', 'show'],
-    options: withSdkOptions({
-      'account-id': {
-        type: 'string',
-        required: true
-      },
-      'order-id': {
-        type: 'string',
-        required: true
-      },
-      'order-date': {
-        type: 'string'
-      },
-      format: {
-        type: 'string',
-        choices: orderStateFormats,
-        default: 'table'
-      }
-    }),
+    options: orderStateOptionsSchema,
     prepare({ options }) {
       return createOrderStateRequest(options);
     }

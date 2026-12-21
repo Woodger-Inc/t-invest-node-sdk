@@ -2,7 +2,7 @@
  * Модуль CLI-команды `order cancel`.
  *
  * Здесь допустимы:
- * - объявление command path и option schema;
+ * - путь команды и подключение общей схемы опций;
  * - делегирование request mapping в command-owned mapper;
  * - вызов SDK из контекста команды и передача ответа в форматтер.
  *
@@ -12,12 +12,9 @@
 
 import type { CancelOrderRequest, CancelOrderResponse } from '../../../generated/orders';
 import { defineSdkCommand } from '../../cli/contract';
-import { withSdkOptions } from '../../args/command-options';
-import {
-  assertSideEffectConfirmed,
-  sideEffectConfirmationOptionsSchema
-} from '../../args/confirmation-options';
-import { cancelOrderFormats, formatCancelOrder } from './reporter';
+import { cancelOrderOptionsSchema } from './options';
+import { assertSideEffectConfirmed } from '../../args/confirmation-options';
+import { formatCancelOrder } from './reporter';
 import { createCancelOrderRequest } from './request.mapper';
 
 type CancelOrderSdk = {
@@ -29,22 +26,7 @@ type CancelOrderSdk = {
 export const cancelOrderCommand = defineSdkCommand(
   {
     path: ['order', 'cancel'],
-    options: withSdkOptions({
-      'account-id': {
-        type: 'string',
-        required: true
-      },
-      'order-id': {
-        type: 'string',
-        required: true
-      },
-      ...sideEffectConfirmationOptionsSchema,
-      format: {
-        type: 'string',
-        choices: cancelOrderFormats,
-        default: 'table'
-      }
-    }),
+    options: cancelOrderOptionsSchema,
     prepare({ options }) {
       assertSideEffectConfirmed(options.confirm);
 

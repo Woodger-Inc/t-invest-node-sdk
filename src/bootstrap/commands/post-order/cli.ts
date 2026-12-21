@@ -2,7 +2,7 @@
  * Модуль CLI-команды `order place`.
  *
  * Здесь допустимы:
- * - объявление command path и option schema;
+ * - путь команды и подключение общей схемы опций;
  * - делегирование request mapping в command-owned mapper;
  * - вызов SDK из контекста команды и передача ответа в форматтер.
  *
@@ -12,12 +12,9 @@
 
 import { type PostOrderRequest, type PostOrderResponse } from '../../../generated/orders';
 import { defineSdkCommand } from '../../cli/contract';
-import { positiveSafeIntegerOption, withSdkOptions } from '../../args/command-options';
-import {
-  assertSideEffectConfirmed,
-  sideEffectConfirmationOptionsSchema
-} from '../../args/confirmation-options';
-import { formatPostOrder, postOrderFormats } from './reporter';
+import { postOrderOptionsSchema } from './options';
+import { assertSideEffectConfirmed } from '../../args/confirmation-options';
+import { formatPostOrder } from './reporter';
 import { createPostOrderRequest } from './request.mapper';
 
 type PostOrderSdk = {
@@ -26,49 +23,10 @@ type PostOrderSdk = {
   };
 };
 
-const postOrderDirectionNames = ['buy', 'sell'] as const;
-const postOrderTypeNames = ['limit', 'market', 'bestprice'] as const;
-
 export const postOrderCommand = defineSdkCommand(
   {
     path: ['order', 'place'],
-    options: withSdkOptions({
-      'account-id': {
-        type: 'string',
-        required: true
-      },
-      'instrument-id': {
-        type: 'string',
-        required: true
-      },
-      quantity: {
-        ...positiveSafeIntegerOption,
-        required: true
-      },
-      price: {
-        type: 'string'
-      },
-      direction: {
-        type: 'string',
-        choices: postOrderDirectionNames,
-        required: true
-      },
-      'order-type': {
-        type: 'string',
-        choices: postOrderTypeNames,
-        required: true
-      },
-      'order-id': {
-        type: 'string',
-        required: true
-      },
-      ...sideEffectConfirmationOptionsSchema,
-      format: {
-        type: 'string',
-        choices: postOrderFormats,
-        default: 'table'
-      }
-    }),
+    options: postOrderOptionsSchema,
     prepare({ options }) {
       assertSideEffectConfirmed(options.confirm);
 
