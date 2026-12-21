@@ -51,7 +51,7 @@
   },
   "dependencies": {
     "@bufbuild/protobuf": "^2.17.0",
-    "@modelcontextprotocol/server": "^2.5.0",
+    "@modelcontextprotocol/server": "^2.6.0",
     "icore": "^4.1.2",
     "nice-grpc": "^2.2.0",
     "nice-grpc-common": "^2.0.4",
@@ -61,10 +61,10 @@
     "@types/node": "^24.19.5",
     "fwa": "^2.2.1",
     "oxlint": "1.98.0",
-    "oxlint-tsgolint": "^7.0.2009",
+    "oxlint-tsgolint": "^7.1.2000",
     "protoc": "37.0.0",
     "ts-proto": "^2.25.0",
-    "typescript": "^7.0.2"
+    "typescript": "^7.1.2"
   },
   "allowScripts": {
     "protobufjs@7.6.6": true
