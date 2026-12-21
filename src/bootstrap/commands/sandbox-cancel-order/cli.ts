@@ -18,7 +18,7 @@ import { cancelOrderFormats, formatCancelOrder } from '../cancel-order/reporter'
 import {
   assertSideEffectConfirmed,
   sideEffectConfirmationOptionsSchema
-} from '../../args/side-effect-args';
+} from '../../args/confirmation-options';
 
 type SandboxCancelOrderSdk = {
   sandbox: {

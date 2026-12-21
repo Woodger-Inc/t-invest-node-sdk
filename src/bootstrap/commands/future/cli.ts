@@ -16,7 +16,7 @@ import { withSdkOptions } from '../../args/command-options';
 import {
   createInstrumentLookupRequestFromOptions,
   instrumentLookupOptionsSchema
-} from '../../args/instruments-args';
+} from '../../args/instrument-options';
 import { formatFuture, futureFormats } from './reporter';
 
 type FutureSdk = {

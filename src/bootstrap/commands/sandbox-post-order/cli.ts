@@ -18,7 +18,7 @@ import { formatPostOrder, postOrderFormats } from '../post-order/reporter';
 import {
   assertSideEffectConfirmed,
   sideEffectConfirmationOptionsSchema
-} from '../../args/side-effect-args';
+} from '../../args/confirmation-options';
 
 type SandboxPostOrderSdk = {
   sandbox: {

@@ -21,7 +21,7 @@ import { withSdkOptions } from '../../args/command-options';
 import {
   assertSideEffectConfirmed,
   sideEffectConfirmationOptionsSchema
-} from '../../args/side-effect-args';
+} from '../../args/confirmation-options';
 import { cancelStopOrderFormats, formatCancelStopOrder } from './reporter';
 
 type CancelStopOrderSdk = {

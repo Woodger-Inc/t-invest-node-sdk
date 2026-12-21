@@ -16,7 +16,7 @@ import { positiveSafeIntegerOption, withSdkOptions } from '../../args/command-op
 import {
   assertSideEffectConfirmed,
   sideEffectConfirmationOptionsSchema
-} from '../../args/side-effect-args';
+} from '../../args/confirmation-options';
 import { formatReplaceOrder, replaceOrderFormats } from './reporter';
 import { createReplaceOrderRequest } from './request.mapper';
 

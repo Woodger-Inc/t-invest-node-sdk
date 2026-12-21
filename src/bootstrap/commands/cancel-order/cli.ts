@@ -16,7 +16,7 @@ import { withSdkOptions } from '../../args/command-options';
 import {
   assertSideEffectConfirmed,
   sideEffectConfirmationOptionsSchema
-} from '../../args/side-effect-args';
+} from '../../args/confirmation-options';
 import { cancelOrderFormats, formatCancelOrder } from './reporter';
 import { createCancelOrderRequest } from './request.mapper';
 

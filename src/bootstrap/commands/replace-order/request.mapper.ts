@@ -7,7 +7,7 @@
 
 import { PriceType } from '../../../generated/common';
 import type { ReplaceOrderRequest } from '../../../generated/orders';
-import { parsePositiveQuotationOption } from '../../args/side-effect-args';
+import { parsePositiveQuotationOption } from '../../args/quotation-options';
 
 interface ReplaceOrderRequestOptions {
   readonly 'account-id': string;

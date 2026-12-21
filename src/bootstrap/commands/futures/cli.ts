@@ -16,7 +16,7 @@ import { withSdkOptions } from '../../args/command-options';
 import {
   createInstrumentsRequestFromOptions,
   instrumentStatusOptionsSchema
-} from '../../args/instruments-args';
+} from '../../args/instrument-options';
 import { formatFutures, futuresFormats } from './reporter';
 
 type FuturesSdk = {

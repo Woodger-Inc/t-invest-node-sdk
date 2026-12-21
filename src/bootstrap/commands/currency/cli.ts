@@ -16,7 +16,7 @@ import { withSdkOptions } from '../../args/command-options';
 import {
   createInstrumentLookupRequestFromOptions,
   instrumentLookupOptionsSchema
-} from '../../args/instruments-args';
+} from '../../args/instrument-options';
 import { currencyFormats, formatCurrency } from './reporter';
 
 type CurrencySdk = {

@@ -18,7 +18,7 @@ import { formatReplaceOrder, replaceOrderFormats } from '../replace-order/report
 import {
   assertSideEffectConfirmed,
   sideEffectConfirmationOptionsSchema
-} from '../../args/side-effect-args';
+} from '../../args/confirmation-options';
 
 type SandboxReplaceOrderSdk = {
   sandbox: {

@@ -17,9 +17,9 @@ import type { CommandRequestOptions } from '../../args/command-options';
 import { withSdkOptions } from '../../args/command-options';
 import {
   assertSideEffectConfirmed,
-  parsePositiveQuotationOption,
   sideEffectConfirmationOptionsSchema
-} from '../../args/side-effect-args';
+} from '../../args/confirmation-options';
+import { parsePositiveQuotationOption } from '../../args/quotation-options';
 import { formatSandboxPayIn, sandboxPayInFormats } from './reporter';
 
 type SandboxPayInSdk = {
