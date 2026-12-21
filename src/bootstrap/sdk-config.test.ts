@@ -434,6 +434,28 @@ describe('resolveUnaryLimitConfig', () => {
     }
   );
 
+  test('keeps only unchanged methods together after a partial group override', () => {
+    const { limits, buckets } = resolveUnaryLimitConfig(defineUnaryLimits({
+      InstrumentsService: {
+        methods: {
+          Bonds: perMinute(10),
+          Shares: perMinute(10)
+        }
+      }
+    }));
+    const resolver = new UnaryLimitResolver(limits, buckets);
+    const service = '/tinkoff.public.invest.api.contract.v1.InstrumentsService';
+    const bonds = resolveRequiredQuota(resolver, `${service}/Bonds`);
+    const shares = resolveRequiredQuota(resolver, `${service}/Shares`);
+    const futures = resolveRequiredQuota(resolver, `${service}/Futures`);
+    const options = resolveRequiredQuota(resolver, `${service}/Options`);
+
+    assert.equal(futures.bucket, options.bucket);
+    assert.notEqual(bonds.bucket, futures.bucket);
+    assert.notEqual(shares.bucket, futures.bucket);
+    assert.notEqual(bonds.bucket, shares.bucket);
+  });
+
   test('keeps a quota group when all of its methods get one new limit', () => {
     const overrides = defineUnaryLimits({
       OperationsService: {
