@@ -11,7 +11,8 @@ import {
   type TradesStreamResponse
 } from '../../../generated/orders';
 import { TInvestNodeSDK } from '../../t-invest-node-sdk';
-import type { StreamRunConfig, StreamRunRuntime } from './config';
+import type { StreamRunConfig } from './config';
+import type { StreamRuntime } from './runtime-options';
 import { runStreamRunSession, type StreamRunSdk } from './stream-session';
 
 interface TestSdkOverrides {
@@ -114,7 +115,7 @@ async function withDeadline<T>(promise: Promise<T>, timeoutMs = 500): Promise<T>
   }
 }
 
-const defaultRuntime: StreamRunRuntime = {
+const defaultRuntime: StreamRuntime = {
   format: 'jsonl',
   includePings: false,
   includeSubscriptionEvents: true,

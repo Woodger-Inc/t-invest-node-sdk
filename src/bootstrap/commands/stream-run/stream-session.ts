@@ -20,7 +20,8 @@ import type {
   PositionsStreamResponse
 } from '../../../generated/operations';
 import type { TradesStreamRequest, TradesStreamResponse } from '../../../generated/orders';
-import type { StreamRunConfig, StreamRunRuntime, StreamRunStreamName } from './config';
+import type { StreamRunConfig, StreamName } from './config';
+import type { StreamRuntime } from './runtime-options';
 import {
   createMarketDataServerSideStreamRequest,
   createMarketDataStreamRequests,
@@ -79,7 +80,7 @@ const streamReadTimedOut = Symbol('streamReadTimedOut');
 /** При завершении чтения отменяет вызов до того, как icore закроет SDK. */
 export async function* runStreamRunSession(
   config: StreamRunConfig,
-  runtime: StreamRunRuntime,
+  runtime: StreamRuntime,
   sdk: StreamRunSdk,
   dependencies: StreamRunSessionDependencies
 ): AsyncIterable<string> {
@@ -167,9 +168,9 @@ async function* createInitialMarketDataRequestStream(
  * события.
  */
 async function* formatStreamRunResponses(
-  stream: StreamRunStreamName,
+  stream: StreamName,
   responses: AsyncIterable<StreamRunResponse>,
-  runtime: StreamRunRuntime,
+  runtime: StreamRuntime,
   now: StreamRunClock,
   elapsedNow: StreamRunElapsedClock,
   cancelStream: () => void
@@ -270,7 +271,7 @@ async function closeStreamIterator(
 function resolveNextTimeoutMs(
   startedAt: number,
   lastResponseAt: number,
-  runtime: StreamRunRuntime,
+  runtime: StreamRuntime,
   elapsedNow: StreamRunElapsedClock
 ): number | undefined {
   const now = elapsedNow();

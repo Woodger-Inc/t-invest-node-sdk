@@ -2,12 +2,9 @@ import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
 import { SubscriptionInterval } from '../../../generated/marketdata';
 import { maxInt32 } from '../../args/command-options';
-import {
-  parseStreamRunConfig,
-  type MarketDataStreamRequestConfig,
-  type StreamRunConfig,
-  type StreamRunRuntime
-} from './config';
+import { parseStreamRunConfig, type StreamRunConfig } from './config';
+import type { StreamRuntime } from './runtime-options';
+import type { MarketDataStreamRequestConfig } from './subscription-options';
 
 function configJson(value: unknown): string {
   return JSON.stringify(value);
@@ -19,19 +16,19 @@ describe('parseStreamRunConfig', () => {
       requests: true satisfies (
         {
           stream: 'marketdata.marketDataStream';
-          runtime: StreamRunRuntime;
+          runtime: StreamRuntime;
         } extends StreamRunConfig ? false
           : true
       ),
       subscriptions: true satisfies (
         {
           stream: 'marketdata.marketDataServerSideStream';
-          runtime: StreamRunRuntime;
+          runtime: StreamRuntime;
         } extends StreamRunConfig ? false
           : true
       ),
       accounts: true satisfies (
-        { stream: 'orders.tradesStream'; runtime: StreamRunRuntime } extends
+        { stream: 'orders.tradesStream'; runtime: StreamRuntime } extends
           StreamRunConfig ? false
           : true
       ),
@@ -40,7 +37,7 @@ describe('parseStreamRunConfig', () => {
           stream: 'marketdata.marketDataStream';
           requests: MarketDataStreamRequestConfig[];
           accounts: string[];
-          runtime: StreamRunRuntime;
+          runtime: StreamRuntime;
         } extends StreamRunConfig ? false
           : true
       )

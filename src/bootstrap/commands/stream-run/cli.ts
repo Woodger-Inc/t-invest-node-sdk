@@ -16,7 +16,8 @@ import { CliUsageError, type InferOptions, type InferProvidedOptions } from 'ico
 import { writeStreamLines } from '../../../infrastructure/stream-recording';
 import { defineSdkCommand } from '../../cli/contract';
 import { positiveSafeIntegerOption, withSdkOptions } from '../../args/command-options';
-import { parseStreamRunConfig, type StreamRunRuntime } from './config';
+import { parseStreamRunConfig } from './config';
+import type { StreamRuntime } from './runtime-options';
 import { streamRunFormats } from './reporter';
 import {
   runStreamRunSession,
@@ -76,7 +77,7 @@ async function prepareStream(
   const now = dependencies.now ?? (() => new Date());
   const elapsedNow = dependencies.elapsedNow ?? (() => performance.now());
   const config = parseStreamRunConfig(await readConfig(options.config));
-  const runtime = resolveStreamRunRuntime(config.runtime, options, provided);
+  const runtime = applyRuntimeOverrides(config.runtime, options, provided);
 
   return { config, runtime, clocks: { now, elapsedNow } };
 }
@@ -142,11 +143,11 @@ async function isConfigAlias(file: string, config: string): Promise<boolean> {
 }
 
 /** Заменяет настройки файла только явно переданными параметрами запуска. */
-function resolveStreamRunRuntime(
-  runtime: StreamRunRuntime,
+function applyRuntimeOverrides(
+  runtime: StreamRuntime,
   options: StreamRunOptions,
   provided: StreamRunProvidedOptions
-): StreamRunRuntime {
+): StreamRuntime {
   return {
     ...runtime,
     format: options.format,
