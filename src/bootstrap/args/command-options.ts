@@ -127,7 +127,25 @@ export function parseRequiredDateTimeOption(value: string | undefined, name: str
   return parseDateTimeOption(requireStringOption(value, name), name);
 }
 
-/** Принимает только цифры в диапазоне от 0 до максимума int32. Пропуск сохраняет как undefined. */
+/** Сравнивает моменты времени с учётом часовых поясов. Для открытого диапазона сравнение не нужно. */
+export function assertDateRange(from: Date | undefined, to: Date | undefined): void {
+  if (from !== undefined && to !== undefined && from.getTime() > to.getTime()) {
+    throw new CliUsageError(
+      "Expected '--from' to be earlier than or equal to '--to'"
+    );
+  }
+}
+
+export function parseDateRange(fromValue: string | undefined, toValue: string | undefined) {
+  const from = parseRequiredDateTimeOption(fromValue, 'from');
+  const to = parseRequiredDateTimeOption(toValue, 'to');
+
+  assertDateRange(from, to);
+
+  return { from, to };
+}
+
+/** Принимает целое число от 0 до максимума int32. Если опцию пропустили, возвращает 0. */
 export function parseOptionalNonNegativeInt32Option(
   value: string | undefined,
   name: string

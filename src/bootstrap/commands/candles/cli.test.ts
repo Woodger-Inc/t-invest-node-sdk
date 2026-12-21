@@ -1,7 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
 import { createCommandRunner } from '../command.test.runner';
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import {
   CandleInterval,
   GetCandlesRequest,
@@ -75,13 +74,9 @@ describe('candles/cli', () => {
   });
 
   describe('candlesCommand', () => {
-    test('calls getCandles and closes sdk', async () => {
-      let receivedOptions: TInvestOptions | undefined;
+    test('calls getCandles', async () => {
       let receivedRequest: GetCandlesRequest | undefined;
-      let closeCalls = 0;
-      const run = createCommandRunner(candlesCommand, (options) => {
-        receivedOptions = options;
-
+      const run = createCommandRunner(candlesCommand, () => {
         return {
           marketData: {
             async getCandles(request) {
@@ -92,9 +87,6 @@ describe('candles/cli', () => {
                 priceCurrency: 'rub'
               };
             }
-          },
-          close() {
-            closeCalls += 1;
           }
         };
       });
@@ -113,16 +105,11 @@ describe('candles/cli', () => {
         ]
       );
 
-      assert.deepEqual(receivedOptions, {
-        token: 'token',
-        endpoint: 'localhost:50051'
-      });
       assert.equal(receivedRequest?.instrumentId, 'BBG00QPYJ5H0');
       assert.equal(
         receivedRequest?.interval,
         CandleInterval.CANDLE_INTERVAL_1_MIN
       );
-      assert.equal(closeCalls, 1);
       assert.match(output, /10.5/);
     });
   });

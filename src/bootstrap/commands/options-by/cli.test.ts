@@ -1,7 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
 import { createCommandRunner } from '../command.test.runner';
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import type { FilterOptionsRequest, OptionsResponse } from '../../../generated/instruments';
 import { optionsByCommand, createOptionsByRequest } from './cli';
 
@@ -39,13 +38,9 @@ describe('options-by/cli', () => {
   });
 
   describe('optionsByCommand', () => {
-    test('calls optionsBy and closes sdk', async () => {
-      let receivedOptions: TInvestOptions | undefined;
+    test('calls optionsBy', async () => {
       let receivedRequest: FilterOptionsRequest | undefined;
-      let closeCalls = 0;
-      const run = createCommandRunner(optionsByCommand, (options) => {
-        receivedOptions = options;
-
+      const run = createCommandRunner(optionsByCommand, () => {
         return {
           instruments: {
             async optionsBy(request) {
@@ -53,9 +48,6 @@ describe('options-by/cli', () => {
 
               return response();
             }
-          },
-          close() {
-            closeCalls += 1;
           }
         };
       });
@@ -73,15 +65,10 @@ describe('options-by/cli', () => {
         ]
       );
 
-      assert.deepEqual(receivedOptions, {
-        token: 'token',
-        endpoint: 'localhost:50051'
-      });
       assert.deepEqual(receivedRequest, {
         basicAssetUid: 'asset-uid',
         basicAssetPositionUid: 'position-uid'
       });
-      assert.equal(closeCalls, 1);
       assert.deepEqual(JSON.parse(output), []);
     });
   });

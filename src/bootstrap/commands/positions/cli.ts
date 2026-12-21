@@ -2,7 +2,7 @@
  * Модуль CLI-команды `operation positions`.
  *
  * Здесь допустимы:
- * - объявление command path и option schema;
+ * - путь команды и подключение общей схемы опций;
  * - делегирование request mapping в command-owned mapper;
  * - вызов SDK из контекста команды и передача ответа в форматтер.
  *
@@ -12,8 +12,8 @@
 
 import type { PositionsRequest, PositionsResponse } from '../../../generated/operations';
 import { defineSdkCommand } from '../../cli/contract';
-import { withSdkOptions } from '../../args/command-options';
-import { formatPositions, positionsFormats } from './reporter';
+import { positionsOptionsSchema } from './options';
+import { formatPositions } from './reporter';
 import { createPositionsRequest } from './request.mapper';
 
 type PositionsSdk = {
@@ -25,17 +25,7 @@ type PositionsSdk = {
 export const positionsCommand = defineSdkCommand(
   {
     path: ['operation', 'positions'],
-    options: withSdkOptions({
-      'account-id': {
-        type: 'string',
-        required: true
-      },
-      format: {
-        type: 'string',
-        choices: positionsFormats,
-        default: 'table'
-      }
-    }),
+    options: positionsOptionsSchema,
     prepare({ options }) {
       return createPositionsRequest(options);
     }

@@ -24,13 +24,13 @@ import {
 import type { PortfolioStreamRequest, PositionsStreamRequest } from '../../../generated/operations';
 import type { TradesStreamRequest } from '../../../generated/orders';
 import { CliUsageError } from 'icore';
+import type { StreamRunConfig } from './config';
 import {
   resolveCandlesWaitingClose,
   type CandleSubscriptionConfig,
   type InstrumentSubscriptionConfig,
-  type OrderBookSubscriptionConfig,
-  type StreamRunConfig
-} from './config';
+  type OrderBookSubscriptionConfig
+} from './subscription-options';
 
 export function createMarketDataStreamRequests(config: StreamRunConfig): MarketDataRequest[] {
   if (config.stream !== 'marketdata.marketDataStream') {

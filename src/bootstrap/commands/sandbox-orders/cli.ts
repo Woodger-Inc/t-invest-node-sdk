@@ -2,7 +2,7 @@
  * Модуль CLI-команды `sandbox order list`.
  *
  * Здесь допустимы:
- * - объявление command path и option schema;
+ * - путь команды и подключение общей схемы опций;
  * - переиспользование общего production/Sandbox request mapper-а;
  * - вызов SDK из контекста команды и передача ответа в форматтер.
  *
@@ -12,9 +12,9 @@
 
 import type { GetOrdersRequest, GetOrdersResponse } from '../../../generated/orders';
 import { defineSdkCommand } from '../../cli/contract';
-import { withSdkOptions } from '../../args/command-options';
+import { ordersOptionsSchema } from '../orders/options';
 import { createOrdersRequest } from '../orders/request.mapper';
-import { formatOrders, ordersFormats } from '../orders/reporter';
+import { formatOrders } from '../orders/reporter';
 
 type SandboxOrdersSdk = {
   sandbox: {
@@ -25,17 +25,7 @@ type SandboxOrdersSdk = {
 export const sandboxOrdersCommand = defineSdkCommand(
   {
     path: ['sandbox', 'order', 'list'],
-    options: withSdkOptions({
-      'account-id': {
-        type: 'string',
-        required: true
-      },
-      format: {
-        type: 'string',
-        choices: ordersFormats,
-        default: 'table'
-      }
-    }),
+    options: ordersOptionsSchema,
     prepare({ options }) {
       return createOrdersRequest(options);
     }

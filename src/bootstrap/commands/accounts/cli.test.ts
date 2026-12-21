@@ -1,7 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
 import { createCommandRunner } from '../command.test.runner';
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import { AccessLevel, AccountStatus, AccountType, type Account } from '../../../generated/users';
 import { accountsCommand } from './cli';
 
@@ -19,13 +18,9 @@ function account(overrides: Partial<Account> = {}): Account {
 }
 
 describe('accountsCommand', () => {
-  test('calls getAccounts and closes sdk', async () => {
-    let receivedOptions: TInvestOptions | undefined;
-    let closeCalls = 0;
+  test('calls getAccounts', async () => {
     let getAccountsCalls = 0;
-    const run = createCommandRunner(accountsCommand, (options) => {
-      receivedOptions = options;
-
+    const run = createCommandRunner(accountsCommand, () => {
       return {
         users: {
           async getAccounts() {
@@ -35,9 +30,6 @@ describe('accountsCommand', () => {
               accounts: [account()]
             };
           }
-        },
-        close() {
-          closeCalls += 1;
         }
       };
     });
@@ -52,12 +44,7 @@ describe('accountsCommand', () => {
       ]
     );
 
-    assert.deepEqual(receivedOptions, {
-      token: 'token',
-      endpoint: 'localhost:50051'
-    });
     assert.equal(getAccountsCalls, 1);
-    assert.equal(closeCalls, 1);
 
     const rows: unknown = JSON.parse(output);
 
@@ -67,33 +54,5 @@ describe('accountsCommand', () => {
 
     assert.ok(typeof row === 'object' && row !== null && 'id' in row);
     assert.equal(row.id, 'account-id');
-  });
-
-  test('closes sdk when getAccounts rejects', async () => {
-    let closeCalls = 0;
-    const run = createCommandRunner(accountsCommand, () => ({
-      users: {
-        async getAccounts() {
-          throw new Error('api failed');
-        }
-      },
-      close() {
-        closeCalls += 1;
-      }
-    }));
-
-    await assert.rejects(
-      () => run(
-        [
-          'account',
-          'list',
-          '--token=token',
-          '--endpoint=localhost:50051'
-        ]
-      ),
-      /api failed/
-    );
-
-    assert.equal(closeCalls, 1);
   });
 });

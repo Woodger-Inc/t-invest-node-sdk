@@ -3,6 +3,7 @@ import { describe, test } from 'node:test';
 import { parseOptions } from 'icore';
 import {
   parseCommaSeparatedStringListOption,
+  parseDateRange,
   parseDateTimeOption,
   parseOptionalNonNegativeInt32Option,
   parseRequiredDateTimeOption,
@@ -204,6 +205,17 @@ describe('command-options', () => {
       assert.throws(
         () => parseRequiredDateTimeOption(undefined, 'from'),
         /Expected required argument '--from'/
+      );
+    });
+  });
+
+  describe('parseDateRange', () => {
+    test('accepts the same instant expressed with different offsets', () => {
+      const instant = new Date('2026-06-01T10:00:00Z');
+
+      assert.deepEqual(
+        parseDateRange('2026-06-01T13:00:00+03:00', '2026-06-01T10:00:00Z'),
+        { from: instant, to: instant }
       );
     });
   });

@@ -1,7 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
 import { createCommandRunner } from '../command.test.runner';
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import { InstrumentType } from '../../../generated/common';
 import type { AssetsRequest, AssetsResponse } from '../../../generated/instruments';
 import { assetsCommand, createAssetsRequest } from './cli';
@@ -47,13 +46,9 @@ describe('assets/cli', () => {
   });
 
   describe('assetsCommand', () => {
-    test('calls getAssets and closes sdk', async () => {
-      let receivedOptions: TInvestOptions | undefined;
+    test('calls getAssets', async () => {
       let receivedRequest: AssetsRequest | undefined;
-      let closeCalls = 0;
-      const run = createCommandRunner(assetsCommand, (options) => {
-        receivedOptions = options;
-
+      const run = createCommandRunner(assetsCommand, () => {
         return {
           instruments: {
             async getAssets(request) {
@@ -61,9 +56,6 @@ describe('assets/cli', () => {
 
               return response();
             }
-          },
-          close() {
-            closeCalls += 1;
           }
         };
       });
@@ -80,14 +72,9 @@ describe('assets/cli', () => {
         ]
       );
 
-      assert.deepEqual(receivedOptions, {
-        token: 'token',
-        endpoint: 'localhost:50051'
-      });
       assert.deepEqual(receivedRequest, {
         instrumentType: InstrumentType.INSTRUMENT_TYPE_SHARE
       });
-      assert.equal(closeCalls, 1);
       assert.deepEqual(JSON.parse(output), []);
     });
   });

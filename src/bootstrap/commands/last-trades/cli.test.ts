@@ -1,7 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
 import { createCommandRunner } from '../command.test.runner';
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import type { Quotation } from '../../../generated/common';
 import {
   GetLastTradesRequest,
@@ -69,13 +68,9 @@ describe('last-trades/cli', () => {
   });
 
   describe('lastTradesCommand', () => {
-    test('calls getLastTrades and closes sdk', async () => {
-      let receivedOptions: TInvestOptions | undefined;
+    test('calls getLastTrades', async () => {
       let receivedRequest: GetLastTradesRequest | undefined;
-      let closeCalls = 0;
-      const run = createCommandRunner(lastTradesCommand, (options) => {
-        receivedOptions = options;
-
+      const run = createCommandRunner(lastTradesCommand, () => {
         return {
           marketData: {
             async getLastTrades(request) {
@@ -83,9 +78,6 @@ describe('last-trades/cli', () => {
 
               return lastTradesResponse();
             }
-          },
-          close() {
-            closeCalls += 1;
           }
         };
       });
@@ -103,10 +95,6 @@ describe('last-trades/cli', () => {
         ]
       );
 
-      assert.deepEqual(receivedOptions, {
-        token: 'token',
-        endpoint: 'localhost:50051'
-      });
       assert.equal(receivedRequest?.instrumentId, 'BBG00QPYJ5H0');
       assert.equal(
         receivedRequest?.from?.toISOString(),
@@ -116,7 +104,6 @@ describe('last-trades/cli', () => {
         receivedRequest?.to?.toISOString(),
         '2026-06-19T11:00:00.000Z'
       );
-      assert.equal(closeCalls, 1);
 
       const rows: unknown = JSON.parse(output);
 

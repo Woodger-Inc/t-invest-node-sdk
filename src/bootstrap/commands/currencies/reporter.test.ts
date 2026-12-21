@@ -1,5 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
+import { testJsonReport } from '../reporter.test.contract';
 import {
   RealExchange,
   SecurityTradingStatus,
@@ -118,12 +119,6 @@ describe('currencies/reporter', () => {
       assert.doesNotMatch(output, /0\.0025/);
     });
 
-    test('formats report as json', () => {
-      const report = createCurrenciesReport([currency()]);
-
-      const output = formatCurrenciesReport(report, 'json');
-
-      assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);
-    });
+    testJsonReport(formatCurrenciesReport, () => createCurrenciesReport([currency()]));
   });
 });

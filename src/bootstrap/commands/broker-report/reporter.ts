@@ -9,7 +9,7 @@
 import type {
   BrokerReportItemReport,
   BrokerReportPageReport,
-  BrokerReportReport
+  BrokerReportResult
 } from '../../../application/reports';
 import type {
   BrokerReport,
@@ -73,7 +73,7 @@ function createBrokerReportPage(report: GetBrokerReportResponse): BrokerReportPa
   };
 }
 
-export function createBrokerReportReport(response: BrokerReportResponse): BrokerReportReport {
+export function createBrokerReportResult(response: BrokerReportResponse): BrokerReportResult {
   if (response.generateBrokerReportResponse !== undefined) {
     return {
       type: 'generate',
@@ -129,8 +129,8 @@ function formatBrokerReportPage(report: BrokerReportPageReport): string {
   ].join('\n');
 }
 
-export function formatBrokerReportReport(
-  report: BrokerReportReport,
+export function formatBrokerReportResult(
+  report: BrokerReportResult,
   format: BrokerReportFormat
 ): string {
   if (format === 'json') {
@@ -152,5 +152,5 @@ export function formatBrokerReport(
   response: BrokerReportResponse,
   format: BrokerReportFormat
 ): string {
-  return formatBrokerReportReport(createBrokerReportReport(response), format);
+  return formatBrokerReportResult(createBrokerReportResult(response), format);
 }

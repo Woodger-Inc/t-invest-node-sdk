@@ -1,39 +1,9 @@
-/**
- * Модуль side-effect command args хранит общую защиту mutating CLI-команд.
- *
- * Здесь допустимы:
- * - общий `--confirm` contract;
- * - применение package config policy для side-effect confirmation;
- * - parsing денежных decimal values для generated quotation;
- * - ошибки, останавливающие side-effect command до SDK call;
- *
- * Здесь не должно быть конкретных order/sandbox request mappings.
- */
-
+/** Преобразование цены и суммы пополнения в Quotation без округления. */
 import type { Quotation } from '../../generated/common';
 import { CliUsageError } from 'icore';
-import { defaultConfig } from '../sdk-config';
 
 // Quotation.nano хранит дробную часть в наноединицах.
 const quotationFractionDigits = 9;
-
-export const sideEffectConfirmationOptionsSchema = {
-  confirm: {
-    type: 'boolean'
-  }
-} as const;
-
-/** Прерывает изменяющую данные команду до вызова SDK, если настройки требуют --confirm. */
-export function assertSideEffectConfirmed(
-  confirm: boolean | undefined,
-  requireConfirmation: boolean = defaultConfig.requireSideEffectConfirmation
-): void {
-  if (requireConfirmation && confirm !== true) {
-    throw new CliUsageError(
-      "Expected '--confirm' to execute side-effect command"
-    );
-  }
-}
 
 /** Разбирает положительное число с точностью до девяти знаков после точки без округления. */
 export function parsePositiveQuotationOption(value: string, name: string): Quotation {

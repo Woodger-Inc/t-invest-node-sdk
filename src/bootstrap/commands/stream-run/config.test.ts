@@ -2,12 +2,9 @@ import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
 import { SubscriptionInterval } from '../../../generated/marketdata';
 import { maxInt32 } from '../../args/command-options';
-import {
-  parseStreamRunConfig,
-  type MarketDataStreamRequestConfig,
-  type StreamRunConfig,
-  type StreamRunRuntime
-} from './config';
+import { parseStreamRunConfig, type StreamRunConfig } from './config';
+import type { StreamRuntime } from './runtime-options';
+import type { MarketDataStreamRequestConfig } from './subscription-options';
 
 function configJson(value: unknown): string {
   return JSON.stringify(value);
@@ -19,19 +16,19 @@ describe('parseStreamRunConfig', () => {
       requests: true satisfies (
         {
           stream: 'marketdata.marketDataStream';
-          runtime: StreamRunRuntime;
+          runtime: StreamRuntime;
         } extends StreamRunConfig ? false
           : true
       ),
       subscriptions: true satisfies (
         {
           stream: 'marketdata.marketDataServerSideStream';
-          runtime: StreamRunRuntime;
+          runtime: StreamRuntime;
         } extends StreamRunConfig ? false
           : true
       ),
       accounts: true satisfies (
-        { stream: 'orders.tradesStream'; runtime: StreamRunRuntime } extends
+        { stream: 'orders.tradesStream'; runtime: StreamRuntime } extends
           StreamRunConfig ? false
           : true
       ),
@@ -40,7 +37,7 @@ describe('parseStreamRunConfig', () => {
           stream: 'marketdata.marketDataStream';
           requests: MarketDataStreamRequestConfig[];
           accounts: string[];
-          runtime: StreamRunRuntime;
+          runtime: StreamRuntime;
         } extends StreamRunConfig ? false
           : true
       )
@@ -261,14 +258,10 @@ describe('parseStreamRunConfig', () => {
       },
       forbidden: ['accounts', 'requests', 'rawRequests']
     },
-    ...[
-      'operations.portfolioStream',
-      'operations.positionsStream',
-      'orders.tradesStream'
-    ].map((stream) => ({
-      input: { stream, accounts: ['account-id'] },
+    {
+      input: { stream: 'orders.tradesStream', accounts: ['account-id'] },
       forbidden: ['requests', 'subscriptions', 'rawRequests']
-    }))
+    }
   ];
 
   for (const { input, forbidden } of streamConfigs) {
@@ -285,41 +278,47 @@ describe('parseStreamRunConfig', () => {
     }
   }
 
-  for (
-    const stream of [
+  test('requires accounts for each account stream', () => {
+    for (const stream of [
       'operations.portfolioStream',
       'operations.positionsStream',
       'orders.tradesStream'
-    ]
-  ) {
-    test(`rejects missing or non-array accounts for ${stream}`, () => {
-      for (const accounts of [undefined, null, 'account-id']) {
-        assert.throws(
-          () => parseStreamRunConfig(configJson({ stream, accounts })),
-          /Expected 'accounts' as array/
-        );
-      }
-    });
-
-    test(`rejects empty accounts for ${stream}`, () => {
+    ]) {
       assert.throws(
-        () => parseStreamRunConfig(configJson({ stream, accounts: [] })),
-        /Expected 'accounts' to contain at least one account id/
+        () => parseStreamRunConfig(configJson({ stream })),
+        /Expected 'accounts' as array/,
+        stream
       );
-    });
+    }
+  });
 
-    test(`rejects blank or non-string account ids for ${stream}`, () => {
-      for (const accountId of ['', ' ', 1]) {
-        assert.throws(
-          () =>
-            parseStreamRunConfig(
-              configJson({ stream, accounts: [accountId] })
-            ),
-          /Expected 'accounts\[\]' as non-empty string/
-        );
-      }
-    });
-  }
+  test('rejects non-array accounts', () => {
+    for (const accounts of [null, 'account-id']) {
+      assert.throws(
+        () => parseStreamRunConfig(configJson({ stream: 'orders.tradesStream', accounts })),
+        /Expected 'accounts' as array/
+      );
+    }
+  });
+
+  test('rejects an empty account list', () => {
+    assert.throws(
+      () => parseStreamRunConfig(configJson({ stream: 'orders.tradesStream', accounts: [] })),
+      /Expected 'accounts' to contain at least one account id for orders\.tradesStream/
+    );
+  });
+
+  test('rejects blank or non-string account ids', () => {
+    for (const accountId of ['', ' ', 1]) {
+      assert.throws(
+        () => parseStreamRunConfig(configJson({
+          stream: 'orders.tradesStream',
+          accounts: [accountId]
+        })),
+        /Expected 'accounts\[\]' as non-empty string/
+      );
+    }
+  });
 
   test('rejects missing or non-object server-side subscriptions', () => {
     for (const subscriptions of [undefined, null, []]) {

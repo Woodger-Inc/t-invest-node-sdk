@@ -1,7 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
 import { createCommandRunner } from '../command.test.runner';
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import type { GetUserTariffResponse } from '../../../generated/users';
 import { userTariffCommand } from './cli';
 
@@ -26,14 +25,10 @@ function response(overrides: Partial<GetUserTariffResponse> = {}): GetUserTariff
 }
 
 describe('userTariffCommand', () => {
-  test('prints both rate-limit windows from getUserTariff and closes sdk', async () => {
-    let receivedOptions: TInvestOptions | undefined;
+  test('prints both rate-limit windows from getUserTariff', async () => {
     let receivedRequest: Record<string, never> | undefined;
     let getUserTariffCalls = 0;
-    let closeCalls = 0;
-    const run = createCommandRunner(userTariffCommand, (options) => {
-      receivedOptions = options;
-
+    const run = createCommandRunner(userTariffCommand, () => {
       return {
         users: {
           async getUserTariff(request) {
@@ -42,9 +37,6 @@ describe('userTariffCommand', () => {
 
             return response();
           }
-        },
-        close() {
-          closeCalls += 1;
         }
       };
     });
@@ -59,13 +51,8 @@ describe('userTariffCommand', () => {
       ]
     );
 
-    assert.deepEqual(receivedOptions, {
-      token: 'token',
-      endpoint: 'localhost:50051'
-    });
     assert.equal(getUserTariffCalls, 1);
     assert.deepEqual(receivedRequest, {});
-    assert.equal(closeCalls, 1);
     assert.deepEqual(JSON.parse(output).unaryLimits, [{
       limitPerMinute: 900,
       limitPerSecond: 15,

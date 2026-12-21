@@ -1,7 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
 import { createCommandRunner } from '../command.test.runner';
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import type { Brand, GetBrandsRequest, GetBrandsResponse } from '../../../generated/instruments';
 import { brandsCommand } from './cli';
 
@@ -27,14 +26,10 @@ function response(overrides: Partial<GetBrandsResponse> = {}): GetBrandsResponse
 }
 
 describe('brandsCommand', () => {
-  test('calls getBrands and closes sdk', async () => {
-    let receivedOptions: TInvestOptions | undefined;
+  test('calls getBrands', async () => {
     let receivedRequest: GetBrandsRequest | undefined;
     let getBrandsCalls = 0;
-    let closeCalls = 0;
-    const run = createCommandRunner(brandsCommand, (options) => {
-      receivedOptions = options;
-
+    const run = createCommandRunner(brandsCommand, () => {
       return {
         instruments: {
           async getBrands(request) {
@@ -43,9 +38,6 @@ describe('brandsCommand', () => {
 
             return response();
           }
-        },
-        close() {
-          closeCalls += 1;
         }
       };
     });
@@ -61,13 +53,8 @@ describe('brandsCommand', () => {
       ]
     );
 
-    assert.deepEqual(receivedOptions, {
-      token: 'token',
-      endpoint: 'localhost:50051'
-    });
     assert.equal(getBrandsCalls, 1);
     assert.deepEqual(receivedRequest, { paging: undefined });
-    assert.equal(closeCalls, 1);
 
     const rows: unknown = JSON.parse(output);
 

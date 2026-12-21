@@ -1,5 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
+import { testJsonReport } from '../reporter.test.contract';
 import type { AccruedInterest } from '../../../generated/instruments';
 import { createAccruedInterestsReport, formatAccruedInterestsReport } from './reporter';
 
@@ -67,12 +68,8 @@ describe('accrued-interests/reporter', () => {
       assert.match(output, /2026-01-02T03:04:05\.000Z\s+10\.25\s+5\.5\s+1000/);
     });
 
-    test('formats report as json', () => {
-      const report = createAccruedInterestsReport([accruedInterest()]);
-
-      const output = formatAccruedInterestsReport(report, 'json');
-
-      assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);
-    });
+    testJsonReport(formatAccruedInterestsReport, () =>
+      createAccruedInterestsReport([accruedInterest()])
+    );
   });
 });

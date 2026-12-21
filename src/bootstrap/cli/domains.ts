@@ -34,6 +34,8 @@ type CliPreferredPath = typeof cliPathAliases[number]['preferred'];
 export type CliCommandName =
   | CommandPathName<CliPreferredPath>
   | 'stream run'
+  | 'stream record'
+  | 'stream replay'
   | 'mcp serve'
   | 'help'
   | 'version';

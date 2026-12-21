@@ -1,7 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
 import { createCommandRunner } from '../command.test.runner';
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import type { MoneyValue } from '../../../generated/common';
 import {
   OrderDirection,
@@ -52,13 +51,9 @@ function ordersResponse(overrides: Partial<GetOrdersResponse> = {}): GetOrdersRe
 }
 
 describe('ordersCommand', () => {
-  test('calls getOrders and closes sdk', async () => {
-    let receivedOptions: TInvestOptions | undefined;
+  test('calls getOrders', async () => {
     let receivedRequest: GetOrdersRequest | undefined;
-    let closeCalls = 0;
-    const run = createCommandRunner(ordersCommand, (options) => {
-      receivedOptions = options;
-
+    const run = createCommandRunner(ordersCommand, () => {
       return {
         orders: {
           async getOrders(request) {
@@ -66,9 +61,6 @@ describe('ordersCommand', () => {
 
             return ordersResponse();
           }
-        },
-        close() {
-          closeCalls += 1;
         }
       };
     });
@@ -84,12 +76,7 @@ describe('ordersCommand', () => {
       ]
     );
 
-    assert.deepEqual(receivedOptions, {
-      token: 'token',
-      endpoint: 'localhost:50051'
-    });
     assert.deepEqual(receivedRequest, { accountId: 'account-id' });
-    assert.equal(closeCalls, 1);
 
     const rows: unknown = JSON.parse(output);
 

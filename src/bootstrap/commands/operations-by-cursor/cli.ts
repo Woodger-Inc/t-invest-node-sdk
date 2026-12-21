@@ -2,7 +2,7 @@
  * Модуль CLI-команды `operation page`.
  *
  * Здесь допустимы:
- * - объявление command path и option schema;
+ * - путь команды и подключение общей схемы опций;
  * - делегирование request mapping в command-owned mapper;
  * - вызов SDK из контекста команды и передача ответа в форматтер.
  *
@@ -15,8 +15,8 @@ import {
   type GetOperationsByCursorResponse
 } from '../../../generated/operations';
 import { defineSdkCommand } from '../../cli/contract';
-import { withSdkOptions } from '../../args/command-options';
-import { formatOperationsByCursor, operationsByCursorFormats } from './reporter';
+import { operationsByCursorOptionsSchema } from './options';
+import { formatOperationsByCursor } from './reporter';
 import { createOperationsByCursorRequest } from './request.mapper';
 
 type OperationsByCursorSdk = {
@@ -27,62 +27,10 @@ type OperationsByCursorSdk = {
   };
 };
 
-const operationStateNames = [
-  'unspecified',
-  'executed',
-  'canceled',
-  'progress'
-] as const;
-
 export const operationsByCursorCommand = defineSdkCommand(
   {
     path: ['operation', 'page'],
-    options: withSdkOptions({
-      'account-id': {
-        type: 'string',
-        required: true
-      },
-      'instrument-id': {
-        type: 'string'
-      },
-      from: {
-        type: 'string'
-      },
-      to: {
-        type: 'string'
-      },
-      cursor: {
-        type: 'string'
-      },
-      limit: {
-        type: 'string'
-      },
-      'operation-type': {
-        type: 'string'
-      },
-      state: {
-        type: 'string',
-        choices: operationStateNames,
-        default: 'unspecified'
-      },
-      'without-commissions': {
-        type: 'boolean',
-        default: false
-      },
-      'without-trades': {
-        type: 'boolean',
-        default: false
-      },
-      'without-overnights': {
-        type: 'boolean',
-        default: false
-      },
-      format: {
-        type: 'string',
-        choices: operationsByCursorFormats,
-        default: 'table'
-      }
-    }),
+    options: operationsByCursorOptionsSchema,
     prepare({ options }) {
       return createOperationsByCursorRequest(options);
     }

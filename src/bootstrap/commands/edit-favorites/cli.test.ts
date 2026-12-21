@@ -1,7 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
 import { createCommandRunner } from '../command.test.runner';
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import { InstrumentType } from '../../../generated/common';
 import {
   EditFavoritesActionType,
@@ -76,13 +75,9 @@ describe('edit-favorites/cli', () => {
       assert.equal(sdkCreated, false);
     });
 
-    test('calls editFavorites and closes sdk', async () => {
-      let receivedOptions: TInvestOptions | undefined;
+    test('calls editFavorites', async () => {
       let receivedRequest: EditFavoritesRequest | undefined;
-      let closeCalls = 0;
-      const run = createCommandRunner(editFavoritesCommand, (options) => {
-        receivedOptions = options;
-
+      const run = createCommandRunner(editFavoritesCommand, () => {
         return {
           instruments: {
             async editFavorites(request) {
@@ -90,9 +85,6 @@ describe('edit-favorites/cli', () => {
 
               return editFavoritesResponse();
             }
-          },
-          close() {
-            closeCalls += 1;
           }
         };
       });
@@ -111,10 +103,6 @@ describe('edit-favorites/cli', () => {
         ]
       );
 
-      assert.deepEqual(receivedOptions, {
-        token: 'token',
-        endpoint: 'localhost:50051'
-      });
       assert.deepEqual(receivedRequest, {
         instruments: [
           {
@@ -125,7 +113,6 @@ describe('edit-favorites/cli', () => {
         actionType: EditFavoritesActionType.EDIT_FAVORITES_ACTION_TYPE_ADD,
         groupId: undefined
       });
-      assert.equal(closeCalls, 1);
 
       const rows: unknown = JSON.parse(output);
 

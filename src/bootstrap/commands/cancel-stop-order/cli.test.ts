@@ -1,7 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
 import { createCommandRunner } from '../command.test.runner';
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import type { CancelStopOrderRequest } from '../../../generated/stoporders';
 import { cancelStopOrderCommand } from './cli';
 
@@ -28,13 +27,9 @@ describe('cancelStopOrderCommand', () => {
     assert.equal(sdkCreated, false);
   });
 
-  test('calls cancelStopOrder and closes sdk', async () => {
-    let receivedOptions: TInvestOptions | undefined;
+  test('calls cancelStopOrder', async () => {
     let receivedRequest: CancelStopOrderRequest | undefined;
-    let closeCalls = 0;
-    const run = createCommandRunner(cancelStopOrderCommand, (options) => {
-      receivedOptions = options;
-
+    const run = createCommandRunner(cancelStopOrderCommand, () => {
       return {
         stopOrders: {
           async cancelStopOrder(request) {
@@ -44,9 +39,6 @@ describe('cancelStopOrderCommand', () => {
               time: new Date('2026-06-19T10:00:00.000Z')
             };
           }
-        },
-        close() {
-          closeCalls += 1;
         }
       };
     });
@@ -64,15 +56,10 @@ describe('cancelStopOrderCommand', () => {
       ]
     );
 
-    assert.deepEqual(receivedOptions, {
-      token: 'token',
-      endpoint: 'localhost:50051'
-    });
     assert.deepEqual(receivedRequest, {
       accountId: 'account-id',
       stopOrderId: 'stop-order-id'
     });
-    assert.equal(closeCalls, 1);
     assert.equal(JSON.parse(output).time, '2026-06-19T10:00:00.000Z');
   });
 });

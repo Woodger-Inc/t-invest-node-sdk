@@ -1,5 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
+import { testJsonReport } from '../reporter.test.contract';
 import type { CountryResponse } from '../../../generated/instruments';
 import { createCountriesReport, formatCountriesReport } from './reporter';
 
@@ -40,12 +41,6 @@ describe('countries/reporter', () => {
       assert.match(output, /RU\s+RUS\s+Russian Federation\s+Russia/);
     });
 
-    test('formats report as json', () => {
-      const report = createCountriesReport([country()]);
-
-      const output = formatCountriesReport(report, 'json');
-
-      assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);
-    });
+    testJsonReport(formatCountriesReport, () => createCountriesReport([country()]));
   });
 });

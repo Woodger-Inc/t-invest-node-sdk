@@ -1,7 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
 import { createCommandRunner } from '../command.test.runner';
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import type { CancelOrderRequest } from '../../../generated/orders';
 import { cancelOrderCommand } from './cli';
 
@@ -22,13 +21,9 @@ describe('cancelOrderCommand', () => {
     assert.equal(sdkCreated, false);
   });
 
-  test('calls cancelOrder and closes sdk', async () => {
-    let receivedOptions: TInvestOptions | undefined;
+  test('calls cancelOrder', async () => {
     let receivedRequest: CancelOrderRequest | undefined;
-    let closeCalls = 0;
-    const run = createCommandRunner(cancelOrderCommand, (options) => {
-      receivedOptions = options;
-
+    const run = createCommandRunner(cancelOrderCommand, () => {
       return {
         orders: {
           async cancelOrder(request) {
@@ -39,9 +34,6 @@ describe('cancelOrderCommand', () => {
               responseMetadata: undefined
             };
           }
-        },
-        close() {
-          closeCalls += 1;
         }
       };
     });
@@ -59,15 +51,10 @@ describe('cancelOrderCommand', () => {
       ]
     );
 
-    assert.deepEqual(receivedOptions, {
-      token: 'token',
-      endpoint: 'localhost:50051'
-    });
     assert.deepEqual(receivedRequest, {
       accountId: 'account-id',
       orderId: 'order-id'
     });
-    assert.equal(closeCalls, 1);
     assert.equal(JSON.parse(output).time, '2026-06-19T10:00:00.000Z');
   });
 });

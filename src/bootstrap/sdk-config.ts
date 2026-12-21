@@ -50,6 +50,10 @@ interface UnaryServiceDefinitionContract {
 }
 
 const packageUnaryLimits = compileUnaryLimits(packageConfig.unaryLimits);
+const rulesByBucket = Map.groupBy(
+  Object.keys(packageUnaryLimits.buckets),
+  (rule) => packageUnaryLimits.buckets[rule]
+);
 
 const unaryServiceDefinitions: readonly UnaryServiceDefinitionContract[] = [
   InstrumentsServiceDefinition,
@@ -102,47 +106,13 @@ export function resolveSdkInstanceOptions(options: TInvestOptions): ResolvedTInv
  */
 export function resolveUnaryLimitConfig(overrides?: UnaryLimits): UnaryLimitConfig {
   try {
-    const buckets = {
-      ...packageUnaryLimits.buckets
-    };
     const limits = cloneUnaryLimits({
       ...defaultConfig.unaryLimits,
       ...overrides
     });
 
-    const limitsByBucket = new Map<
-      string,
-      (UnaryLimits[string] | undefined)[]
-    >();
-
-    for (const [key, bucket] of Object.entries(buckets)) {
-      const limit = limits[key];
-      const bucketLimits = limitsByBucket.get(bucket) ?? [];
-
-      bucketLimits.push(limit);
-      limitsByBucket.set(bucket, bucketLimits);
-    }
-
-    // Измененный method limit отсоединяется, только если иначе группа получила
-    // бы разные значения. Согласованный override всей группы сохраняет bucket.
-    for (const [key, bucket] of Object.entries(buckets)) {
-      const bucketLimits = limitsByBucket.get(bucket);
-      const firstLimit = bucketLimits?.[0];
-      const hasOneDefinedLimit = firstLimit !== undefined
-        && bucketLimits?.every(
-            (limit) => sameUnaryLimit(firstLimit, limit)
-          ) === true;
-
-      if (
-        !hasOneDefinedLimit
-        && !sameUnaryLimit(packageUnaryLimits.limits[key], limits[key])
-      ) {
-        delete buckets[key];
-      }
-    }
-
     const resolvedConfig = {
-      buckets,
+      buckets: resolveUnaryBuckets(limits),
       limits
     };
 
@@ -161,6 +131,32 @@ export function resolveUnaryLimitConfig(overrides?: UnaryLimits): UnaryLimitConf
       }
     );
   }
+}
+
+/**
+ * Если все методы получили одну и ту же квоту, они по-прежнему расходуют её вместе.
+ * Иначе из группы выходят только методы с изменённой или удалённой квотой.
+ */
+function resolveUnaryBuckets(limits: UnaryLimits): UnaryLimitConfig['buckets'] {
+  const buckets = { ...packageUnaryLimits.buckets };
+
+  for (const rules of rulesByBucket.values()) {
+    const [firstLimit, ...otherLimits] = rules.map((rule) => limits[rule]);
+    const hasUniformLimit = firstLimit !== undefined
+      && otherLimits.every((limit) => sameUnaryLimit(firstLimit, limit));
+
+    if (hasUniformLimit) {
+      continue;
+    }
+
+    for (const rule of rules) {
+      if (!sameUnaryLimit(packageUnaryLimits.limits[rule], limits[rule])) {
+        delete buckets[rule];
+      }
+    }
+  }
+
+  return buckets;
 }
 
 /**

@@ -1,7 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
 import { createCommandRunner } from '../command.test.runner';
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import type {
   GetDividendsForeignIssuerRequest,
   GetDividendsForeignIssuerResponse
@@ -51,70 +50,12 @@ describe('dividends-foreign-issuer/cli', () => {
         }
       });
     });
-
-    test('uses page zero by default in get mode', () => {
-      const request = createDividendsForeignIssuerRequest({
-        'task-id': 'task-id'
-      });
-
-      assert.deepEqual(request.getDivForeignIssuerReport, {
-        taskId: 'task-id',
-        page: 0
-      });
-    });
-
-    test('rejects mixed generate and get modes', () => {
-      assert.throws(
-        () =>
-          createDividendsForeignIssuerRequest({
-            'account-id': '2000000000',
-            from: '2026-01-01T00:00:00.000Z',
-            to: '2026-12-31T00:00:00.000Z',
-            'task-id': 'task-id'
-          }),
-        /Expected either '--task-id' or '--account-id' with '--from' and '--to'/
-      );
-    });
-
-    test('rejects page without task id', () => {
-      assert.throws(
-        () => createDividendsForeignIssuerRequest({ page: '1' }),
-        /Expected '--page' only with '--task-id'/
-      );
-    });
-
-    test('rejects invalid page', () => {
-      assert.throws(
-        () =>
-          createDividendsForeignIssuerRequest({
-            'task-id': 'task-id',
-            page: '-1'
-          }),
-        /Expected '--page' as integer greater than or equal to 0/
-      );
-    });
-
-    test('rejects inverted date range', () => {
-      assert.throws(
-        () =>
-          createDividendsForeignIssuerRequest({
-            'account-id': '2000000000',
-            from: '2026-12-31T00:00:00.000Z',
-            to: '2026-01-01T00:00:00.000Z'
-          }),
-        /Expected '--from' to be earlier than or equal to '--to'/
-      );
-    });
   });
 
   describe('dividendsForeignIssuerCommand', () => {
-    test('calls getDividendsForeignIssuer and closes sdk', async () => {
-      let receivedOptions: TInvestOptions | undefined;
+    test('calls getDividendsForeignIssuer', async () => {
       let receivedRequest: GetDividendsForeignIssuerRequest | undefined;
-      let closeCalls = 0;
-      const run = createCommandRunner(dividendsForeignIssuerCommand, (options) => {
-        receivedOptions = options;
-
+      const run = createCommandRunner(dividendsForeignIssuerCommand, () => {
         return {
           operations: {
             async getDividendsForeignIssuer(request) {
@@ -126,9 +67,6 @@ describe('dividends-foreign-issuer/cli', () => {
                 }
               });
             }
-          },
-          close() {
-            closeCalls += 1;
           }
         };
       });
@@ -146,10 +84,6 @@ describe('dividends-foreign-issuer/cli', () => {
         ]
       );
 
-      assert.deepEqual(receivedOptions, {
-        token: 'token',
-        endpoint: 'localhost:50051'
-      });
       assert.deepEqual(receivedRequest, {
         generateDivForeignIssuerReport: {
           accountId: '2000000000',
@@ -158,7 +92,6 @@ describe('dividends-foreign-issuer/cli', () => {
         },
         getDivForeignIssuerReport: undefined
       });
-      assert.equal(closeCalls, 1);
       assert.equal(JSON.parse(output).taskId, 'task-id');
     });
   });

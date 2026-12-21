@@ -1,7 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
 import { createCommandRunner } from '../command.test.runner';
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import {
   InstrumentIdType,
   type FutureResponse,
@@ -17,13 +16,9 @@ function futureResponse(overrides: Partial<FutureResponse> = {}): FutureResponse
 }
 
 describe('futureCommand', () => {
-  test('calls futureBy and closes sdk', async () => {
-    let receivedOptions: TInvestOptions | undefined;
+  test('calls futureBy', async () => {
     let receivedRequest: InstrumentRequest | undefined;
-    let closeCalls = 0;
-    const run = createCommandRunner(futureCommand, (options) => {
-      receivedOptions = options;
-
+    const run = createCommandRunner(futureCommand, () => {
       return {
         instruments: {
           async futureBy(request) {
@@ -31,9 +26,6 @@ describe('futureCommand', () => {
 
             return futureResponse();
           }
-        },
-        close() {
-          closeCalls += 1;
         }
       };
     });
@@ -52,16 +44,11 @@ describe('futureCommand', () => {
       ]
     );
 
-    assert.deepEqual(receivedOptions, {
-      token: 'token',
-      endpoint: 'localhost:50051'
-    });
     assert.deepEqual(receivedRequest, {
       id: 'SiM6',
       idType: InstrumentIdType.INSTRUMENT_ID_TYPE_TICKER,
       classCode: 'SPBFUT'
     });
-    assert.equal(closeCalls, 1);
     assert.equal(JSON.parse(output), null);
   });
 });

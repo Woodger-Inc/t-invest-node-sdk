@@ -2,7 +2,7 @@
  * Модуль CLI-команды `account list`.
  *
  * Здесь допустимы:
- * - объявление command path и option schema;
+ * - путь команды и подключение общей схемы опций;
  * - преобразование CLI options в generated request;
  * - вызов SDK из контекста команды и передача ответа в форматтер.
  *
@@ -11,9 +11,9 @@
  */
 
 import { defineSdkCommand } from '../../cli/contract';
-import { withSdkOptions } from '../../args/command-options';
+import { accountsOptionsSchema } from './options';
 import type { GetAccountsResponse } from '../../../generated/users';
-import { accountsFormats, formatAccounts } from './reporter';
+import { formatAccounts } from './reporter';
 
 type AccountsSdk = {
   users: {
@@ -24,13 +24,7 @@ type AccountsSdk = {
 export const accountsCommand = defineSdkCommand(
   {
     path: ['account', 'list'],
-    options: withSdkOptions({
-      format: {
-        type: 'string',
-        choices: accountsFormats,
-        default: 'table'
-      }
-    }),
+    options: accountsOptionsSchema,
     prepare() {
       return {};
     }

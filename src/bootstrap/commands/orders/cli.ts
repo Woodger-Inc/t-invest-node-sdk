@@ -2,7 +2,7 @@
  * Модуль CLI-команды `order list`.
  *
  * Здесь допустимы:
- * - объявление command path и option schema;
+ * - путь команды и подключение общей схемы опций;
  * - делегирование request mapping в command-owned mapper;
  * - вызов SDK из контекста команды и передача ответа в форматтер.
  *
@@ -12,8 +12,8 @@
 
 import type { GetOrdersRequest, GetOrdersResponse } from '../../../generated/orders';
 import { defineSdkCommand } from '../../cli/contract';
-import { withSdkOptions } from '../../args/command-options';
-import { formatOrders, ordersFormats } from './reporter';
+import { ordersOptionsSchema } from './options';
+import { formatOrders } from './reporter';
 import { createOrdersRequest } from './request.mapper';
 
 type OrdersSdk = {
@@ -25,17 +25,7 @@ type OrdersSdk = {
 export const ordersCommand = defineSdkCommand(
   {
     path: ['order', 'list'],
-    options: withSdkOptions({
-      'account-id': {
-        type: 'string',
-        required: true
-      },
-      format: {
-        type: 'string',
-        choices: ordersFormats,
-        default: 'table'
-      }
-    }),
+    options: ordersOptionsSchema,
     prepare({ options }) {
       return createOrdersRequest(options);
     }

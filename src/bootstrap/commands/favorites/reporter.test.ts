@@ -1,5 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
+import { testJsonReport } from '../reporter.test.contract';
 import { InstrumentType } from '../../../generated/common';
 import type { FavoriteInstrument } from '../../../generated/instruments';
 import { createFavoritesReport, formatFavoritesReport } from './reporter';
@@ -52,12 +53,6 @@ describe('favorites/reporter', () => {
       assert.match(output, /BBG00QPYJ5H0\s+TCSG\s+TQBR\s+RU000A107UL4\s+share/);
     });
 
-    test('formats report as json', () => {
-      const report = createFavoritesReport([favoriteInstrument()]);
-
-      const output = formatFavoritesReport(report, 'json');
-
-      assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);
-    });
+    testJsonReport(formatFavoritesReport, () => createFavoritesReport([favoriteInstrument()]));
   });
 });

@@ -1,5 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
+import { testJsonReport } from '../reporter.test.contract';
 import { InstrumentType } from '../../../generated/common';
 import { AssetType, type AssetFull, type AssetResponse } from '../../../generated/instruments';
 import { createAssetReport, formatAssetReport } from './reporter';
@@ -155,13 +156,7 @@ describe('asset/reporter', () => {
       assert.doesNotMatch(output, /Banking services/);
     });
 
-    test('formats report as json', () => {
-      const report = createAssetReport(response());
-
-      const output = formatAssetReport(report, 'json');
-
-      assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);
-    });
+    testJsonReport(formatAssetReport, () => createAssetReport(response()));
 
     test('formats missing asset as json null and table header', () => {
       assert.equal(formatAssetReport(null, 'json'), 'null\n');

@@ -2,7 +2,7 @@
 
 > Type: Reference. [Публичные экспорты](https://github.com/Woodger-Inc/t-invest-node-sdk/blob/main/src/index.ts) и [сигнатуры методов](https://github.com/Woodger-Inc/t-invest-node-sdk/blob/main/src/application/dto/t-invest-services.ts) пакета `@woodger/t-invest-node-sdk`.
 
-Импортируйте классы, функции и типы из `@woodger/t-invest-node-sdk`. Для работы нужен Node.js 20.19.0 или новее. В справочнике `sdk` обозначает экземпляр [`TInvestNodeSDK`](./api/client.md).
+Импортируйте классы, функции и типы из `@woodger/t-invest-node-sdk`. Для работы нужен Node.js 24.8.0 или новее. В справочнике `sdk` обозначает экземпляр [`TInvestNodeSDK`](./api/client.md).
 
 [Установка и первый запрос](../readme.md#установить-модуль) · [Примеры на сайте проекта](https://woodger.org/ru/t-invest-node-sdk/examples) · [CLI и MCP](./cli-reference.md)
 
@@ -12,6 +12,7 @@
 | --- | --- |
 | [`TInvestNodeSDK`](./api/client.md) | Конструктор, `TInvestOptions`, `TInvestTlsOptions`, клиенты сервисов и [`close()`](./api/client.md#close). |
 | [`TInvestCallOptions`](./api/call-options.md) | `AbortSignal`, `TInvestMetadata`, `TInvestMetadataValue`, `onHeader` и `onTrailer`. |
+| [`recordStream()` и `replayStream()`](./api/stream-recording.md) | Запись и чтение JSONL, `RecordStreamOptions` и `ReplayStreamOptions`. |
 | [`SdkError`](./api/errors.md) | `isSdkError()`, `SdkErrorCode`, `SdkErrorSource` и `SdkErrorOptions`. |
 | [`defaultConfig`](./api/unary-limits.md) | `TInvestNodeSDKConfig`, `defineUnaryLimits()`, `createInMemoryUnaryLimiter()` и `TInvestUnaryLimiter`. |
 | [Типы сообщений](./api/messages.md) | `DeepPartial<T>`, `MessageFns<T>`, даты, суммы, перечисления и преобразование в JSON. |

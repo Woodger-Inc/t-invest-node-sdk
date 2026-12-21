@@ -2,7 +2,6 @@ import { PriceType } from '../../../generated/common';
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
 import { createCommandRunner } from '../command.test.runner';
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import {
   OrderDirection,
   OrderExecutionReportStatus,
@@ -63,13 +62,9 @@ describe('replaceOrderCommand', () => {
     assert.equal(sdkCreated, false);
   });
 
-  test('calls replaceOrder and closes sdk', async () => {
-    let receivedOptions: TInvestOptions | undefined;
+  test('calls replaceOrder', async () => {
     let receivedRequest: ReplaceOrderRequest | undefined;
-    let closeCalls = 0;
-    const run = createCommandRunner(replaceOrderCommand, (options) => {
-      receivedOptions = options;
-
+    const run = createCommandRunner(replaceOrderCommand, () => {
       return {
         orders: {
           async replaceOrder(request) {
@@ -77,9 +72,6 @@ describe('replaceOrderCommand', () => {
 
             return replaceOrderResponse();
           }
-        },
-        close() {
-          closeCalls += 1;
         }
       };
     });
@@ -101,13 +93,8 @@ describe('replaceOrderCommand', () => {
       ]
     );
 
-    assert.deepEqual(receivedOptions, {
-      token: 'token',
-      endpoint: 'localhost:50051'
-    });
     assert.equal(receivedRequest?.idempotencyKey, 'new-idempotency-key');
     assert.equal(receivedRequest?.priceType, PriceType.PRICE_TYPE_CURRENCY);
-    assert.equal(closeCalls, 1);
     assert.equal(JSON.parse(output).orderId, 'replaced-order-id');
   });
 });

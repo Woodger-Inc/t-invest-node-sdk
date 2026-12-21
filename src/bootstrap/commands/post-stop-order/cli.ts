@@ -30,10 +30,12 @@ import {
 } from '../../args/command-options';
 import {
   assertSideEffectConfirmed,
-  parseOptionalPositiveQuotationOption,
-  parsePositiveQuotationOption,
   sideEffectConfirmationOptionsSchema
-} from '../../args/side-effect-args';
+} from '../../args/confirmation-options';
+import {
+  parseOptionalPositiveQuotationOption,
+  parsePositiveQuotationOption
+} from '../../args/quotation-options';
 import { formatPostStopOrder, postStopOrderFormats } from './reporter';
 
 type PostStopOrderSdk = {

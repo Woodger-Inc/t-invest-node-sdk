@@ -15,10 +15,10 @@ import {
   GetCandlesRequest,
   type GetCandlesResponse
 } from '../../../generated/marketdata';
-import { CliUsageError, type InferOptions } from 'icore';
+import type { InferOptions } from 'icore';
 import { defineSdkCommand } from '../../cli/contract';
 import type { CommandRequestOptions } from '../../args/command-options';
-import { parseDateTimeOption, withSdkOptions } from '../../args/command-options';
+import { parseDateRange, withSdkOptions } from '../../args/command-options';
 import { candlesFormats, formatCandles } from './reporter';
 
 type CandlesSdk = {
@@ -100,14 +100,7 @@ export const candlesCommand = defineSdkCommand(
 );
 
 export function createCandlesRequest(options: CandlesRequestOptions): GetCandlesRequest {
-  const from = parseDateTimeOption(options.from, 'from');
-  const to = parseDateTimeOption(options.to, 'to');
-
-  if (from.getTime() > to.getTime()) {
-    throw new CliUsageError(
-      "Expected '--from' to be earlier than or equal to '--to'"
-    );
-  }
+  const { from, to } = parseDateRange(options.from, options.to);
 
   return GetCandlesRequest.create({
     instrumentId: options['instrument-id'],

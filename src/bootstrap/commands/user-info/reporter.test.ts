@@ -1,5 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
+import { testJsonReport } from '../reporter.test.contract';
 import type { GetInfoResponse } from '../../../generated/users';
 import { createUserInfoReport, formatUserInfoReport } from './reporter';
 
@@ -41,12 +42,6 @@ describe('user-info/reporter', () => {
       assert.match(output, /true\s+false\s+shares, bonds\s+premium/);
     });
 
-    test('formats report as json', () => {
-      const report = createUserInfoReport(response());
-
-      const output = formatUserInfoReport(report, 'json');
-
-      assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);
-    });
+    testJsonReport(formatUserInfoReport, () => createUserInfoReport(response()));
   });
 });

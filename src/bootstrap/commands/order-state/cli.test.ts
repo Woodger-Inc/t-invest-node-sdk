@@ -1,7 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
 import { createCommandRunner } from '../command.test.runner';
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import { PriceType, type MoneyValue } from '../../../generated/common';
 import {
   OrderDirection,
@@ -58,13 +57,9 @@ describe('orderStateCommand', () => {
     '--format=json'
   ];
 
-  test('calls getOrderState with an optional order date and closes sdk', async () => {
-    let receivedOptions: TInvestOptions | undefined;
+  test('calls getOrderState with an optional order date', async () => {
     let receivedRequest: GetOrderStateRequest | undefined;
-    let closeCalls = 0;
-    const run = createCommandRunner(orderStateCommand, (options) => {
-      receivedOptions = options;
-
+    const run = createCommandRunner(orderStateCommand, () => {
       return {
         orders: {
           async getOrderState(request) {
@@ -72,19 +67,11 @@ describe('orderStateCommand', () => {
 
             return orderState();
           }
-        },
-        close() {
-          closeCalls += 1;
         }
       };
     });
 
     const output = await run(args);
-
-    assert.deepEqual(receivedOptions, {
-      token: 'token',
-      endpoint: 'localhost:50051'
-    });
 
     const expectedRequest = {
       accountId: 'account-id',
@@ -93,7 +80,6 @@ describe('orderStateCommand', () => {
     };
 
     assert.deepEqual(receivedRequest, expectedRequest);
-    assert.equal(closeCalls, 1);
     assert.equal(JSON.parse(output).orderId, 'order-id');
 
     await run(
@@ -104,7 +90,6 @@ describe('orderStateCommand', () => {
       ...expectedRequest,
       orderDate: new Date('2026-06-19T10:00:00.000Z')
     });
-    assert.equal(closeCalls, 2);
   });
 
   test('rejects an order date without a timezone before creating sdk', async () => {

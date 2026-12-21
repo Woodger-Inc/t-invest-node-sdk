@@ -5,9 +5,9 @@ import { InstrumentIdType } from '../../generated/instruments';
 import {
   createInstrumentLookupRequestFromOptions,
   createInstrumentsRequestFromOptions
-} from './instruments-args';
+} from './instrument-options';
 
-describe('instruments-args', () => {
+describe('instrument-options', () => {
   describe('createInstrumentLookupRequestFromOptions', () => {
     test('maps non-ticker id types to generated values', () => {
       const cases = [

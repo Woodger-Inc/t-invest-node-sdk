@@ -1,7 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
 import { createCommandRunner } from '../command.test.runner';
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import {
   OrderDirection,
   OrderExecutionReportStatus,
@@ -63,13 +62,9 @@ describe('sandboxPostOrderCommand', () => {
     assert.equal(sdkCreated, false);
   });
 
-  test('calls postSandboxOrder and closes sdk', async () => {
-    let receivedOptions: TInvestOptions | undefined;
+  test('calls postSandboxOrder', async () => {
     let receivedRequest: PostOrderRequest | undefined;
-    let closeCalls = 0;
-    const run = createCommandRunner(sandboxPostOrderCommand, (options) => {
-      receivedOptions = options;
-
+    const run = createCommandRunner(sandboxPostOrderCommand, () => {
       return {
         sandbox: {
           async postSandboxOrder(request) {
@@ -77,9 +72,6 @@ describe('sandboxPostOrderCommand', () => {
 
             return postOrderResponse();
           }
-        },
-        close() {
-          closeCalls += 1;
         }
       };
     });
@@ -103,12 +95,7 @@ describe('sandboxPostOrderCommand', () => {
       ]
     );
 
-    assert.deepEqual(receivedOptions, {
-      token: 'token',
-      endpoint: 'localhost:50051'
-    });
     assert.equal(receivedRequest?.accountId, 'sandbox-account-id');
-    assert.equal(closeCalls, 1);
     assert.equal(JSON.parse(output).orderId, 'sandbox-created-order-id');
   });
 });

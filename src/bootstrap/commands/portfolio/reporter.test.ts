@@ -1,5 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
+import { testJsonReport } from '../reporter.test.contract';
 import type { MoneyValue, Quotation } from '../../../generated/common';
 import type { PortfolioPosition, PortfolioResponse } from '../../../generated/operations';
 import { createPortfolioReport, formatPortfolioReport } from './reporter';
@@ -137,12 +138,6 @@ describe('portfolio/reporter', () => {
       );
     });
 
-    test('formats report as json', () => {
-      const report = createPortfolioReport(portfolio());
-
-      const output = formatPortfolioReport(report, 'json');
-
-      assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);
-    });
+    testJsonReport(formatPortfolioReport, () => createPortfolioReport(portfolio()));
   });
 });

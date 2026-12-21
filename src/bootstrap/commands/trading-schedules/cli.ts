@@ -14,10 +14,10 @@ import type {
   TradingSchedulesRequest,
   TradingSchedulesResponse
 } from '../../../generated/instruments';
-import { CliUsageError, type InferOptions } from 'icore';
+import type { InferOptions } from 'icore';
 import { defineSdkCommand } from '../../cli/contract';
 import type { CommandRequestOptions } from '../../args/command-options';
-import { parseDateTimeOption, withSdkOptions } from '../../args/command-options';
+import { parseDateRange, withSdkOptions } from '../../args/command-options';
 import { formatTradingSchedules, tradingSchedulesFormats } from './reporter';
 
 type TradingSchedulesSdk = {
@@ -69,14 +69,7 @@ export const tradingSchedulesCommand = defineSdkCommand(
 export function createTradingSchedulesRequest(
   options: TradingSchedulesRequestOptions
 ): TradingSchedulesRequest {
-  const from = parseDateTimeOption(options.from, 'from');
-  const to = parseDateTimeOption(options.to, 'to');
-
-  if (from.getTime() > to.getTime()) {
-    throw new CliUsageError(
-      "Expected '--from' to be earlier than or equal to '--to'"
-    );
-  }
+  const { from, to } = parseDateRange(options.from, options.to);
 
   return {
     exchange: options.exchange ?? '',

@@ -1,7 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
 import { createCommandRunner } from '../command.test.runner';
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import { SecurityTradingStatus } from '../../../generated/common';
 import type {
   GetTradingStatusRequest,
@@ -36,13 +35,9 @@ describe('trading-status/cli', () => {
   });
 
   describe('tradingStatusCommand', () => {
-    test('calls getTradingStatus and closes sdk', async () => {
-      let receivedOptions: TInvestOptions | undefined;
+    test('calls getTradingStatus', async () => {
       let receivedRequest: GetTradingStatusRequest | undefined;
-      let closeCalls = 0;
-      const run = createCommandRunner(tradingStatusCommand, (options) => {
-        receivedOptions = options;
-
+      const run = createCommandRunner(tradingStatusCommand, () => {
         return {
           marketData: {
             async getTradingStatus(request) {
@@ -50,9 +45,6 @@ describe('trading-status/cli', () => {
 
               return response();
             }
-          },
-          close() {
-            closeCalls += 1;
           }
         };
       });
@@ -68,15 +60,10 @@ describe('trading-status/cli', () => {
         ]
       );
 
-      assert.deepEqual(receivedOptions, {
-        token: 'token',
-        endpoint: 'localhost:50051'
-      });
       assert.deepEqual(receivedRequest, {
         figi: undefined,
         instrumentId: 'BBG00QPYJ5H0'
       });
-      assert.equal(closeCalls, 1);
       assert.equal(
         JSON.parse(output).tradingStatus,
         'SECURITY_TRADING_STATUS_NORMAL_TRADING'

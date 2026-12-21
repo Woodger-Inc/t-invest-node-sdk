@@ -2,7 +2,7 @@
  * Модуль CLI-команды `sandbox portfolio`.
  *
  * Здесь допустимы:
- * - объявление command path и option schema;
+ * - путь команды и подключение общей схемы опций;
  * - переиспользование общего production/Sandbox request mapper-а;
  * - вызов SDK из контекста команды и передача ответа в форматтер.
  *
@@ -12,9 +12,9 @@
 
 import type { PortfolioRequest, PortfolioResponse } from '../../../generated/operations';
 import { defineSdkCommand } from '../../cli/contract';
-import { withSdkOptions } from '../../args/command-options';
+import { portfolioOptionsSchema } from '../portfolio/options';
 import { createPortfolioRequest } from '../portfolio/request.mapper';
-import { formatPortfolio, portfolioFormats } from '../portfolio/reporter';
+import { formatPortfolio } from '../portfolio/reporter';
 
 type SandboxPortfolioSdk = {
   sandbox: {
@@ -25,22 +25,7 @@ type SandboxPortfolioSdk = {
 export const sandboxPortfolioCommand = defineSdkCommand(
   {
     path: ['sandbox', 'portfolio'],
-    options: withSdkOptions({
-      'account-id': {
-        type: 'string',
-        required: true
-      },
-      currency: {
-        type: 'string',
-        choices: ['rub', 'usd', 'eur'],
-        default: 'rub'
-      },
-      format: {
-        type: 'string',
-        choices: portfolioFormats,
-        default: 'table'
-      }
-    }),
+    options: portfolioOptionsSchema,
     prepare({ options }) {
       return createPortfolioRequest(options);
     }

@@ -206,6 +206,8 @@ const preferredCommandNames = [
 const canonicalCommandNames = [
   ...preferredCommandNames,
   'stream run',
+  'stream record',
+  'stream replay',
   'mcp serve',
   'help',
   'version'

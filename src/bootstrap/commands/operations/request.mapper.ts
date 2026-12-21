@@ -6,8 +6,7 @@
  */
 
 import { OperationState, type OperationsRequest } from '../../../generated/operations';
-import { CliUsageError } from 'icore';
-import { parseDateTimeOption } from '../../args/command-options';
+import { parseDateRange } from '../../args/command-options';
 import { resolveOptionalInstrumentIdOption } from '../../args/instrument-id-options';
 
 interface OperationsRequestOptions {
@@ -27,14 +26,7 @@ const operationStates = {
 } as const;
 
 export function createOperationsRequest(options: OperationsRequestOptions): OperationsRequest {
-  const from = parseDateTimeOption(options.from, 'from');
-  const to = parseDateTimeOption(options.to, 'to');
-
-  if (from.getTime() > to.getTime()) {
-    throw new CliUsageError(
-      "Expected '--from' to be earlier than or equal to '--to'"
-    );
-  }
+  const { from, to } = parseDateRange(options.from, options.to);
 
   return {
     accountId: options['account-id'],

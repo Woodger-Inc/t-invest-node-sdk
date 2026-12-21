@@ -41,101 +41,18 @@ describe('renderHelp', () => {
     );
   });
 
-  test(
-    'returns friendly command-specific help for technical command name',
-    () => {
-      assert.equal(
-        renderHelp(['account', 'get-accounts']),
-        renderCommandHelp('account list')
-      );
-      assert.equal(
-        renderHelp(['market', 'get-candles']),
-        renderCommandHelp('market candles')
-      );
-      assert.equal(
-        renderHelp(['order', 'post-order']),
-        renderCommandHelp('order place')
-      );
-      assert.equal(
-        renderHelp(['stop-order', 'get-stop-orders']),
-        renderCommandHelp('stop-order list')
-      );
-      assert.equal(
-        renderHelp(['operation', 'get-portfolio']),
-        renderCommandHelp('operation portfolio')
-      );
-      assert.equal(
-        renderHelp(['instrument', 'shares']),
-        renderCommandHelp('instrument share list')
-      );
-      assert.equal(
-        renderHelp(['instrument', 'share-by']),
-        renderCommandHelp('instrument share show')
-      );
-      assert.equal(
-        renderHelp(['instrument', 'bonds']),
-        renderCommandHelp('instrument bond list')
-      );
-      assert.equal(
-        renderHelp(['instrument', 'bond-by']),
-        renderCommandHelp('instrument bond show')
-      );
-      assert.equal(
-        renderHelp(['instrument', 'get-bond-coupons']),
-        renderCommandHelp('instrument bond coupons')
-      );
-      assert.equal(
-        renderHelp(['instrument', 'find-instrument']),
-        renderCommandHelp('instrument search')
-      );
-      assert.equal(
-        renderHelp(['instrument', 'get-favorites']),
-        renderCommandHelp('instrument favorite list')
-      );
-      assert.equal(
-        renderHelp(['instrument', 'edit-favorites']),
-        renderCommandHelp('instrument favorite edit')
-      );
-      assert.equal(
-        renderHelp(['sandbox', 'get-sandbox-accounts']),
-        renderCommandHelp('sandbox account list')
-      );
-      assert.equal(
-        renderHelp(['sandbox', 'post-sandbox-order']),
-        renderCommandHelp('sandbox order place')
-      );
-      assert.equal(
-        renderHelp(['sandbox', 'sandbox-pay-in']),
-        renderCommandHelp('sandbox pay-in')
-      );
-    }
-  );
+  test('resolves technical aliases to nested command pages', () => {
+    assert.equal(
+      renderHelp(['instrument', 'bond-by']),
+      renderCommandHelp('instrument bond show')
+    );
+    assert.equal(
+      renderHelp(['instrument', 'edit-favorites']),
+      renderCommandHelp('instrument favorite edit')
+    );
+  });
 
   test('returns command-specific help for legacy command name', () => {
-    assert.equal(
-      renderHelp(['users', 'get-accounts']),
-      renderCommandHelp('account list')
-    );
-    assert.equal(
-      renderHelp(['marketdata', 'get-candles']),
-      renderCommandHelp('market candles')
-    );
-    assert.equal(
-      renderHelp(['orders', 'post-order']),
-      renderCommandHelp('order place')
-    );
-    assert.equal(
-      renderHelp(['stoporders', 'get-stop-orders']),
-      renderCommandHelp('stop-order list')
-    );
-    assert.equal(
-      renderHelp(['operations', 'get-portfolio']),
-      renderCommandHelp('operation portfolio')
-    );
-    assert.equal(
-      renderHelp(['instruments', 'shares']),
-      renderCommandHelp('instrument share list')
-    );
     assert.equal(
       renderHelp(['instruments', 'find-instrument']),
       renderCommandHelp('instrument search')

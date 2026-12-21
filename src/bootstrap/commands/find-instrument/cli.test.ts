@@ -1,7 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
 import { createCommandRunner } from '../command.test.runner';
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import { InstrumentType } from '../../../generated/common';
 import type {
   FindInstrumentRequest,
@@ -83,14 +82,10 @@ describe('find-instrument/cli', () => {
   });
 
   describe('findInstrumentCommand', () => {
-    test('calls findInstrument and closes sdk', async () => {
-      let receivedOptions: TInvestOptions | undefined;
+    test('calls findInstrument', async () => {
       let receivedRequest: FindInstrumentRequest | undefined;
       let findInstrumentCalls = 0;
-      let closeCalls = 0;
-      const run = createCommandRunner(findInstrumentCommand, (options) => {
-        receivedOptions = options;
-
+      const run = createCommandRunner(findInstrumentCommand, () => {
         return {
           instruments: {
             async findInstrument(request) {
@@ -99,9 +94,6 @@ describe('find-instrument/cli', () => {
 
               return response();
             }
-          },
-          close() {
-            closeCalls += 1;
           }
         };
       });
@@ -119,17 +111,12 @@ describe('find-instrument/cli', () => {
         ]
       );
 
-      assert.deepEqual(receivedOptions, {
-        token: 'token',
-        endpoint: 'localhost:50051'
-      });
       assert.equal(findInstrumentCalls, 1);
       assert.deepEqual(receivedRequest, {
         query: 'TCSG',
         instrumentKind: InstrumentType.INSTRUMENT_TYPE_SHARE,
         apiTradeAvailableFlag: true
       });
-      assert.equal(closeCalls, 1);
 
       const rows: unknown = JSON.parse(output);
 

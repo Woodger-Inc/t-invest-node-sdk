@@ -1,5 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
+import { testJsonReport } from '../reporter.test.contract';
 import { RealExchange, SecurityTradingStatus, type Quotation } from '../../../generated/common';
 import { type Etf, type EtfResponse } from '../../../generated/instruments';
 import { createEtfReport, formatEtfReport } from './reporter';
@@ -125,13 +126,7 @@ describe('etf/reporter', () => {
       assert.doesNotMatch(output, /0\.79/);
     });
 
-    test('formats report as json', () => {
-      const report = createEtfReport(response());
-
-      const output = formatEtfReport(report, 'json');
-
-      assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);
-    });
+    testJsonReport(formatEtfReport, () => createEtfReport(response()));
 
     test('formats missing etf as json null and table header', () => {
       assert.equal(formatEtfReport(null, 'json'), 'null\n');

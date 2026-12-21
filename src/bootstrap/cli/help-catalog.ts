@@ -38,6 +38,15 @@ const tableFormatOption =
 const csvFormatOption = '--format=json|csv      Output format (default: json)';
 const jsonlFormatOption =
   '--format=jsonl         Output format (default: jsonl)';
+const liveStreamOptions = [
+  ...sdkConnectionOptions,
+  '--max-events=N         Stop after N output events',
+  '--duration-ms=N        Stop after N milliseconds from stream start',
+  '--idle-timeout-ms=N    Stop after N milliseconds without provider events',
+  '--include-pings        Include ping events',
+  '--raw                  Use the generated response shape without the envelope',
+  jsonlFormatOption
+] as const;
 const orderDateOption =
   '--order-date=ISO       Order submission time in RFC 3339 with timezone';
 
@@ -1606,15 +1615,7 @@ export const commandHelp = {
     required: [
       '--config=PATH        Path to stream JSON config'
     ],
-    optional: [
-      ...sdkConnectionOptions,
-      '--max-events=N         Stop after N printed events',
-      '--duration-ms=N        Stop after N milliseconds from stream start',
-      '--idle-timeout-ms=N    Stop after N milliseconds without provider events',
-      '--include-pings        Print ping events',
-      '--raw                  Print generated response shape without envelope',
-      jsonlFormatOption
-    ],
+    optional: liveStreamOptions,
     environment: sdkEnvironment,
     examples: [
       't-invest-node-sdk stream run --config=portfolio-stream.json --max-events=10',
@@ -1626,6 +1627,36 @@ export const commandHelp = {
       'Use --max-events, --duration-ms or --idle-timeout-ms to make long-running streams finite in scripts.',
       '--raw prints generated response objects; the default output wraps events in a stable CLI envelope.',
       'Dynamic bidirectional request sources are not implemented.'
+    ]
+  },
+  'stream record': {
+    description: 'Record a configured stream to a JSONL file',
+    usage: ['t-invest-node-sdk stream record --config=PATH --file=PATH [options]'],
+    required: [
+      '--config=PATH          Path to stream JSON config',
+      '--file=PATH            Destination JSONL file'
+    ],
+    optional: [
+      ...liveStreamOptions,
+      '--overwrite            Replace the file atomically when the stream finishes'
+    ],
+    environment: sdkEnvironment,
+    examples: [
+      't-invest-node-sdk stream record --config=stream.json --file=ticks.jsonl --max-events=1000'
+    ],
+    notes: [
+      'By default, creates a new file and fails if it exists. An interrupted recording can be incomplete.',
+      'Uses the same event format as stream run. No events are printed to stdout.'
+    ]
+  },
+  'stream replay': {
+    description: 'Print a JSONL recording in order without connecting to the API',
+    usage: ['t-invest-node-sdk stream replay --file=PATH [options]'],
+    required: ['--file=PATH            Source JSONL file'],
+    optional: ['--max-events=N         Stop after N events'],
+    examples: ['t-invest-node-sdk stream replay --file=ticks.jsonl --max-events=10'],
+    notes: [
+      'No token is required. Original timing is ignored. Invalid JSON stops playback.'
     ]
   },
   'mcp serve': {

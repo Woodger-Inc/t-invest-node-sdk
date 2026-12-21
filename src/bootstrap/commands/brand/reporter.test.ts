@@ -1,5 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
+import { testJsonReport } from '../reporter.test.contract';
 import type { Brand } from '../../../generated/instruments';
 import { createSingleBrandReport, formatBrandReport } from './reporter';
 
@@ -34,11 +35,5 @@ describe('formatBrandReport', () => {
     );
   });
 
-  test('formats report as json', () => {
-    const report = createSingleBrandReport(brand());
-
-    const output = formatBrandReport(report, 'json');
-
-    assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);
-  });
+  testJsonReport(formatBrandReport, () => createSingleBrandReport(brand()));
 });

@@ -1,5 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
+import { testJsonReport } from '../reporter.test.contract';
 import type { Quotation } from '../../../generated/common';
 import type { GetOrderBookResponse, Order } from '../../../generated/marketdata';
 import { createOrderBookReport, formatOrderBookReport } from './reporter';
@@ -122,12 +123,6 @@ describe('order-book/reporter', () => {
       );
     });
 
-    test('formats report as json', () => {
-      const report = createOrderBookReport(response());
-
-      const output = formatOrderBookReport(report, 'json');
-
-      assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);
-    });
+    testJsonReport(formatOrderBookReport, () => createOrderBookReport(response()));
   });
 });

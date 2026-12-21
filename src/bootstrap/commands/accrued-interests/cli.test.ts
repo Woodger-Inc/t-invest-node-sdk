@@ -1,7 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
 import { createCommandRunner } from '../command.test.runner';
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import {
   type AccruedInterest,
   GetAccruedInterestsRequest,
@@ -72,14 +71,10 @@ describe('accrued-interests/cli', () => {
   });
 
   describe('accruedInterestsCommand', () => {
-    test('calls getAccruedInterests and closes sdk', async () => {
-      let receivedOptions: TInvestOptions | undefined;
+    test('calls getAccruedInterests', async () => {
       let receivedRequest: GetAccruedInterestsRequest | undefined;
       let getAccruedInterestsCalls = 0;
-      let closeCalls = 0;
-      const run = createCommandRunner(accruedInterestsCommand, (options) => {
-        receivedOptions = options;
-
+      const run = createCommandRunner(accruedInterestsCommand, () => {
         return {
           instruments: {
             async getAccruedInterests(request) {
@@ -88,9 +83,6 @@ describe('accrued-interests/cli', () => {
 
               return response();
             }
-          },
-          close() {
-            closeCalls += 1;
           }
         };
       });
@@ -109,10 +101,6 @@ describe('accrued-interests/cli', () => {
         ]
       );
 
-      assert.deepEqual(receivedOptions, {
-        token: 'token',
-        endpoint: 'localhost:50051'
-      });
       assert.equal(getAccruedInterestsCalls, 1);
       assert.deepEqual(receivedRequest, {
         figi: '',
@@ -120,7 +108,6 @@ describe('accrued-interests/cli', () => {
         from: new Date('2026-01-01T00:00:00Z'),
         to: new Date('2026-01-31T00:00:00Z')
       });
-      assert.equal(closeCalls, 1);
 
       const rows: unknown = JSON.parse(output);
 

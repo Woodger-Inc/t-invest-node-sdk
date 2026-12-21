@@ -1,5 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
+import { testJsonReport } from '../reporter.test.contract';
 import type { HistoricCandle } from '../../../generated/marketdata';
 import { createCandlesReport, formatCandlesReport } from './reporter';
 
@@ -34,13 +35,7 @@ describe('candles/reporter', () => {
   });
 
   describe('formatCandlesReport', () => {
-    test('formats report as json', () => {
-      const report = createCandlesReport([candle()]);
-
-      const output = formatCandlesReport(report, 'json');
-
-      assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);
-    });
+    testJsonReport(formatCandlesReport, () => createCandlesReport([candle()]));
 
     test('formats report as csv', () => {
       const output = formatCandlesReport(

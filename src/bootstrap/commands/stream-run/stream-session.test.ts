@@ -8,11 +8,12 @@ import {
 } from '../../../generated/operations';
 import {
   OrdersStreamServiceDefinition,
-  type TradesStreamResponse
+  TradesStreamResponse
 } from '../../../generated/orders';
 import { TInvestNodeSDK } from '../../t-invest-node-sdk';
-import type { StreamRunConfig, StreamRunRuntime } from './config';
-import { runStreamRunSession, type StreamRunSdk } from './stream-session';
+import type { StreamRunConfig } from './config';
+import type { StreamRuntime } from './runtime-options';
+import { runStreamSession, type StreamRunSdk } from './stream-session';
 
 interface TestSdkOverrides {
   readonly portfolioStream?:
@@ -114,14 +115,48 @@ async function withDeadline<T>(promise: Promise<T>, timeoutMs = 500): Promise<T>
   }
 }
 
-const defaultRuntime: StreamRunRuntime = {
+const defaultRuntime: StreamRuntime = {
   format: 'jsonl',
   includePings: false,
   includeSubscriptionEvents: true,
   raw: false
 };
 
-describe('runStreamRunSession', () => {
+describe('runStreamSession', () => {
+  test('скрытые ping сбрасывают таймер простоя и не расходуют лимит событий', async () => {
+    let elapsed = 0;
+    const sdk = createTestSdk({
+      async *tradesStream() {
+        yield TradesStreamResponse.fromPartial({ orderTrades: { orderId: 'first' } });
+
+        for (const time of [600, 1_200]) {
+          elapsed = time;
+          yield TradesStreamResponse.fromPartial({ ping: { time: new Date(time) } });
+        }
+
+        yield TradesStreamResponse.fromPartial({ orderTrades: { orderId: 'second' } });
+        assert.fail('Unexpected read after maxEvents');
+      }
+    });
+    const config: StreamRunConfig = {
+      stream: 'orders.tradesStream',
+      accounts: ['account-id'],
+      runtime: { ...defaultRuntime, maxEvents: 2, idleTimeoutMs: 1_000 }
+    };
+    const output = runStreamSession(config, sdk, {
+      now: () => new Date(elapsed),
+      elapsedNow: () => elapsed
+    });
+    const lines = (await collectOutput(output)).trim().split('\n');
+    const orders = lines.map((line) => {
+      const event = JSON.parse(line) as { sequence: number; payload: { orderId: string } };
+
+      return [event.sequence, event.payload.orderId];
+    });
+
+    assert.deepEqual(orders, [[1, 'first'], [2, 'second']]);
+  });
+
   test(
     'counts trade events after filtering a real gRPC subscription acknowledgement',
     async () => {
@@ -162,7 +197,7 @@ describe('runStreamRunSession', () => {
       };
 
       try {
-        const output = runStreamRunSession(config, runtime, sdk, {
+        const output = runStreamSession(config, sdk, {
           now: () => new Date(),
           elapsedNow: () => performance.now()
         });
@@ -213,7 +248,7 @@ describe('runStreamRunSession', () => {
       };
 
       try {
-        const output = runStreamRunSession(config, runtime, sdk, {
+        const output = runStreamSession(config, sdk, {
           now: () => new Date(),
           elapsedNow: () => performance.now()
         });
@@ -237,13 +272,12 @@ describe('runStreamRunSession', () => {
     const config: StreamRunConfig = {
       stream: 'orders.tradesStream',
       accounts: ['account-id'],
-      runtime: defaultRuntime
+      runtime: { ...defaultRuntime, durationMs: 10 }
     };
     let receivedSignal: AbortSignal | undefined;
 
-    const output = runStreamRunSession(
+    const output = runStreamSession(
       config,
-      { ...defaultRuntime, durationMs: 10 },
       createTestSdk({
         tradesStream(_request, options) {
           const signal = options?.signal;
@@ -273,13 +307,12 @@ describe('runStreamRunSession', () => {
       const config: StreamRunConfig = {
         stream: 'operations.portfolioStream',
         accounts: ['account-id'],
-        runtime: defaultRuntime
+        runtime: { ...defaultRuntime, idleTimeoutMs: 10 }
       };
       let receivedSignal: AbortSignal | undefined;
 
-      const output = runStreamRunSession(
+      const output = runStreamSession(
         config,
-        { ...defaultRuntime, idleTimeoutMs: 10 },
         createTestSdk({
           portfolioStream(_request, options) {
             const signal = options?.signal;
@@ -344,12 +377,11 @@ describe('runStreamRunSession', () => {
       const config: StreamRunConfig = {
         stream: 'orders.tradesStream',
         accounts: ['account-id'],
-        runtime: defaultRuntime
+        runtime: { ...defaultRuntime, durationMs: 2_147_483_657 }
       };
 
-      const output = runStreamRunSession(
+      const output = runStreamSession(
         config,
-        { ...defaultRuntime, durationMs: 2_147_483_657 },
         createTestSdk({
           tradesStream(_request, options) {
             const signal = options?.signal;
@@ -413,7 +445,7 @@ describe('runStreamRunSession', () => {
       runtime: defaultRuntime
     };
 
-    const output = runStreamRunSession(config, defaultRuntime, sdk, {
+    const output = runStreamSession(config, sdk, {
       now: () => new Date(),
       elapsedNow: () => performance.now()
     });
@@ -427,12 +459,11 @@ describe('runStreamRunSession', () => {
     const config: StreamRunConfig = {
       stream: 'orders.tradesStream',
       accounts: ['account-id'],
-      runtime: defaultRuntime
+      runtime: { ...defaultRuntime, durationMs: 100 }
     };
 
-    const output = runStreamRunSession(
+    const output = runStreamSession(
       config,
-      { ...defaultRuntime, durationMs: 100 },
       createTestSdk({
         tradesStream() {
           return responsesThenError<TradesStreamResponse>(providerError);

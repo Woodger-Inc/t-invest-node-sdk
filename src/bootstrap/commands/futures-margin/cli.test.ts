@@ -1,7 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
 import { createCommandRunner } from '../command.test.runner';
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import type {
   GetFuturesMarginRequest,
   GetFuturesMarginResponse
@@ -47,14 +46,10 @@ describe('futures-margin/cli', () => {
   });
 
   describe('futuresMarginCommand', () => {
-    test('calls getFuturesMargin and closes sdk', async () => {
-      let receivedOptions: TInvestOptions | undefined;
+    test('calls getFuturesMargin', async () => {
       let receivedRequest: GetFuturesMarginRequest | undefined;
       let getFuturesMarginCalls = 0;
-      let closeCalls = 0;
-      const run = createCommandRunner(futuresMarginCommand, (options) => {
-        receivedOptions = options;
-
+      const run = createCommandRunner(futuresMarginCommand, () => {
         return {
           instruments: {
             async getFuturesMargin(request) {
@@ -63,9 +58,6 @@ describe('futures-margin/cli', () => {
 
               return response();
             }
-          },
-          close() {
-            closeCalls += 1;
           }
         };
       });
@@ -82,16 +74,11 @@ describe('futures-margin/cli', () => {
         ]
       );
 
-      assert.deepEqual(receivedOptions, {
-        token: 'token',
-        endpoint: 'localhost:50051'
-      });
       assert.equal(getFuturesMarginCalls, 1);
       assert.deepEqual(receivedRequest, {
         figi: '',
         instrumentId: 'FUTFIGI'
       });
-      assert.equal(closeCalls, 1);
       assert.deepEqual(JSON.parse(output).initialMarginOnBuy, {
         currency: 'rub',
         amount: '1000.25'

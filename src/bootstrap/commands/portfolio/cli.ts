@@ -2,7 +2,7 @@
  * Модуль CLI-команды `operation portfolio`.
  *
  * Здесь допустимы:
- * - объявление command path и option schema;
+ * - путь команды и подключение общей схемы опций;
  * - делегирование request mapping в command-owned mapper;
  * - вызов SDK из контекста команды и передача ответа в форматтер.
  *
@@ -12,8 +12,8 @@
 
 import type { PortfolioRequest, PortfolioResponse } from '../../../generated/operations';
 import { defineSdkCommand } from '../../cli/contract';
-import { withSdkOptions } from '../../args/command-options';
-import { formatPortfolio, portfolioFormats } from './reporter';
+import { portfolioOptionsSchema } from './options';
+import { formatPortfolio } from './reporter';
 import { createPortfolioRequest } from './request.mapper';
 
 type PortfolioSdk = {
@@ -22,27 +22,10 @@ type PortfolioSdk = {
   };
 };
 
-const portfolioCurrencyNames = ['rub', 'usd', 'eur'] as const;
-
 export const portfolioCommand = defineSdkCommand(
   {
     path: ['operation', 'portfolio'],
-    options: withSdkOptions({
-      'account-id': {
-        type: 'string',
-        required: true
-      },
-      currency: {
-        type: 'string',
-        choices: portfolioCurrencyNames,
-        default: 'rub'
-      },
-      format: {
-        type: 'string',
-        choices: portfolioFormats,
-        default: 'table'
-      }
-    }),
+    options: portfolioOptionsSchema,
     prepare({ options }) {
       return createPortfolioRequest(options);
     }

@@ -1,4 +1,4 @@
-# JSON-конфигурация `stream run`
+# JSON-конфигурация `stream run` и `stream record`
 
 Путь к файлу обязателен в `--config=PATH`. CLI проверяет JSON до создания `TInvestNodeSDK`. Неизвестные поля, включая `rawRequests`, приводят к ошибке конфигурации. [Примеры файлов](https://woodger.org/ru/t-invest-node-sdk/cli/stream-configuration) · [События и коды завершения](./cli-stream-reference.md).
 

@@ -73,7 +73,8 @@ import { sandboxWithdrawLimitsCommand } from '../commands/sandbox-withdraw-limit
 import { shareCommand } from '../commands/share/cli';
 import { sharesCommand } from '../commands/shares/cli';
 import { stopOrdersCommand } from '../commands/stop-orders/cli';
-import { streamRunCommand } from '../commands/stream-run/cli';
+import { streamReplayCommand } from '../commands/stream-replay/cli';
+import { streamRecordCommand, streamRunCommand } from '../commands/stream-run/cli';
 import { tradingSchedulesCommand } from '../commands/trading-schedules/cli';
 import { tradingStatusCommand } from '../commands/trading-status/cli';
 import { tradingStatusesCommand } from '../commands/trading-statuses/cli';
@@ -152,6 +153,8 @@ export const commandLineCommands = command.registry(
     dividendsCommand,
     tradingSchedulesCommand,
     streamRunCommand,
+    streamRecordCommand,
+    streamReplayCommand,
     mcpServeCommand,
     compileProtoCommand,
     helpCommand,

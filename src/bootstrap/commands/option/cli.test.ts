@@ -1,7 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
 import { createCommandRunner } from '../command.test.runner';
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import {
   InstrumentIdType,
   type InstrumentRequest,
@@ -17,13 +16,9 @@ function optionResponse(overrides: Partial<OptionResponse> = {}): OptionResponse
 }
 
 describe('optionCommand', () => {
-  test('calls optionBy and closes sdk', async () => {
-    let receivedOptions: TInvestOptions | undefined;
+  test('calls optionBy', async () => {
     let receivedRequest: InstrumentRequest | undefined;
-    let closeCalls = 0;
-    const run = createCommandRunner(optionCommand, (options) => {
-      receivedOptions = options;
-
+    const run = createCommandRunner(optionCommand, () => {
       return {
         instruments: {
           async optionBy(request) {
@@ -31,9 +26,6 @@ describe('optionCommand', () => {
 
             return optionResponse();
           }
-        },
-        close() {
-          closeCalls += 1;
         }
       };
     });
@@ -52,16 +44,11 @@ describe('optionCommand', () => {
       ]
     );
 
-    assert.deepEqual(receivedOptions, {
-      token: 'token',
-      endpoint: 'localhost:50051'
-    });
     assert.deepEqual(receivedRequest, {
       id: 'OPTIONTICKER',
       idType: InstrumentIdType.INSTRUMENT_ID_TYPE_TICKER,
       classCode: 'SPBOPT'
     });
-    assert.equal(closeCalls, 1);
     assert.equal(JSON.parse(output), null);
   });
 });

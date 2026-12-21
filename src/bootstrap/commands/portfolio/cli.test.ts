@@ -1,7 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
 import { createCommandRunner } from '../command.test.runner';
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import type { MoneyValue, Quotation } from '../../../generated/common';
 import {
   PortfolioRequest_CurrencyRequest as PortfolioCurrency,
@@ -44,13 +43,9 @@ function portfolioResponse(overrides: Partial<PortfolioResponse> = {}): Portfoli
 }
 
 describe('portfolioCommand', () => {
-  test('calls getPortfolio and closes sdk', async () => {
-    let receivedOptions: TInvestOptions | undefined;
+  test('calls getPortfolio', async () => {
     let receivedRequest: PortfolioRequest | undefined;
-    let closeCalls = 0;
-    const run = createCommandRunner(portfolioCommand, (options) => {
-      receivedOptions = options;
-
+    const run = createCommandRunner(portfolioCommand, () => {
       return {
         operations: {
           async getPortfolio(request) {
@@ -58,9 +53,6 @@ describe('portfolioCommand', () => {
 
             return portfolioResponse();
           }
-        },
-        close() {
-          closeCalls += 1;
         }
       };
     });
@@ -77,13 +69,8 @@ describe('portfolioCommand', () => {
       ]
     );
 
-    assert.deepEqual(receivedOptions, {
-      token: 'token',
-      endpoint: 'localhost:50051'
-    });
     assert.equal(receivedRequest?.accountId, 'account-id');
     assert.equal(receivedRequest?.currency, PortfolioCurrency.USD);
-    assert.equal(closeCalls, 1);
     assert.equal(JSON.parse(output).summary.accountId, 'account-id');
   });
 });

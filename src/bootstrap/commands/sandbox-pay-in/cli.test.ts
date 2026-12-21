@@ -1,7 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
 import { createCommandRunner } from '../command.test.runner';
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import type { SandboxPayInRequest } from '../../../generated/sandbox';
 import { sandboxPayInCommand, createSandboxPayInRequest } from './cli';
 
@@ -56,13 +55,9 @@ describe('sandbox-pay-in/cli', () => {
       assert.equal(sdkCreated, false);
     });
 
-    test('calls sandboxPayIn and closes sdk', async () => {
-      let receivedOptions: TInvestOptions | undefined;
+    test('calls sandboxPayIn', async () => {
       let receivedRequest: SandboxPayInRequest | undefined;
-      let closeCalls = 0;
-      const run = createCommandRunner(sandboxPayInCommand, (options) => {
-        receivedOptions = options;
-
+      const run = createCommandRunner(sandboxPayInCommand, () => {
         return {
           sandbox: {
             async sandboxPayIn(request) {
@@ -76,9 +71,6 @@ describe('sandbox-pay-in/cli', () => {
                 }
               };
             }
-          },
-          close() {
-            closeCalls += 1;
           }
         };
       });
@@ -97,10 +89,6 @@ describe('sandbox-pay-in/cli', () => {
         ]
       );
 
-      assert.deepEqual(receivedOptions, {
-        token: 'token',
-        endpoint: 'localhost:50051'
-      });
       assert.deepEqual(receivedRequest, {
         accountId: 'sandbox-account-id',
         amount: {
@@ -109,7 +97,6 @@ describe('sandbox-pay-in/cli', () => {
           currency: 'rub'
         }
       });
-      assert.equal(closeCalls, 1);
       assert.equal(JSON.parse(output).balance.amount, '100');
     });
   });

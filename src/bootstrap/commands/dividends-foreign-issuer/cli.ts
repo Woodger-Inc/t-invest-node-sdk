@@ -14,15 +14,13 @@ import type {
   GetDividendsForeignIssuerRequest,
   GetDividendsForeignIssuerResponse
 } from '../../../generated/operations';
-import { CliUsageError, type InferOptions } from 'icore';
 import { defineSdkCommand } from '../../cli/contract';
-import type { CommandRequestOptions } from '../../args/command-options';
+import { withSdkOptions } from '../../args/command-options';
 import {
-  parseOptionalNonNegativeInt32Option,
-  parseRequiredDateTimeOption,
-  requireStringOption,
-  withSdkOptions
-} from '../../args/command-options';
+  parseReportOptions,
+  reportOptionsSchema,
+  type ReportOptions
+} from '../../args/report-options';
 import { dividendsForeignIssuerFormats, formatDividendsForeignIssuer } from './reporter';
 
 type DividendsForeignIssuerSdk = {
@@ -33,32 +31,8 @@ type DividendsForeignIssuerSdk = {
   };
 };
 
-type DividendsForeignIssuerOptions = InferOptions<typeof dividendsForeignIssuerOptionsSchema>;
-type DividendsForeignIssuerRequestOptions = CommandRequestOptions<
-  DividendsForeignIssuerOptions,
-  | 'task-id'
-  | 'account-id'
-  | 'from'
-  | 'to'
-  | 'page'
->;
-
 const dividendsForeignIssuerOptionsSchema = withSdkOptions({
-  'account-id': {
-    type: 'string'
-  },
-  from: {
-    type: 'string'
-  },
-  to: {
-    type: 'string'
-  },
-  'task-id': {
-    type: 'string'
-  },
-  page: {
-    type: 'string'
-  },
+  ...reportOptionsSchema,
   format: {
     type: 'string',
     choices: dividendsForeignIssuerFormats,
@@ -67,48 +41,19 @@ const dividendsForeignIssuerOptionsSchema = withSdkOptions({
 });
 
 export function createDividendsForeignIssuerRequest(
-  options: DividendsForeignIssuerRequestOptions
+  options: ReportOptions
 ): GetDividendsForeignIssuerRequest {
-  const taskId = options['task-id'];
-  const hasGenerateArgs = options['account-id'] !== undefined
-    || options.from !== undefined
-    || options.to !== undefined;
+  const request = parseReportOptions(options);
 
-  if (taskId !== undefined && hasGenerateArgs) {
-    throw new CliUsageError(
-      "Expected either '--task-id' or '--account-id' with '--from' and '--to'"
-    );
-  }
-
-  if (taskId !== undefined) {
+  if ('taskId' in request) {
     return {
-      getDivForeignIssuerReport: {
-        taskId,
-        page: parseOptionalNonNegativeInt32Option(options.page, 'page')
-      },
+      getDivForeignIssuerReport: request,
       generateDivForeignIssuerReport: undefined
     };
   }
 
-  if (options.page !== undefined) {
-    throw new CliUsageError("Expected '--page' only with '--task-id'");
-  }
-
-  const from = parseRequiredDateTimeOption(options.from, 'from');
-  const to = parseRequiredDateTimeOption(options.to, 'to');
-
-  if (from.getTime() > to.getTime()) {
-    throw new CliUsageError(
-      "Expected '--from' to be earlier than or equal to '--to'"
-    );
-  }
-
   return {
-    generateDivForeignIssuerReport: {
-      accountId: requireStringOption(options['account-id'], 'account-id'),
-      from,
-      to
-    },
+    generateDivForeignIssuerReport: request,
     getDivForeignIssuerReport: undefined
   };
 }

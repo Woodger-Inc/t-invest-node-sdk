@@ -14,6 +14,7 @@ import {
 } from '../../../generated/operations';
 import { CliUsageError } from 'icore';
 import {
+  assertDateRange,
   parseCommaSeparatedStringListOption,
   parseDateTimeOption
 } from '../../args/command-options';
@@ -32,8 +33,8 @@ interface OperationsByCursorRequestOptions {
   readonly state: keyof typeof operationStates;
 }
 
-const minOperationsByCursorPageSize = 1;
-const maxOperationsByCursorPageSize = 1_000;
+const minPageSize = 1;
+const maxPageSize = 1_000;
 
 const operationStates = {
   unspecified: OperationState.OPERATION_STATE_UNSPECIFIED,
@@ -48,11 +49,7 @@ export function createOperationsByCursorRequest(
   const from = parseOptionalDateTimeOption(options.from, 'from');
   const to = parseOptionalDateTimeOption(options.to, 'to');
 
-  if (from !== undefined && to !== undefined && from.getTime() > to.getTime()) {
-    throw new CliUsageError(
-      "Expected '--from' to be earlier than or equal to '--to'"
-    );
-  }
+  assertDateRange(from, to);
 
   return {
     accountId: options['account-id'],
@@ -60,10 +57,8 @@ export function createOperationsByCursorRequest(
     from,
     to,
     cursor: options.cursor ?? '',
-    limit: parseOperationsByCursorLimitOption(options.limit),
-    operationTypes: parseOperationsByCursorOperationTypesOption(
-      options['operation-type']
-    ),
+    limit: parsePageLimit(options.limit),
+    operationTypes: parseOperationTypes(options['operation-type']),
     state: operationStates[options.state],
     withoutCommissions: options['without-commissions'],
     withoutTrades: options['without-trades'],
@@ -71,34 +66,32 @@ export function createOperationsByCursorRequest(
   };
 }
 
-function parseOperationsByCursorLimitOption(rawValue: string | undefined): number {
+function parsePageLimit(rawValue: string | undefined): number {
   if (rawValue === undefined) {
     return 0;
   }
 
   if (!/^\d+$/.test(rawValue)) {
-    throw new CliUsageError(operationsByCursorPageSizeError);
+    throw new CliUsageError(pageSizeError);
   }
 
   const limit = Number(rawValue);
 
   if (
     !Number.isSafeInteger(limit)
-    || limit < minOperationsByCursorPageSize
-    || limit > maxOperationsByCursorPageSize
+    || limit < minPageSize
+    || limit > maxPageSize
   ) {
-    throw new CliUsageError(operationsByCursorPageSizeError);
+    throw new CliUsageError(pageSizeError);
   }
 
   return limit;
 }
 
-const operationsByCursorPageSizeError =
-  `Expected '--limit' as integer from ${minOperationsByCursorPageSize} to ${maxOperationsByCursorPageSize}`;
+const pageSizeError =
+  `Expected '--limit' as integer from ${minPageSize} to ${maxPageSize}`;
 
-function parseOperationsByCursorOperationTypesOption(
-  rawValue: string | undefined
-): OperationType[] {
+function parseOperationTypes(rawValue: string | undefined): OperationType[] {
   if (rawValue === undefined) {
     return [];
   }

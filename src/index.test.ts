@@ -305,6 +305,8 @@ describe('package entrypoint', () => {
     assert.equal(hasPackageExport('defaultConfig'), true);
     assert.equal(hasPackageExport('defineUnaryLimits'), true);
     assert.equal(hasPackageExport('createInMemoryUnaryLimiter'), true);
+    assert.equal(hasPackageExport('recordStream'), true);
+    assert.equal(hasPackageExport('replayStream'), true);
     assert.equal(hasPackageExport('SdkError'), true);
     assert.equal(hasPackageExport('SdkErrorCode'), true);
     assert.equal(hasPackageExport('isSdkError'), true);

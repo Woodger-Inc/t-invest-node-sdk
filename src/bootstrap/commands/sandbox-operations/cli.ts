@@ -2,7 +2,7 @@
  * Модуль CLI-команды `sandbox operation list`.
  *
  * Здесь допустимы:
- * - объявление command path и option schema;
+ * - путь команды и подключение общей схемы опций;
  * - переиспользование общего production/Sandbox request mapper-а;
  * - вызов SDK из контекста команды и передача ответа в форматтер.
  *
@@ -12,10 +12,9 @@
 
 import type { OperationsRequest, OperationsResponse } from '../../../generated/operations';
 import { defineSdkCommand } from '../../cli/contract';
-import { withSdkOptions } from '../../args/command-options';
-import { instrumentIdWithDeprecatedFigiOptionsSchema } from '../../args/instrument-id-options';
+import { operationsOptionsSchema } from '../operations/options';
 import { createOperationsRequest } from '../operations/request.mapper';
-import { formatOperations, operationsFormats } from '../operations/reporter';
+import { formatOperations } from '../operations/reporter';
 
 type SandboxOperationsSdk = {
   sandbox: {
@@ -26,31 +25,7 @@ type SandboxOperationsSdk = {
 export const sandboxOperationsCommand = defineSdkCommand(
   {
     path: ['sandbox', 'operation', 'list'],
-    options: withSdkOptions({
-      'account-id': {
-        type: 'string',
-        required: true
-      },
-      from: {
-        type: 'string',
-        required: true
-      },
-      to: {
-        type: 'string',
-        required: true
-      },
-      ...instrumentIdWithDeprecatedFigiOptionsSchema,
-      state: {
-        type: 'string',
-        choices: ['unspecified', 'executed', 'canceled', 'progress'],
-        default: 'unspecified'
-      },
-      format: {
-        type: 'string',
-        choices: operationsFormats,
-        default: 'table'
-      }
-    }),
+    options: operationsOptionsSchema,
     prepare({ options }) {
       return createOperationsRequest(options);
     }

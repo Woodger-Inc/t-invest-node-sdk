@@ -1,7 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
 import { createCommandRunner } from '../command.test.runner';
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import type {
   Dividend,
   GetDividendsRequest,
@@ -74,14 +73,10 @@ describe('dividends/cli', () => {
   });
 
   describe('dividendsCommand', () => {
-    test('calls getDividends and closes sdk', async () => {
-      let receivedOptions: TInvestOptions | undefined;
+    test('calls getDividends', async () => {
       let receivedRequest: GetDividendsRequest | undefined;
       let getDividendsCalls = 0;
-      let closeCalls = 0;
-      const run = createCommandRunner(dividendsCommand, (options) => {
-        receivedOptions = options;
-
+      const run = createCommandRunner(dividendsCommand, () => {
         return {
           instruments: {
             async getDividends(request) {
@@ -90,9 +85,6 @@ describe('dividends/cli', () => {
 
               return response();
             }
-          },
-          close() {
-            closeCalls += 1;
           }
         };
       });
@@ -110,10 +102,6 @@ describe('dividends/cli', () => {
         ]
       );
 
-      assert.deepEqual(receivedOptions, {
-        token: 'token',
-        endpoint: 'localhost:50051'
-      });
       assert.equal(getDividendsCalls, 1);
       assert.deepEqual(receivedRequest, {
         figi: '',
@@ -121,7 +109,6 @@ describe('dividends/cli', () => {
         from: new Date('2026-01-01T00:00:00Z'),
         to: new Date('2026-01-31T00:00:00Z')
       });
-      assert.equal(closeCalls, 1);
 
       const rows: unknown = JSON.parse(output);
 

@@ -1,7 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
 import { createCommandRunner } from '../command.test.runner';
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import { InstrumentType } from '../../../generated/common';
 import type { GetFavoritesRequest, GetFavoritesResponse } from '../../../generated/instruments';
 import { favoritesCommand } from './cli';
@@ -25,14 +24,10 @@ function response(overrides: Partial<GetFavoritesResponse> = {}): GetFavoritesRe
 }
 
 describe('favoritesCommand', () => {
-  test('calls getFavorites and closes sdk', async () => {
-    let receivedOptions: TInvestOptions | undefined;
+  test('calls getFavorites', async () => {
     let receivedRequest: GetFavoritesRequest | undefined;
     let getFavoritesCalls = 0;
-    let closeCalls = 0;
-    const run = createCommandRunner(favoritesCommand, (options) => {
-      receivedOptions = options;
-
+    const run = createCommandRunner(favoritesCommand, () => {
       return {
         instruments: {
           async getFavorites(request) {
@@ -41,9 +36,6 @@ describe('favoritesCommand', () => {
 
             return response();
           }
-        },
-        close() {
-          closeCalls += 1;
         }
       };
     });
@@ -59,13 +51,8 @@ describe('favoritesCommand', () => {
       ]
     );
 
-    assert.deepEqual(receivedOptions, {
-      token: 'token',
-      endpoint: 'localhost:50051'
-    });
     assert.equal(getFavoritesCalls, 1);
     assert.deepEqual(receivedRequest, {});
-    assert.equal(closeCalls, 1);
 
     const rows: unknown = JSON.parse(output);
 

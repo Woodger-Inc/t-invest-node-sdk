@@ -1,5 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
+import { testJsonReport } from '../reporter.test.contract';
 import { InstrumentType } from '../../../generated/common';
 import { AssetType, type Asset } from '../../../generated/instruments';
 import { createAssetsReport, formatAssetsReport } from './reporter';
@@ -78,12 +79,6 @@ describe('assets/reporter', () => {
       assert.doesNotMatch(output, /linked-instrument-uid/);
     });
 
-    test('formats report as json', () => {
-      const report = createAssetsReport([asset()]);
-
-      const output = formatAssetsReport(report, 'json');
-
-      assert.equal(output, `${JSON.stringify(report, null, 2)}\n`);
-    });
+    testJsonReport(formatAssetsReport, () => createAssetsReport([asset()]));
   });
 });

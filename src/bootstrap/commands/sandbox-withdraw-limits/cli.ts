@@ -2,7 +2,7 @@
  * Модуль CLI-команды `sandbox withdraw-limits`.
  *
  * Здесь допустимы:
- * - объявление command path и option schema;
+ * - путь команды и подключение общей схемы опций;
  * - переиспользование общего production/Sandbox request mapper-а;
  * - вызов SDK из контекста команды и передача ответа в форматтер.
  *
@@ -12,9 +12,9 @@
 
 import type { WithdrawLimitsRequest, WithdrawLimitsResponse } from '../../../generated/operations';
 import { defineSdkCommand } from '../../cli/contract';
-import { withSdkOptions } from '../../args/command-options';
+import { withdrawLimitsOptionsSchema } from '../withdraw-limits/options';
 import { createWithdrawLimitsRequest } from '../withdraw-limits/request.mapper';
-import { formatWithdrawLimits, withdrawLimitsFormats } from '../withdraw-limits/reporter';
+import { formatWithdrawLimits } from '../withdraw-limits/reporter';
 
 type SandboxWithdrawLimitsSdk = {
   sandbox: {
@@ -25,17 +25,7 @@ type SandboxWithdrawLimitsSdk = {
 export const sandboxWithdrawLimitsCommand = defineSdkCommand(
   {
     path: ['sandbox', 'withdraw-limits'],
-    options: withSdkOptions({
-      'account-id': {
-        type: 'string',
-        required: true
-      },
-      format: {
-        type: 'string',
-        choices: withdrawLimitsFormats,
-        default: 'table'
-      }
-    }),
+    options: withdrawLimitsOptionsSchema,
     prepare({ options }) {
       return createWithdrawLimitsRequest(options);
     }

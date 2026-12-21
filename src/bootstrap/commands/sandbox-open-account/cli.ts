@@ -19,7 +19,7 @@ import { withSdkOptions } from '../../args/command-options';
 import {
   assertSideEffectConfirmed,
   sideEffectConfirmationOptionsSchema
-} from '../../args/side-effect-args';
+} from '../../args/confirmation-options';
 import { formatOpenSandboxAccount, openSandboxAccountFormats } from './reporter';
 
 type SandboxOpenAccountSdk = {

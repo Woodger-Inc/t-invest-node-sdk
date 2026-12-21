@@ -1,7 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
 import { createCommandRunner } from '../command.test.runner';
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import type { MoneyValue } from '../../../generated/common';
 import {
   OperationState,
@@ -51,13 +50,9 @@ function operationsResponse(overrides: Partial<OperationsResponse> = {}): Operat
 }
 
 describe('sandboxOperationsCommand', () => {
-  test('calls getSandboxOperations and closes sdk', async () => {
-    let receivedOptions: TInvestOptions | undefined;
+  test('calls getSandboxOperations', async () => {
     let receivedRequest: OperationsRequest | undefined;
-    let closeCalls = 0;
-    const run = createCommandRunner(sandboxOperationsCommand, (options) => {
-      receivedOptions = options;
-
+    const run = createCommandRunner(sandboxOperationsCommand, () => {
       return {
         sandbox: {
           async getSandboxOperations(request) {
@@ -65,9 +60,6 @@ describe('sandboxOperationsCommand', () => {
 
             return operationsResponse();
           }
-        },
-        close() {
-          closeCalls += 1;
         }
       };
     });
@@ -87,16 +79,11 @@ describe('sandboxOperationsCommand', () => {
       ]
     );
 
-    assert.deepEqual(receivedOptions, {
-      token: 'token',
-      endpoint: 'localhost:50051'
-    });
     assert.equal(receivedRequest?.accountId, 'sandbox-account-id');
     assert.equal(
       receivedRequest?.state,
       OperationState.OPERATION_STATE_EXECUTED
     );
-    assert.equal(closeCalls, 1);
 
     const rows: unknown = JSON.parse(output);
 

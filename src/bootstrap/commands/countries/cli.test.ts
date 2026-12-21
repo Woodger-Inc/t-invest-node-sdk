@@ -1,7 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
 import { createCommandRunner } from '../command.test.runner';
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import type { GetCountriesRequest, GetCountriesResponse } from '../../../generated/instruments';
 import { countriesCommand } from './cli';
 
@@ -20,14 +19,10 @@ function response(overrides: Partial<GetCountriesResponse> = {}): GetCountriesRe
 }
 
 describe('countriesCommand', () => {
-  test('calls getCountries and closes sdk', async () => {
-    let receivedOptions: TInvestOptions | undefined;
+  test('calls getCountries', async () => {
     let receivedRequest: GetCountriesRequest | undefined;
     let getCountriesCalls = 0;
-    let closeCalls = 0;
-    const run = createCommandRunner(countriesCommand, (options) => {
-      receivedOptions = options;
-
+    const run = createCommandRunner(countriesCommand, () => {
       return {
         instruments: {
           async getCountries(request) {
@@ -36,9 +31,6 @@ describe('countriesCommand', () => {
 
             return response();
           }
-        },
-        close() {
-          closeCalls += 1;
         }
       };
     });
@@ -54,13 +46,8 @@ describe('countriesCommand', () => {
       ]
     );
 
-    assert.deepEqual(receivedOptions, {
-      token: 'token',
-      endpoint: 'localhost:50051'
-    });
     assert.equal(getCountriesCalls, 1);
     assert.deepEqual(receivedRequest, {});
-    assert.equal(closeCalls, 1);
 
     const rows: unknown = JSON.parse(output);
 
