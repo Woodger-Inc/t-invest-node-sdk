@@ -48,7 +48,7 @@ npm run build
 
 ## Подготовить и опубликовать релиз
 
-`publishConfig.access` делает модуль с областью видимости общедоступным. Сценарий `prepack` запускает `tsc` перед `npm pack` и `npm publish`. Перед слиянием релизного коммита проверьте версию, changelog и проект:
+Сценарий `prepack` запускает `tsc` перед `npm pack` и `npm publish`. Перед слиянием релизного коммита проверьте версию, changelog и проект:
 
 ```sh
 VERSION="$(node -p "require('./package.json').version")"
