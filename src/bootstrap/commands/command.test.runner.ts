@@ -13,14 +13,13 @@ import {
 } from 'icore';
 import { createCliOptions } from '../cli/app';
 import { command } from '../cli/contract';
-import type { SdkFactory } from './sdk-command-lifecycle';
 
 /** Позволяет проверить команду с её собственным набором методов SDK без подключения к API. */
 export function createCommandRunner<Sdk>(
   definition: DefinedCommand<
     OptionsSchema, Sdk | undefined, TerminalCommandOutput, CommandPath, 'sdk'
   >,
-  createSdk: SdkFactory<NoInfer<Sdk>>
+  createSdk: () => NoInfer<Sdk>
 ) {
   const commands = command.registry([definition]);
 
@@ -35,7 +34,10 @@ export function createCommandRunner<Sdk>(
     });
     const app = createTerminalApp({
       commands,
-      ...createCliOptions(output, createSdk),
+      ...createCliOptions<Sdk>(output, () => ({
+        close: () => undefined,
+        ...createSdk()
+      })),
       errorPolicy: {
         renderError(error) {
           throw error;

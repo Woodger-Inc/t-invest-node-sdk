@@ -1,7 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
 import { createCommandRunner } from '../command.test.runner';
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import type { MoneyValue, Quotation } from '../../../generated/common';
 import type {
   GetMarginAttributesRequest,
@@ -39,13 +38,9 @@ function response(
 }
 
 describe('marginAttributesCommand', () => {
-  test('calls getMarginAttributes and closes sdk', async () => {
-    let receivedOptions: TInvestOptions | undefined;
+  test('calls getMarginAttributes', async () => {
     let receivedRequest: GetMarginAttributesRequest | undefined;
-    let closeCalls = 0;
-    const run = createCommandRunner(marginAttributesCommand, (options) => {
-      receivedOptions = options;
-
+    const run = createCommandRunner(marginAttributesCommand, () => {
       return {
         users: {
           async getMarginAttributes(request) {
@@ -53,9 +48,6 @@ describe('marginAttributesCommand', () => {
 
             return response();
           }
-        },
-        close() {
-          closeCalls += 1;
         }
       };
     });
@@ -71,14 +63,9 @@ describe('marginAttributesCommand', () => {
       ]
     );
 
-    assert.deepEqual(receivedOptions, {
-      token: 'token',
-      endpoint: 'localhost:50051'
-    });
     assert.deepEqual(receivedRequest, {
       accountId: 'account-id'
     });
-    assert.equal(closeCalls, 1);
     assert.deepEqual(JSON.parse(output).liquidPortfolio, {
       currency: 'rub',
       amount: '1000'

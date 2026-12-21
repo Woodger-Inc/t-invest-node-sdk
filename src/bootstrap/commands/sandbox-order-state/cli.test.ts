@@ -1,7 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
 import { createCommandRunner } from '../command.test.runner';
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import { PriceType, type MoneyValue } from '../../../generated/common';
 import {
   OrderDirection,
@@ -48,13 +47,9 @@ function orderState(overrides: Partial<OrderState> = {}): OrderState {
 }
 
 describe('sandboxOrderStateCommand', () => {
-  test('passes the order date to getSandboxOrderState and closes sdk', async () => {
-    let receivedOptions: TInvestOptions | undefined;
+  test('passes the order date to getSandboxOrderState', async () => {
     let receivedRequest: GetOrderStateRequest | undefined;
-    let closeCalls = 0;
-    const run = createCommandRunner(sandboxOrderStateCommand, (options) => {
-      receivedOptions = options;
-
+    const run = createCommandRunner(sandboxOrderStateCommand, () => {
       return {
         sandbox: {
           async getSandboxOrderState(request) {
@@ -62,9 +57,6 @@ describe('sandboxOrderStateCommand', () => {
 
             return orderState();
           }
-        },
-        close() {
-          closeCalls += 1;
         }
       };
     });
@@ -83,17 +75,12 @@ describe('sandboxOrderStateCommand', () => {
       ]
     );
 
-    assert.deepEqual(receivedOptions, {
-      token: 'token',
-      endpoint: 'localhost:50051'
-    });
     assert.deepEqual(receivedRequest, {
       accountId: 'sandbox-account-id',
       orderId: 'sandbox-order-id',
       priceType: PriceType.PRICE_TYPE_UNSPECIFIED,
       orderDate: new Date('2026-06-19T10:00:00.000Z')
     });
-    assert.equal(closeCalls, 1);
     assert.equal(JSON.parse(output).orderId, 'sandbox-order-id');
   });
 });

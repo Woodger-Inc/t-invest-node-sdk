@@ -1,7 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
 import { createCommandRunner } from '../command.test.runner';
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import {
   InstrumentIdType,
   type BondResponse,
@@ -17,13 +16,9 @@ function bondResponse(overrides: Partial<BondResponse> = {}): BondResponse {
 }
 
 describe('bondCommand', () => {
-  test('calls bondBy and closes sdk', async () => {
-    let receivedOptions: TInvestOptions | undefined;
+  test('calls bondBy', async () => {
     let receivedRequest: InstrumentRequest | undefined;
-    let closeCalls = 0;
-    const run = createCommandRunner(bondCommand, (options) => {
-      receivedOptions = options;
-
+    const run = createCommandRunner(bondCommand, () => {
       return {
         instruments: {
           async bondBy(request) {
@@ -31,9 +26,6 @@ describe('bondCommand', () => {
 
             return bondResponse();
           }
-        },
-        close() {
-          closeCalls += 1;
         }
       };
     });
@@ -52,16 +44,11 @@ describe('bondCommand', () => {
       ]
     );
 
-    assert.deepEqual(receivedOptions, {
-      token: 'token',
-      endpoint: 'localhost:50051'
-    });
     assert.deepEqual(receivedRequest, {
       id: 'SU26238RMFS4',
       idType: InstrumentIdType.INSTRUMENT_ID_TYPE_TICKER,
       classCode: 'TQOB'
     });
-    assert.equal(closeCalls, 1);
     assert.equal(JSON.parse(output), null);
   });
 });

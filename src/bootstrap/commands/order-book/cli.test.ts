@@ -1,7 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
 import { createCommandRunner } from '../command.test.runner';
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import type { Quotation } from '../../../generated/common';
 import type {
   GetOrderBookRequest,
@@ -60,13 +59,9 @@ describe('order-book/cli', () => {
   });
 
   describe('orderBookCommand', () => {
-    test('calls getOrderBook and closes sdk', async () => {
-      let receivedOptions: TInvestOptions | undefined;
+    test('calls getOrderBook', async () => {
       let receivedRequest: GetOrderBookRequest | undefined;
-      let closeCalls = 0;
-      const run = createCommandRunner(orderBookCommand, (options) => {
-        receivedOptions = options;
-
+      const run = createCommandRunner(orderBookCommand, () => {
         return {
     marketData: {
             async getOrderBook(request) {
@@ -74,9 +69,6 @@ describe('order-book/cli', () => {
 
               return orderBookResponse();
             }
-          },
-          close() {
-            closeCalls += 1;
           }
         };
       });
@@ -93,16 +85,11 @@ describe('order-book/cli', () => {
         ]
       );
 
-      assert.deepEqual(receivedOptions, {
-        token: 'token',
-        endpoint: 'localhost:50051'
-      });
       assert.deepEqual(receivedRequest, {
         figi: undefined,
         instrumentId: 'BBG00QPYJ5H0',
         depth: 10
       });
-      assert.equal(closeCalls, 1);
       assert.equal(JSON.parse(output).instrumentUid, 'instrument-uid');
     });
   });

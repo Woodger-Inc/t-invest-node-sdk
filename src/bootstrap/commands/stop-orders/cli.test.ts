@@ -1,7 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
 import { createCommandRunner } from '../command.test.runner';
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import type { MoneyValue } from '../../../generated/common';
 import {
   StopOrderDirection,
@@ -63,13 +62,9 @@ describe('stop-orders/cli', () => {
   });
 
   describe('stopOrdersCommand', () => {
-    test('calls getStopOrders and closes sdk', async () => {
-      let receivedOptions: TInvestOptions | undefined;
+    test('calls getStopOrders', async () => {
       let receivedRequest: GetStopOrdersRequest | undefined;
-      let closeCalls = 0;
-      const run = createCommandRunner(stopOrdersCommand, (options) => {
-        receivedOptions = options;
-
+      const run = createCommandRunner(stopOrdersCommand, () => {
         return {
     stopOrders: {
             async getStopOrders(request) {
@@ -77,9 +72,6 @@ describe('stop-orders/cli', () => {
 
               return stopOrdersResponse();
             }
-          },
-          close() {
-            closeCalls += 1;
           }
         };
       });
@@ -95,17 +87,12 @@ describe('stop-orders/cli', () => {
         ]
       );
 
-      assert.deepEqual(receivedOptions, {
-        token: 'token',
-        endpoint: 'localhost:50051'
-      });
       assert.deepEqual(receivedRequest, {
         accountId: 'account-id',
         status: StopOrderStatusOption.STOP_ORDER_STATUS_UNSPECIFIED,
         from: undefined,
         to: undefined
       });
-      assert.equal(closeCalls, 1);
 
       const rows: unknown = JSON.parse(output);
 

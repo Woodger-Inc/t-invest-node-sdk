@@ -1,7 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
 import { createCommandRunner } from '../command.test.runner';
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import {
   InstrumentIdType,
   type InstrumentRequest,
@@ -17,13 +16,9 @@ function shareResponse(overrides: Partial<ShareResponse> = {}): ShareResponse {
 }
 
 describe('shareCommand', () => {
-  test('calls shareBy and closes sdk', async () => {
-    let receivedOptions: TInvestOptions | undefined;
+  test('calls shareBy', async () => {
     let receivedRequest: InstrumentRequest | undefined;
-    let closeCalls = 0;
-    const run = createCommandRunner(shareCommand, (options) => {
-      receivedOptions = options;
-
+    const run = createCommandRunner(shareCommand, () => {
       return {
         instruments: {
           async shareBy(request) {
@@ -31,9 +26,6 @@ describe('shareCommand', () => {
 
             return shareResponse();
           }
-        },
-        close() {
-          closeCalls += 1;
         }
       };
     });
@@ -52,16 +44,11 @@ describe('shareCommand', () => {
       ]
     );
 
-    assert.deepEqual(receivedOptions, {
-      token: 'token',
-      endpoint: 'localhost:50051'
-    });
     assert.deepEqual(receivedRequest, {
       id: 'SBER',
       idType: InstrumentIdType.INSTRUMENT_ID_TYPE_TICKER,
       classCode: 'TQBR'
     });
-    assert.equal(closeCalls, 1);
     assert.equal(JSON.parse(output), null);
   });
 });

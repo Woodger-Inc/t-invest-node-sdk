@@ -1,7 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
 import { createCommandRunner } from '../command.test.runner';
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import type { MoneyValue } from '../../../generated/common';
 import type { WithdrawLimitsRequest, WithdrawLimitsResponse } from '../../../generated/operations';
 import { sandboxWithdrawLimitsCommand } from './cli';
@@ -26,13 +25,9 @@ function withdrawLimitsResponse(
 }
 
 describe('sandboxWithdrawLimitsCommand', () => {
-  test('calls getSandboxWithdrawLimits and closes sdk', async () => {
-    let receivedOptions: TInvestOptions | undefined;
+  test('calls getSandboxWithdrawLimits', async () => {
     let receivedRequest: WithdrawLimitsRequest | undefined;
-    let closeCalls = 0;
-    const run = createCommandRunner(sandboxWithdrawLimitsCommand, (options) => {
-      receivedOptions = options;
-
+    const run = createCommandRunner(sandboxWithdrawLimitsCommand, () => {
       return {
         sandbox: {
           async getSandboxWithdrawLimits(request) {
@@ -40,9 +35,6 @@ describe('sandboxWithdrawLimitsCommand', () => {
 
             return withdrawLimitsResponse();
           }
-        },
-        close() {
-          closeCalls += 1;
         }
       };
     });
@@ -58,14 +50,9 @@ describe('sandboxWithdrawLimitsCommand', () => {
       ]
     );
 
-    assert.deepEqual(receivedOptions, {
-      token: 'token',
-      endpoint: 'localhost:50051'
-    });
     assert.deepEqual(receivedRequest, {
       accountId: 'sandbox-account-id'
     });
-    assert.equal(closeCalls, 1);
 
     const report: unknown = JSON.parse(output);
 

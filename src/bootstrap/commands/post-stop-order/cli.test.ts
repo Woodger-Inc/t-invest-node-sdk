@@ -1,7 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
 import { createCommandRunner } from '../command.test.runner';
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import { PriceType } from '../../../generated/common';
 import {
   ExchangeOrderType,
@@ -116,13 +115,9 @@ describe('post-stop-order/cli', () => {
       assert.equal(sdkCreated, false);
     });
 
-    test('calls postStopOrder and closes sdk', async () => {
-      let receivedOptions: TInvestOptions | undefined;
+    test('calls postStopOrder', async () => {
       let receivedRequest: PostStopOrderRequest | undefined;
-      let closeCalls = 0;
-      const run = createCommandRunner(postStopOrderCommand, (options) => {
-        receivedOptions = options;
-
+      const run = createCommandRunner(postStopOrderCommand, () => {
         return {
           stopOrders: {
             async postStopOrder(request) {
@@ -134,9 +129,6 @@ describe('post-stop-order/cli', () => {
                 responseMetadata: undefined
               };
             }
-          },
-          close() {
-            closeCalls += 1;
           }
         };
       });
@@ -159,16 +151,11 @@ describe('post-stop-order/cli', () => {
         ]
       );
 
-      assert.deepEqual(receivedOptions, {
-        token: 'token',
-        endpoint: 'localhost:50051'
-      });
       assert.equal(receivedRequest?.accountId, 'account-id');
       assert.equal(
         receivedRequest?.expirationType,
         StopOrderExpirationType.STOP_ORDER_EXPIRATION_TYPE_GOOD_TILL_CANCEL
       );
-      assert.equal(closeCalls, 1);
       assert.equal(JSON.parse(output).stopOrderId, 'stop-order-id');
     });
   });

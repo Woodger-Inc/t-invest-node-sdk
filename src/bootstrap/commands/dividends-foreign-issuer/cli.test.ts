@@ -1,7 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
 import { createCommandRunner } from '../command.test.runner';
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import type {
   GetDividendsForeignIssuerRequest,
   GetDividendsForeignIssuerResponse
@@ -108,13 +107,9 @@ describe('dividends-foreign-issuer/cli', () => {
   });
 
   describe('dividendsForeignIssuerCommand', () => {
-    test('calls getDividendsForeignIssuer and closes sdk', async () => {
-      let receivedOptions: TInvestOptions | undefined;
+    test('calls getDividendsForeignIssuer', async () => {
       let receivedRequest: GetDividendsForeignIssuerRequest | undefined;
-      let closeCalls = 0;
-      const run = createCommandRunner(dividendsForeignIssuerCommand, (options) => {
-        receivedOptions = options;
-
+      const run = createCommandRunner(dividendsForeignIssuerCommand, () => {
         return {
           operations: {
             async getDividendsForeignIssuer(request) {
@@ -126,9 +121,6 @@ describe('dividends-foreign-issuer/cli', () => {
                 }
               });
             }
-          },
-          close() {
-            closeCalls += 1;
           }
         };
       });
@@ -146,10 +138,6 @@ describe('dividends-foreign-issuer/cli', () => {
         ]
       );
 
-      assert.deepEqual(receivedOptions, {
-        token: 'token',
-        endpoint: 'localhost:50051'
-      });
       assert.deepEqual(receivedRequest, {
         generateDivForeignIssuerReport: {
           accountId: '2000000000',
@@ -158,7 +146,6 @@ describe('dividends-foreign-issuer/cli', () => {
         },
         getDivForeignIssuerReport: undefined
       });
-      assert.equal(closeCalls, 1);
       assert.equal(JSON.parse(output).taskId, 'task-id');
     });
   });

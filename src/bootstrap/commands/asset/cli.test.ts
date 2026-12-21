@@ -1,7 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
 import { createCommandRunner } from '../command.test.runner';
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import type { AssetRequest, AssetResponse } from '../../../generated/instruments';
 import { assetCommand } from './cli';
 
@@ -13,13 +12,9 @@ function response(overrides: Partial<AssetResponse> = {}): AssetResponse {
 }
 
 describe('assetCommand', () => {
-  test('calls getAssetBy and closes sdk', async () => {
-    let receivedOptions: TInvestOptions | undefined;
+  test('calls getAssetBy', async () => {
     let receivedRequest: AssetRequest | undefined;
-    let closeCalls = 0;
-    const run = createCommandRunner(assetCommand, (options) => {
-      receivedOptions = options;
-
+    const run = createCommandRunner(assetCommand, () => {
       return {
         instruments: {
           async getAssetBy(request) {
@@ -27,9 +22,6 @@ describe('assetCommand', () => {
 
             return response();
           }
-        },
-        close() {
-          closeCalls += 1;
         }
       };
     });
@@ -46,14 +38,9 @@ describe('assetCommand', () => {
       ]
     );
 
-    assert.deepEqual(receivedOptions, {
-      token: 'token',
-      endpoint: 'localhost:50051'
-    });
     assert.deepEqual(receivedRequest, {
       id: 'asset-uid'
     });
-    assert.equal(closeCalls, 1);
     assert.equal(JSON.parse(output), null);
   });
 });

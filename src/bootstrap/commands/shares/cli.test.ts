@@ -2,7 +2,6 @@ import { InstrumentStatus } from '../../../generated/common';
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
 import { createCommandRunner } from '../command.test.runner';
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import { type InstrumentsRequest, type SharesResponse } from '../../../generated/instruments';
 import { sharesCommand } from './cli';
 
@@ -14,13 +13,9 @@ function response(overrides: Partial<SharesResponse> = {}): SharesResponse {
 }
 
 describe('sharesCommand', () => {
-  test('calls shares and closes sdk', async () => {
-    let receivedOptions: TInvestOptions | undefined;
+  test('calls shares', async () => {
     let receivedRequest: InstrumentsRequest | undefined;
-    let closeCalls = 0;
-    const run = createCommandRunner(sharesCommand, (options) => {
-      receivedOptions = options;
-
+    const run = createCommandRunner(sharesCommand, () => {
       return {
         instruments: {
           async shares(request) {
@@ -28,9 +23,6 @@ describe('sharesCommand', () => {
 
             return response();
           }
-        },
-        close() {
-          closeCalls += 1;
         }
       };
     });
@@ -47,14 +39,9 @@ describe('sharesCommand', () => {
       ]
     );
 
-    assert.deepEqual(receivedOptions, {
-      token: 'token',
-      endpoint: 'localhost:50051'
-    });
     assert.deepEqual(receivedRequest, {
       instrumentStatus: InstrumentStatus.INSTRUMENT_STATUS_ALL
     });
-    assert.equal(closeCalls, 1);
     assert.deepEqual(JSON.parse(output), []);
   });
 });

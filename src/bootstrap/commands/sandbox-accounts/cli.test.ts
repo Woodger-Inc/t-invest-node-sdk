@@ -1,7 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
 import { createCommandRunner } from '../command.test.runner';
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import {
   AccessLevel,
   AccountStatus,
@@ -25,13 +24,9 @@ function account(overrides: Partial<Account> = {}): Account {
 }
 
 describe('sandboxAccountsCommand', () => {
-  test('calls getSandboxAccounts and closes sdk', async () => {
-    let receivedOptions: TInvestOptions | undefined;
+  test('calls getSandboxAccounts', async () => {
     let receivedRequest: GetAccountsRequest | undefined;
-    let closeCalls = 0;
-    const run = createCommandRunner(sandboxAccountsCommand, (options) => {
-      receivedOptions = options;
-
+    const run = createCommandRunner(sandboxAccountsCommand, () => {
       return {
         sandbox: {
           async getSandboxAccounts(request) {
@@ -41,9 +36,6 @@ describe('sandboxAccountsCommand', () => {
               accounts: [account()]
             };
           }
-        },
-        close() {
-          closeCalls += 1;
         }
       };
     });
@@ -59,12 +51,7 @@ describe('sandboxAccountsCommand', () => {
       ]
     );
 
-    assert.deepEqual(receivedOptions, {
-      token: 'token',
-      endpoint: 'localhost:50051'
-    });
     assert.deepEqual(receivedRequest, {});
-    assert.equal(closeCalls, 1);
 
     const rows: unknown = JSON.parse(output);
 
@@ -76,16 +63,12 @@ describe('sandboxAccountsCommand', () => {
     assert.equal(row.id, 'sandbox-account-id');
   });
 
-  test('closes sdk when getSandboxAccounts rejects', async () => {
-    let closeCalls = 0;
+  test('propagates getSandboxAccounts failures', async () => {
     const run = createCommandRunner(sandboxAccountsCommand, () => ({
       sandbox: {
         async getSandboxAccounts() {
           throw new Error('api failed');
         }
-      },
-      close() {
-        closeCalls += 1;
       }
     }));
 
@@ -102,7 +85,5 @@ describe('sandboxAccountsCommand', () => {
         ),
       /api failed/
     );
-
-    assert.equal(closeCalls, 1);
   });
 });

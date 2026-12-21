@@ -1,7 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
 import { createCommandRunner } from '../command.test.runner';
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import { InstrumentType, type MoneyValue } from '../../../generated/common';
 import {
   OperationState,
@@ -65,13 +64,9 @@ function operationsByCursorResponse(
 }
 
 describe('operationsByCursorCommand', () => {
-  test('calls getOperationsByCursor and closes sdk', async () => {
-    let receivedOptions: TInvestOptions | undefined;
+  test('calls getOperationsByCursor', async () => {
     let receivedRequest: GetOperationsByCursorRequest | undefined;
-    let closeCalls = 0;
-    const run = createCommandRunner(operationsByCursorCommand, (options) => {
-      receivedOptions = options;
-
+    const run = createCommandRunner(operationsByCursorCommand, () => {
       return {
         operations: {
           async getOperationsByCursor(request) {
@@ -79,9 +74,6 @@ describe('operationsByCursorCommand', () => {
 
             return operationsByCursorResponse();
           }
-        },
-        close() {
-          closeCalls += 1;
         }
       };
     });
@@ -98,13 +90,8 @@ describe('operationsByCursorCommand', () => {
       ]
     );
 
-    assert.deepEqual(receivedOptions, {
-      token: 'token',
-      endpoint: 'localhost:50051'
-    });
     assert.equal(receivedRequest?.accountId, 'account-id');
     assert.equal(receivedRequest?.limit, 100);
-    assert.equal(closeCalls, 1);
     assert.equal(JSON.parse(output).page.nextCursor, 'next-cursor');
   });
 });

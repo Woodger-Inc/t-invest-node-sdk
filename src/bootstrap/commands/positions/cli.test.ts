@@ -1,7 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
 import { createCommandRunner } from '../command.test.runner';
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import type { MoneyValue } from '../../../generated/common';
 import type { PositionsRequest, PositionsResponse } from '../../../generated/operations';
 import { positionsCommand } from './cli';
@@ -27,13 +26,9 @@ function positionsResponse(overrides: Partial<PositionsResponse> = {}): Position
 }
 
 describe('positionsCommand', () => {
-  test('calls getPositions and closes sdk', async () => {
-    let receivedOptions: TInvestOptions | undefined;
+  test('calls getPositions', async () => {
     let receivedRequest: PositionsRequest | undefined;
-    let closeCalls = 0;
-    const run = createCommandRunner(positionsCommand, (options) => {
-      receivedOptions = options;
-
+    const run = createCommandRunner(positionsCommand, () => {
       return {
         operations: {
           async getPositions(request) {
@@ -41,9 +36,6 @@ describe('positionsCommand', () => {
 
             return positionsResponse();
           }
-        },
-        close() {
-          closeCalls += 1;
         }
       };
     });
@@ -59,12 +51,7 @@ describe('positionsCommand', () => {
       ]
     );
 
-    assert.deepEqual(receivedOptions, {
-      token: 'token',
-      endpoint: 'localhost:50051'
-    });
     assert.deepEqual(receivedRequest, { accountId: 'account-id' });
-    assert.equal(closeCalls, 1);
 
     const report: unknown = JSON.parse(output);
 

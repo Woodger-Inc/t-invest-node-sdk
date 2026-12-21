@@ -1,7 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
 import { createCommandRunner } from '../command.test.runner';
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import type { CloseSandboxAccountRequest } from '../../../generated/sandbox';
 import { sandboxCloseAccountCommand } from './cli';
 
@@ -23,13 +22,9 @@ describe('sandboxCloseAccountCommand', () => {
     assert.equal(sdkCreated, false);
   });
 
-  test('calls closeSandboxAccount and closes sdk', async () => {
-    let receivedOptions: TInvestOptions | undefined;
+  test('calls closeSandboxAccount', async () => {
     let receivedRequest: CloseSandboxAccountRequest | undefined;
-    let closeCalls = 0;
-    const run = createCommandRunner(sandboxCloseAccountCommand, (options) => {
-      receivedOptions = options;
-
+    const run = createCommandRunner(sandboxCloseAccountCommand, () => {
       return {
         sandbox: {
           async closeSandboxAccount(request) {
@@ -37,9 +32,6 @@ describe('sandboxCloseAccountCommand', () => {
 
             return {};
           }
-        },
-        close() {
-          closeCalls += 1;
         }
       };
     });
@@ -57,14 +49,9 @@ describe('sandboxCloseAccountCommand', () => {
       ]
     );
 
-    assert.deepEqual(receivedOptions, {
-      token: 'token',
-      endpoint: 'localhost:50051'
-    });
     assert.deepEqual(receivedRequest, {
       accountId: 'sandbox-account-id'
     });
-    assert.equal(closeCalls, 1);
     assert.deepEqual(JSON.parse(output), {
       accountId: 'sandbox-account-id',
       status: 'closed'

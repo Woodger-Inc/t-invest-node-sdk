@@ -1,7 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { describe, test } from 'node:test';
 import { createCommandRunner } from '../command.test.runner';
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import type { Quotation } from '../../../generated/common';
 import type {
   GetClosePricesRequest,
@@ -53,13 +52,9 @@ describe('close-prices/cli', () => {
   });
 
   describe('closePricesCommand', () => {
-    test('calls getClosePrices and closes sdk', async () => {
-      let receivedOptions: TInvestOptions | undefined;
+    test('calls getClosePrices', async () => {
       let receivedRequest: GetClosePricesRequest | undefined;
-      let closeCalls = 0;
-      const run = createCommandRunner(closePricesCommand, (options) => {
-        receivedOptions = options;
-
+      const run = createCommandRunner(closePricesCommand, () => {
         return {
     marketData: {
             async getClosePrices(request) {
@@ -67,9 +62,6 @@ describe('close-prices/cli', () => {
 
               return closePricesResponse();
             }
-          },
-          close() {
-            closeCalls += 1;
           }
         };
       });
@@ -85,15 +77,10 @@ describe('close-prices/cli', () => {
         ]
       );
 
-      assert.deepEqual(receivedOptions, {
-        token: 'token',
-        endpoint: 'localhost:50051'
-      });
       assert.deepEqual(receivedRequest?.instruments, [
         { instrumentId: 'BBG00QPYJ5H0' },
         { instrumentId: 'instrument-uid' }
       ]);
-      assert.equal(closeCalls, 1);
 
       const rows: unknown = JSON.parse(output);
 

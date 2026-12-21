@@ -4,7 +4,6 @@ import { createOutput, createTerminalApp } from 'icore';
 import { command as cli } from '../../cli/contract';
 import { createCliOptions } from '../../cli/app';
 import { createCommandRunner } from '../command.test.runner';
-import type { TInvestOptions } from '../../../application/dto/t-invest-options';
 import {
   SubscriptionAction,
   TradeSourceType,
@@ -43,10 +42,8 @@ function createUnusedStream(name: string) {
 }
 
 describe('createStreamRunCommand', () => {
-  test('runs the portfolio stream and closes the SDK after output', async () => {
-    let receivedOptions: TInvestOptions | undefined;
+  test('prints the portfolio stream as JSONL', async () => {
     let receivedRequest: PortfolioStreamRequest | undefined;
-    let closeCalls = 0;
     const command = createStreamRunCommand({
       readConfig: async () =>
         JSON.stringify({
@@ -58,9 +55,7 @@ describe('createStreamRunCommand', () => {
         }),
       now: () => new Date('2026-06-29T12:00:00.000Z')
     });
-    const run = createCommandRunner(command, (options) => {
-      receivedOptions = options;
-
+    const run = createCommandRunner(command, () => {
       return {
         marketdataStream: {
           marketDataStream: createUnusedStream('marketDataStream'),
@@ -82,9 +77,6 @@ describe('createStreamRunCommand', () => {
         },
         ordersStream: {
           tradesStream: createUnusedStream('tradesStream')
-        },
-        close() {
-          closeCalls += 1;
         }
       };
     });
@@ -101,15 +93,10 @@ describe('createStreamRunCommand', () => {
 
     const lines = output.trim().split('\n');
 
-    assert.deepEqual(receivedOptions, {
-      token: 'token',
-      endpoint: 'localhost:50051'
-    });
     assert.deepEqual(receivedRequest, {
       accounts: ['account-id'],
       pingSettings: undefined
     });
-    assert.equal(closeCalls, 1);
 
     const [line] = lines;
 
@@ -219,10 +206,7 @@ describe('createStreamRunCommand', () => {
               } as TradesStreamResponse
             );
           }
-        },
-        // Тестовый SDK не владеет ресурсами.
-        // oxlint-disable-next-line no-empty-function
-        close() {}
+        }
       };
     });
 
@@ -301,10 +285,7 @@ describe('createStreamRunCommand', () => {
                 } as TradesStreamResponse
               );
             }
-          },
-          // Тестовый SDK не владеет ресурсами.
-          // oxlint-disable-next-line no-empty-function
-          close() {}
+          }
         };
       });
 
@@ -462,10 +443,7 @@ describe('createStreamRunCommand', () => {
           },
           ordersStream: {
             tradesStream: createUnusedStream('tradesStream')
-          },
-          // Тестовый SDK не владеет ресурсами.
-          // oxlint-disable-next-line no-empty-function
-          close() {}
+          }
         };
       });
 

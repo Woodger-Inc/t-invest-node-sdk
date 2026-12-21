@@ -3,6 +3,7 @@ import { describe, test } from 'node:test';
 import { createOutput, createTerminalApp } from 'icore';
 import type { TInvestOptions } from '../../application/dto/t-invest-options';
 import { accountsCommand } from './accounts/cli';
+import { createCliOptions } from '../cli/app';
 import { command } from '../cli/contract';
 import { openSdk } from './sdk-command-lifecycle';
 
@@ -53,6 +54,39 @@ describe('openSdk', () => {
       useSsl: false
     });
     assert.deepEqual(events, ['request', 'write', 'close']);
+  });
+
+  test('closes the SDK once before reporting a failed request', async () => {
+    const events: string[] = [];
+    const output = createOutput({
+      stderr: {
+        write(chunk) {
+          events.push(chunk);
+        }
+      }
+    });
+    const app = createTerminalApp({
+      commands: command.registry([accountsCommand]),
+      ...createCliOptions(output, (options) => {
+        assert.deepEqual(options, { token: 'token', endpoint: 'localhost:50051' });
+
+        return {
+          users: {
+            async getAccounts() {
+              throw new Error('api failed');
+            }
+          },
+          close(): void {
+            events.push('close');
+          }
+        };
+      })
+    });
+
+    const code = await app.run(['account', 'list', '--token=token', '--endpoint=localhost:50051']);
+
+    assert.equal(code, 1);
+    assert.deepEqual(events, ['close', 'api failed\n']);
   });
 
   test('closes the SDK once before reporting an output failure', async () => {
