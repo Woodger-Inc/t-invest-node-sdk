@@ -11,10 +11,10 @@
  */
 
 import { GetBondCouponsRequest, type GetBondCouponsResponse } from '../../../generated/instruments';
-import { CliUsageError, type InferOptions } from 'icore';
+import type { InferOptions } from 'icore';
 import { defineSdkCommand } from '../../cli/contract';
 import type { CommandRequestOptions } from '../../args/command-options';
-import { parseDateTimeOption, withSdkOptions } from '../../args/command-options';
+import { parseDateRange, withSdkOptions } from '../../args/command-options';
 import {
   instrumentIdWithDeprecatedFigiOptionsSchema,
   resolveInstrumentIdOption
@@ -68,14 +68,7 @@ export const bondCouponsCommand = defineSdkCommand(
 export function createBondCouponsRequest(
   options: BondCouponsRequestOptions
 ): GetBondCouponsRequest {
-  const from = parseDateTimeOption(options.from, 'from');
-  const to = parseDateTimeOption(options.to, 'to');
-
-  if (from.getTime() > to.getTime()) {
-    throw new CliUsageError(
-      "Expected '--from' to be earlier than or equal to '--to'"
-    );
-  }
+  const { from, to } = parseDateRange(options.from, options.to);
 
   const instrumentId = resolveInstrumentIdOption(options);
 

@@ -45,60 +45,6 @@ describe('broker-report/cli', () => {
         }
       });
     });
-
-    test('uses page zero by default in get mode', () => {
-      const request = createBrokerReportRequest({
-        'task-id': 'task-id'
-      });
-
-      assert.deepEqual(request.getBrokerReportRequest, {
-        taskId: 'task-id',
-        page: 0
-      });
-    });
-
-    test('rejects mixed generate and get modes', () => {
-      assert.throws(
-        () =>
-          createBrokerReportRequest({
-            'account-id': '2000000000',
-            from: '2026-06-01T00:00:00.000Z',
-            to: '2026-06-19T00:00:00.000Z',
-            'task-id': 'task-id'
-          }),
-        /Expected either '--task-id' or '--account-id' with '--from' and '--to'/
-      );
-    });
-
-    test('rejects page without task id', () => {
-      assert.throws(
-        () => createBrokerReportRequest({ page: '1' }),
-        /Expected '--page' only with '--task-id'/
-      );
-    });
-
-    test('rejects invalid page', () => {
-      assert.throws(
-        () =>
-          createBrokerReportRequest({
-            'task-id': 'task-id',
-            page: '-1'
-          }),
-        /Expected '--page' as integer greater than or equal to 0/
-      );
-    });
-
-    test('rejects inverted date range', () => {
-      assert.throws(
-        () =>
-          createBrokerReportRequest({
-            'account-id': '2000000000',
-            from: '2026-06-19T00:00:00.000Z',
-            to: '2026-06-01T00:00:00.000Z'
-          }),
-        /Expected '--from' to be earlier than or equal to '--to'/
-      );
-    });
   });
 
   describe('brokerReportCommand', () => {

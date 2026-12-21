@@ -109,6 +109,15 @@ describe('createOperationsByCursorRequest', () => {
     );
   });
 
+  test('принимает только начальную или только конечную дату', () => {
+    const date = '2026-06-19T00:00:00Z';
+    const since = createOperationsByCursorRequest({ ...defaultOptions, from: date });
+    const until = createOperationsByCursorRequest({ ...defaultOptions, to: date });
+
+    assert.deepEqual([since.from, since.to], [new Date(date), undefined]);
+    assert.deepEqual([until.from, until.to], [undefined, new Date(date)]);
+  });
+
   test('отклоняет обратный диапазон дат', () => {
     assert.throws(
       () =>

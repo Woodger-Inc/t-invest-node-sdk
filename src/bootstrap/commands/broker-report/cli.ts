@@ -11,15 +11,13 @@
  */
 
 import type { BrokerReportRequest, BrokerReportResponse } from '../../../generated/operations';
-import { CliUsageError, type InferOptions } from 'icore';
 import { defineSdkCommand } from '../../cli/contract';
-import type { CommandRequestOptions } from '../../args/command-options';
+import { withSdkOptions } from '../../args/command-options';
 import {
-  parseOptionalNonNegativeInt32Option,
-  parseRequiredDateTimeOption,
-  requireStringOption,
-  withSdkOptions
-} from '../../args/command-options';
+  parseReportOptions,
+  reportOptionsSchema,
+  type ReportOptions
+} from '../../args/report-options';
 import { brokerReportFormats, formatBrokerReport } from './reporter';
 
 type BrokerReportSdk = {
@@ -28,32 +26,8 @@ type BrokerReportSdk = {
   };
 };
 
-type BrokerReportOptions = InferOptions<typeof brokerReportOptionsSchema>;
-type BrokerReportRequestOptions = CommandRequestOptions<
-  BrokerReportOptions,
-  | 'task-id'
-  | 'account-id'
-  | 'from'
-  | 'to'
-  | 'page'
->;
-
 const brokerReportOptionsSchema = withSdkOptions({
-  'account-id': {
-    type: 'string'
-  },
-  from: {
-    type: 'string'
-  },
-  to: {
-    type: 'string'
-  },
-  'task-id': {
-    type: 'string'
-  },
-  page: {
-    type: 'string'
-  },
+  ...reportOptionsSchema,
   format: {
     type: 'string',
     choices: brokerReportFormats,
@@ -62,48 +36,19 @@ const brokerReportOptionsSchema = withSdkOptions({
 });
 
 export function createBrokerReportRequest(
-  options: BrokerReportRequestOptions
+  options: ReportOptions
 ): BrokerReportRequest {
-  const taskId = options['task-id'];
-  const hasGenerateArgs = options['account-id'] !== undefined
-    || options.from !== undefined
-    || options.to !== undefined;
+  const request = parseReportOptions(options);
 
-  if (taskId !== undefined && hasGenerateArgs) {
-    throw new CliUsageError(
-      "Expected either '--task-id' or '--account-id' with '--from' and '--to'"
-    );
-  }
-
-  if (taskId !== undefined) {
+  if ('taskId' in request) {
     return {
-      getBrokerReportRequest: {
-        taskId,
-        page: parseOptionalNonNegativeInt32Option(options.page, 'page')
-      },
+      getBrokerReportRequest: request,
       generateBrokerReportRequest: undefined
     };
   }
 
-  if (options.page !== undefined) {
-    throw new CliUsageError("Expected '--page' only with '--task-id'");
-  }
-
-  const from = parseRequiredDateTimeOption(options.from, 'from');
-  const to = parseRequiredDateTimeOption(options.to, 'to');
-
-  if (from.getTime() > to.getTime()) {
-    throw new CliUsageError(
-      "Expected '--from' to be earlier than or equal to '--to'"
-    );
-  }
-
   return {
-    generateBrokerReportRequest: {
-      accountId: requireStringOption(options['account-id'], 'account-id'),
-      from,
-      to
-    },
+    generateBrokerReportRequest: request,
     getBrokerReportRequest: undefined
   };
 }
