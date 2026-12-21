@@ -1,6 +1,6 @@
 {
   "name": "@woodger/t-invest-node-sdk",
-  "version": "0.7.0",
+  "version": "0.6.4",
   "description": "Node.js SDK for T-Invest API",
   "homepage": "https://woodger.org/t-invest-node-sdk",
   "keywords": [
