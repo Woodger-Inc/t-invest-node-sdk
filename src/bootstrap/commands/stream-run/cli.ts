@@ -20,7 +20,7 @@ import { parseStreamRunConfig } from './config';
 import type { StreamRuntime } from './runtime-options';
 import { streamRunFormats } from './reporter';
 import {
-  runStreamRunSession,
+  runStreamSession,
   type StreamRunClock,
   type StreamRunElapsedClock,
   type StreamRunSdk
@@ -79,7 +79,7 @@ async function prepareStream(
   const config = parseStreamRunConfig(await readConfig(options.config));
   const runtime = applyRuntimeOverrides(config.runtime, options, provided);
 
-  return { config, runtime, clocks: { now, elapsedNow } };
+  return { config: { ...config, runtime }, clocks: { now, elapsedNow } };
 }
 
 /** Возвращает события для вывода через icore. */
@@ -92,8 +92,7 @@ export function createStreamRunCommand(dependencies: StreamRunDependencies = {})
         return prepareStream(options, provided, dependencies);
       }
     },
-    (sdk: StreamRunSdk, { config, runtime, clocks }) =>
-      runStreamRunSession(config, runtime, sdk, clocks)
+    (sdk: StreamRunSdk, { config, clocks }) => runStreamSession(config, sdk, clocks)
   );
 }
 
@@ -118,8 +117,8 @@ export const streamRecordCommand = defineSdkCommand(
       return prepareStream(options, provided);
     }
   },
-  async (sdk: StreamRunSdk, { config, runtime, clocks }, options) => {
-    const lines = runStreamRunSession(config, runtime, sdk, clocks);
+  async (sdk: StreamRunSdk, { config, clocks }, options) => {
+    const lines = runStreamSession(config, sdk, clocks);
 
     await writeStreamLines(options.file, lines, { overwrite: options.overwrite === true });
 

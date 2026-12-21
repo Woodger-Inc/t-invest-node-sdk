@@ -1,10 +1,6 @@
 /**
- * Модуль управляет lifecycle одной stream-сессии.
- *
- * Здесь допустимы выбор stream method, session-owned AbortController,
- * ограничения по времени и числу событий. Подключением управляет контекст CLI.
- *
- * Здесь не должно быть чтения config, CLI option schema или JSONL mapping.
+ * Сессия открывает поток SDK, отслеживает тайм-ауты и ограничивает число
+ * выведенных событий. Подключением управляет контекст CLI.
  */
 
 import type { TInvestCallOptions } from '../../../application/dto/t-invest-services';
@@ -20,7 +16,7 @@ import type {
   PositionsStreamResponse
 } from '../../../generated/operations';
 import type { TradesStreamRequest, TradesStreamResponse } from '../../../generated/orders';
-import type { StreamRunConfig, StreamName } from './config';
+import type { StreamRunConfig } from './config';
 import type { StreamRuntime } from './runtime-options';
 import {
   createMarketDataServerSideStreamRequest,
@@ -77,32 +73,41 @@ export interface StreamRunSessionDependencies {
 const maxTimerDelayMs = 2_147_483_647;
 const streamReadTimedOut = Symbol('streamReadTimedOut');
 
-/** При завершении чтения отменяет вызов до того, как icore закроет SDK. */
-export async function* runStreamRunSession(
+/** Нумерует и учитывает в maxEvents только события, прошедшие фильтры. */
+export async function* runStreamSession(
   config: StreamRunConfig,
-  runtime: StreamRuntime,
   sdk: StreamRunSdk,
-  dependencies: StreamRunSessionDependencies
+  clocks: StreamRunSessionDependencies
 ): AsyncIterable<string> {
   const controller = new AbortController();
+  const { stream, runtime } = config;
+  let emittedEvents = 0;
 
   try {
-    const responses = createStreamResponses(
-      config,
-      sdk,
-      controller.signal
-    );
+    const responses = createStreamResponses(config, sdk, controller.signal);
+    const events = readStreamResponses(responses, runtime, clocks.elapsedNow, controller);
 
-    yield* formatStreamRunResponses(
-      config.stream,
-      responses,
-      runtime,
-      dependencies.now,
-      dependencies.elapsedNow,
-      () => {
-        controller.abort();
+    for await (const response of events) {
+      const line = formatStreamRunResponse(response, {
+        stream,
+        sequence: emittedEvents + 1,
+        receivedAt: clocks.now().toISOString(),
+        includePings: runtime.includePings,
+        includeSubscriptionEvents: runtime.includeSubscriptionEvents,
+        raw: runtime.raw
+      });
+
+      if (line === undefined) {
+        continue;
       }
-    );
+
+      yield line;
+      emittedEvents += 1;
+
+      if (runtime.maxEvents !== undefined && emittedEvents >= runtime.maxEvents) {
+        break;
+      }
+    }
   }
   finally {
     controller.abort();
@@ -163,23 +168,16 @@ async function* createInitialMarketDataRequestStream(
   }
 }
 
-/**
- * Сбрасывает таймер простоя при любом ответе, но учитывает в maxEvents только выведенные
- * события.
- */
-async function* formatStreamRunResponses(
-  stream: StreamName,
+/** Сбрасывает таймер простоя при любом ответе, включая скрытые ping и подтверждения подписки. */
+async function* readStreamResponses(
   responses: AsyncIterable<StreamRunResponse>,
   runtime: StreamRuntime,
-  now: StreamRunClock,
   elapsedNow: StreamRunElapsedClock,
-  cancelStream: () => void
-): AsyncIterable<string> {
+  controller: AbortController
+): AsyncIterable<StreamRunResponse> {
   const iterator = responses[Symbol.asyncIterator]();
   const startedAt = elapsedNow();
   let lastResponseAt = startedAt;
-  let sequence = 1;
-  let emittedEvents = 0;
   let pendingRead: Promise<IteratorResult<StreamRunResponse>> | undefined;
 
   try {
@@ -204,10 +202,6 @@ async function* formatStreamRunResponses(
       );
 
       if (result === streamReadTimedOut) {
-        cancelStream();
-        await settleCancelledRead(pendingRead);
-        pendingRead = undefined;
-
         break;
       }
 
@@ -218,52 +212,18 @@ async function* formatStreamRunResponses(
       }
 
       lastResponseAt = elapsedNow();
-
-      const line = formatStreamRunResponse(result.value, {
-        stream,
-        sequence,
-        receivedAt: now().toISOString(),
-        includePings: runtime.includePings,
-        includeSubscriptionEvents: runtime.includeSubscriptionEvents,
-        raw: runtime.raw
-      });
-
-      if (line === undefined) {
-        continue;
-      }
-
-      yield line;
-
-      sequence += 1;
-      emittedEvents += 1;
-
-      if (
-        runtime.maxEvents !== undefined && emittedEvents >= runtime.maxEvents
-      ) {
-        break;
-      }
+      yield result.value;
     }
   }
   finally {
+    // Незавершённый next() нужно прервать до return(), иначе закрытие может зависнуть.
     if (pendingRead !== undefined) {
-      cancelStream();
+      controller.abort();
       await settleCancelledRead(pendingRead);
     }
 
-    await closeStreamIterator(iterator, cancelStream);
-  }
-}
-
-// Даём итератору завершить чтение до отмены RPC, в том числе при достижении maxEvents.
-async function closeStreamIterator(
-  iterator: AsyncIterator<StreamRunResponse>,
-  cancelStream: () => void
-): Promise<void> {
-  try {
+    // При штатной остановке даём итератору закрыться до отмены RPC в runStreamSession.
     await iterator.return?.();
-  }
-  finally {
-    cancelStream();
   }
 }
 
@@ -338,7 +298,6 @@ async function settleCancelledRead<T>(read: Promise<IteratorResult<T>>): Promise
     await read;
   }
   catch {
-    // Основной результат чтения уже определён до cleanup; ошибка после отмены
-    // сессии не должна подменять timeout или ранее полученную provider error.
+    // Ошибка отмены не должна подменять тайм-аут или исходную ошибку чтения.
   }
 }

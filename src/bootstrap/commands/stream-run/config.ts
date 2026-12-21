@@ -11,7 +11,7 @@ import {
 } from './subscription-options';
 
 /** Имена потоков SDK, поддерживаемых командами stream run и stream record. */
-export type StreamName = typeof supportedStreamNames[number];
+type StreamName = typeof supportedStreamNames[number];
 
 /**
  * Проверенная конфигурация stream run; состав запросов и подписок зависит от
